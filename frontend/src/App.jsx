@@ -56,6 +56,12 @@ import YearlyReport from "./pages/analytics/YearlyReport";
 import MonthlyReport from "./pages/analytics/MonthlyReport";
 import CategoryDrift from "./pages/expenses/CategoryDrift";
 import GroupAnalysis from "./pages/groups/GroupAnalysis";
+import CategoryAnalysis from "./pages/analytics/CategoryAnalysis";
+import GroupWiseAnalysis from "./pages/analytics/GroupWiseAnalysis";
+import IndividualSpending from "./pages/analytics/IndividualSpending";
+import ExpenseTrends from "./pages/analytics/ExpenseTrends";
+import ReportBuilder from "./pages/analytics/ReportBuilder";
+import DownloadStatements from "./pages/analytics/DownloadStatements";
 
 function App() {
   return (
@@ -114,6 +120,12 @@ function App() {
         <Route path="/yearly-report" element={<YearlyReport />} />
         <Route path="/monthly-report" element={<MonthlyReport />} />
         <Route path="/category-drift" element={<CategoryDrift />} />
+        <Route path="/category-analysis" element={<CategoryAnalysis />} />
+        <Route path="/group-wise-analysis" element={<GroupWiseAnalysis />} />
+        <Route path="/individual-spending" element={<IndividualSpending />} />
+        <Route path="/expense-trends" element={<ExpenseTrends />} />
+        <Route path="/report-builder" element={<ReportBuilder />} />
+        <Route path="/download-statements" element={<DownloadStatements />} />
         <Route path="/group-analysis" element={<GroupAnalysis />} />
         <Route path="/groups" element={<Groups />} />
         <Route path="/create-group" element={<CreateGroup />} />
