@@ -19,7 +19,7 @@ import AddExpense from "./pages/groups/AddExpense";
 import GroupMembers from "./pages/groups/GroupMembers";
 import GroupBalances from "./pages/groups/GroupBalances";
 import GroupActivity from "./pages/groups/GroupActivity";
-import GroupSettings from "./pages/groups/Groupsettings";
+import GroupSettings from "./pages/groups/GroupSettings";
 import LeaveGroup from "./pages/groups/LeaveGroup";
 import EditGroup from "./pages/groups/EditGroup";
 import AddMembers from "./pages/groups/AddMembers";
