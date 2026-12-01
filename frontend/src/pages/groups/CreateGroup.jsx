@@ -4,12 +4,12 @@ import AppLayout from "../../components/layout/AppLayout";
 import { groupService } from "../../services";
 
 const CURRENCIES = [
-  { code: "INR", name: "Indian Rupee", symbol: "â‚¹", flag: "ðŸ‡®ðŸ‡³" },
-  { code: "USD", name: "US Dollar", symbol: "$", flag: "ðŸ‡ºðŸ‡¸" },
-  { code: "EUR", name: "Euro", symbol: "â‚¬", flag: "ðŸ‡ªðŸ‡º" },
-  { code: "GBP", name: "British Pound", symbol: "Â£", flag: "ðŸ‡¬ðŸ‡§" },
-  { code: "CAD", name: "Canadian Dollar", symbol: "$", flag: "ðŸ‡¨ðŸ‡¦" },
-  { code: "JPY", name: "Japanese Yen", symbol: "Â¥", flag: "ðŸ‡¯ðŸ‡µ" },
+  { code: "INR", name: "Indian Rupee", symbol: "₹", flag: "🇮🇳" },
+  { code: "USD", name: "US Dollar", symbol: "$", flag: "🇺🇸" },
+  { code: "EUR", name: "Euro", symbol: "€", flag: "🇪🇺" },
+  { code: "GBP", name: "British Pound", symbol: "£", flag: "🇬🇧" },
+  { code: "CAD", name: "Canadian Dollar", symbol: "$", flag: "🇨🇦" },
+  { code: "JPY", name: "Japanese Yen", symbol: "¥", flag: "🇯🇵" },
 ];
 
 const CATEGORIES = [
@@ -20,14 +20,14 @@ const CATEGORIES = [
 ];
 
 const ICONS = [
-  { e: "â„ï¸", l: "Ski Chalet" },
-  { e: "ðŸ ", l: "Apartment" },
-  { e: "ðŸš", l: "Road Trip" },
-  { e: "ðŸ•", l: "Dining" },
-  { e: "ðŸŽª", l: "Festival" },
-  { e: "ðŸ’¼", l: "Project" },
-  { e: "ðŸŒ´", l: "Getaway" },
-  { e: "ðŸ§¾", l: "General" },
+  { e: "❄️", l: "Ski Chalet" },
+  { e: "🏠", l: "Apartment" },
+  { e: "🚐", l: "Road Trip" },
+  { e: "🍕", l: "Dining" },
+  { e: "🎪", l: "Festival" },
+  { e: "💼", l: "Project" },
+  { e: "🌴", l: "Getaway" },
+  { e: "🧾", l: "General" },
 ];
 
 export default function CreateGroup() {
@@ -35,7 +35,7 @@ export default function CreateGroup() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [groupName, setGroupName] = useState("");
-  const [groupIcon, setGroupIcon] = useState("ðŸ§¾");
+  const [groupIcon, setGroupIcon] = useState("🧾");
   const [groupCategory, setGroupCategory] = useState("Trips & Vacation");
   const [currency, setCurrency] = useState("INR");
   const [description, setDescription] = useState("");

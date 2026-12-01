@@ -6,15 +6,15 @@ import GroupMap from "../../components/GroupMap";
 import EmojiPicker from "../../components/EmojiPicker";
 
 const ICONS = [
-  { icon: "â„ï¸", name: "Snowflake", tint: "Mint" },
-  { icon: "â›·ï¸", name: "Ski Trip", tint: "Cerulean" },
-  { icon: "ðŸ”ï¸", name: "Mountain", tint: "Lavender" },
-  { icon: "ðŸ¡", name: "Cabin", tint: "Peach" },
-  { icon: "ðŸ•", name: "Foodie", tint: "Lemon" },
-  { icon: "ðŸ•ï¸", name: "Camping", tint: "Mint" },
-  { icon: "ðŸ„", name: "Surf", tint: "Cerulean" },
-  { icon: "âœˆï¸", name: "Flight", tint: "Lavender" },
-  { icon: "ðŸŽ’", name: "Roadtrip", tint: "Peach" },
+  { icon: "❄️", name: "Snowflake", tint: "Mint" },
+  { icon: "⛷️", name: "Ski Trip", tint: "Cerulean" },
+  { icon: "🏔️", name: "Mountain", tint: "Lavender" },
+  { icon: "🏡", name: "Cabin", tint: "Peach" },
+  { icon: "🍕", name: "Foodie", tint: "Lemon" },
+  { icon: "🏕️", name: "Camping", tint: "Mint" },
+  { icon: "🏄", name: "Surf", tint: "Cerulean" },
+  { icon: "✈️", name: "Flight", tint: "Lavender" },
+  { icon: "🎒", name: "Roadtrip", tint: "Peach" },
 ];
 
 const CATEGORIES = [
@@ -26,12 +26,12 @@ const CATEGORIES = [
 ];
 
 const CURRENCIES = [
-  { code: "INR", symbol: "â‚¹" },
+  { code: "INR", symbol: "₹" },
   { code: "USD", symbol: "$" },
-  { code: "EUR", symbol: "â‚¬" },
-  { code: "GBP", symbol: "Â£" },
+  { code: "EUR", symbol: "€" },
+  { code: "GBP", symbol: "£" },
   { code: "CAD", symbol: "CA$" },
-  { code: "JPY", symbol: "Â¥" },
+  { code: "JPY", symbol: "¥" },
 ];
 
 const ACCENTS = [
@@ -69,12 +69,12 @@ function formatDateRange(start, end) {
   const sMonth = s.toLocaleDateString("en-US", month);
   const eMonth = e.toLocaleDateString("en-US", month);
   if (s.getFullYear() === e.getFullYear() && sMonth === eMonth) {
-    return `${sMonth} ${s.getDate()} â€“ ${e.getDate()}, ${e.getFullYear()}`;
+    return `${sMonth} ${s.getDate()} – ${e.getDate()}, ${e.getFullYear()}`;
   }
   if (s.getFullYear() === e.getFullYear()) {
-    return `${sMonth} ${s.getDate()} â€“ ${eMonth} ${e.getDate()}, ${e.getFullYear()}`;
+    return `${sMonth} ${s.getDate()} – ${eMonth} ${e.getDate()}, ${e.getFullYear()}`;
   }
-  return `${sMonth} ${s.getDate()}, ${s.getFullYear()} â€“ ${eMonth} ${e.getDate()}, ${e.getFullYear()}`;
+  return `${sMonth} ${s.getDate()}, ${s.getFullYear()} – ${eMonth} ${e.getDate()}, ${e.getFullYear()}`;
 }
 
 function copyText(text) {
@@ -119,7 +119,7 @@ function QrGlyph({ className, plain = false }) {
         <>
           <circle cx="50" cy="50" fill="#10b981" r="10" />
           <text dominantBaseline="central" fontSize="11" textAnchor="middle" x="50" y="51">
-            â„ï¸
+            ❄️
           </text>
         </>
       )}
@@ -138,7 +138,7 @@ export default function EditGroup() {
   const [endDate, setEndDate] = useState("Feb 18, 2025");
   const [location, setLocation] = useState("South Lake Tahoe, CA (Palisades / Heavenly)");
   const [notes, setNotes] = useState(
-    "Shared household bills, recurring subscriptions, and day-to-day group spending â€” everyone can add expenses anytime."
+    "Shared household bills, recurring subscriptions, and day-to-day group spending — everyone can add expenses anytime."
   );
   const [tags, setTags] = useState(["Lodging", "Lift Passes", "Groceries", "Dining", "Transit", "Firewood"]);
   const [tagInputOpen, setTagInputOpen] = useState(false);
@@ -163,7 +163,7 @@ export default function EditGroup() {
 
   const duration = computeDuration(startDate, endDate);
   const durationText = duration
-    ? `${duration} Days â€¢ ${startDate} - ${endDate}`
+    ? `${duration} Days • ${startDate} - ${endDate}`
     : "Set valid trip dates";
   const previewDates = `${startDate} - ${endDate}`;
   const placardDates = formatDateRange(startDate, endDate);
@@ -199,7 +199,7 @@ export default function EditGroup() {
           <div className="max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
             <GroupHeader
               title="Interactive Group Studio"
-              subtitle="Customize group identity, schedule, taxonomies, and settlement rules â€” every tweak renders live in the preview sandbox."
+              subtitle="Customize group identity, schedule, taxonomies, and settlement rules — every tweak renders live in the preview sandbox."
               icon="palette"
               iconLabel="Group Identity & Customizer"
               dateLabel=""
@@ -207,12 +207,12 @@ export default function EditGroup() {
               currentLabel="Edit Group"
               breadcrumbs={[
                 { label: "Groups", to: "/groups", icon: "grid_view" },
-                { label: "Tahoe Ski Weekend â„ï¸", to: "/group-details" },
+                { label: "Tahoe Ski Weekend ❄️", to: "/group-details" },
               ]}
               actions={
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-fixed text-on-primary-fixed text-xs font-semibold">
                   <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse" />
-                  Active Trip â€¢ 6 Members
+                  Active Trip • 6 Members
                 </div>
               }
             />
@@ -492,8 +492,8 @@ export default function EditGroup() {
                     <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
                       <span className="px-2.5 py-1 rounded-lg bg-surface-container-lowest/90 backdrop-blur-md text-[11px] font-bold text-on-surface flex items-center gap-1">
                         <span className="material-symbols-outlined text-[14px] text-primary">my_location</span>
-                        {Math.abs(coords.lat).toFixed(4)}Â° {coords.lat >= 0 ? "N" : "S"},{" "}
-                        {Math.abs(coords.lon).toFixed(4)}Â° {coords.lon >= 0 ? "E" : "W"}
+                        {Math.abs(coords.lat).toFixed(4)}° {coords.lat >= 0 ? "N" : "S"},{" "}
+                        {Math.abs(coords.lon).toFixed(4)}° {coords.lon >= 0 ? "E" : "W"}
                       </span>
                       <span className="px-2 py-1 rounded-lg bg-surface-container-lowest/90 backdrop-blur-md text-[11px] font-bold text-on-surface flex items-center gap-1">
                         <span className="material-symbols-outlined text-[14px] text-secondary">elevation</span>
@@ -502,17 +502,17 @@ export default function EditGroup() {
                     </div>
                     <div className="absolute top-3 right-3">
                       <span className="px-2.5 py-1 rounded-lg bg-surface-container-lowest/95 backdrop-blur-md text-[11px] font-bold text-on-surface flex items-center gap-1.5 shadow-xs">
-                        â„ï¸ 28Â°F Sunny Snow
+                        ❄️ 28°F Sunny Snow
                       </span>
                     </div>
                     <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-surface-container-lowest/95 backdrop-blur-md p-2.5 rounded-xl">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-primary-container" />
                         <span className="text-xs font-bold text-on-surface">Geofenced Radius Active</span>
-                          <span className="text-[11px] text-on-surface-variant hidden sm:inline">â€¢ 1.5 mi base boundary</span>
+                          <span className="text-[11px] text-on-surface-variant hidden sm:inline">• 1.5 mi base boundary</span>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <span className="text-[9px] text-outline">Â© OpenStreetMap</span>
+                        <span className="text-[9px] text-outline">© OpenStreetMap</span>
                         <button
                           className="text-[11px] text-primary font-bold hover:underline"
                           type="button"
@@ -599,7 +599,7 @@ export default function EditGroup() {
                           maxLength={20}
                           type="text"
                           value={tagInput}
-                          placeholder="New expense tag nameâ€¦"
+                          placeholder="New expense tag name…"
                           onChange={(e) => setTagInput(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") addTag();
@@ -621,7 +621,7 @@ export default function EditGroup() {
                       <label className="text-sm font-semibold text-on-surface">Base Group Currency</label>
                       <div className="flex items-center gap-1.5 text-[11px] font-bold text-on-surface-variant font-numeric bg-surface-container-low px-2.5 py-1 rounded-md">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
-                        ECB Rate: 1 USD = â‚¹83.24 (Synced 10m ago)
+                        ECB Rate: 1 USD = ₹83.24 (Synced 10m ago)
                       </div>
                     </div>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -807,7 +807,7 @@ export default function EditGroup() {
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-secondary text-on-secondary uppercase tracking-wider">
                                   {category}
                                 </span>
-                                <span className="text-xs text-outline-variant">â€¢</span>
+                                <span className="text-xs text-outline-variant">•</span>
                                 <span className="text-xs text-on-surface-variant font-medium">{previewDates}</span>
                               </div>
                             </div>
@@ -958,7 +958,7 @@ export default function EditGroup() {
                                 Crew
                               </span>
                               <span className="text-xs font-semibold text-on-surface">
-                                Hosted by Alex Morgan â€¢ 6 going
+                                Hosted by Alex Morgan • 6 going
                               </span>
                             </div>
                           </div>
@@ -971,10 +971,10 @@ export default function EditGroup() {
                           <div className="flex flex-col gap-0.5 min-w-0">
                             <span className="text-xs font-bold text-on-surface">Scan to join the ledger</span>
                             <span className="text-[10px] text-on-surface-variant">
-                              No app download needed â€” payments link instantly.
+                              No app download needed — payments link instantly.
                             </span>
                             <span className="text-[11px] font-numeric font-semibold text-secondary truncate">
-                              tabsy.me/join/tahoe-ski-2025
+                               tabsy-coral.vercel.app/join/tahoe-ski-2025
                             </span>
                           </div>
                         </div>
@@ -1032,7 +1032,7 @@ export default function EditGroup() {
                         <div className="flex items-center justify-between pt-2.5 border-t border-surface-container-high/40">
                           <span className="flex items-center gap-1.5 text-[10px] text-on-surface-variant">
                             <span className="material-symbols-outlined text-[14px] text-primary">vpn_key</span>
-                            Physical access â€¢ all members
+                            Physical access • all members
                           </span>
                           <span className="flex items-center gap-1.5 text-[10px] text-primary font-semibold">
                             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
@@ -1112,11 +1112,11 @@ export default function EditGroup() {
                         className="font-numeric text-xs font-semibold text-secondary hover:underline truncate text-center sm:text-left"
                         type="button"
                         onClick={() => {
-                          copyText("https://tabsy.me/join/tahoe-ski-2025");
-                          showToast("Link Copied", "tabsy.me/join/tahoe-ski-2025 copied to clipboard.");
+                          copyText("https://tabsy-coral.vercel.app/join/tahoe-ski-2025");
+                          showToast("Link Copied", "tabsy-coral.vercel.app/join/tahoe-ski-2025 copied to clipboard.");
                         }}
                       >
-                        tabsy.me/join/tahoe-ski-2025
+                        tabsy-coral.vercel.app/join/tahoe-ski-2025
                       </button>
                       <p className="text-[11px] text-on-surface-variant leading-relaxed">
                         Members and guests can scan to immediately link payment methods and access the group
@@ -1130,7 +1130,7 @@ export default function EditGroup() {
                       className="px-3 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
                       type="button"
                       onClick={() => {
-                        copyText("https://tabsy.me/join/tahoe-ski-2025");
+                        copyText("https://tabsy-coral.vercel.app/join/tahoe-ski-2025");
                         showToast("Join Link Copied", "Direct join link copied to clipboard!");
                       }}
                     >
@@ -1183,7 +1183,7 @@ export default function EditGroup() {
                           type="button"
                           onClick={() =>
                             showToast(
-                              `Rollback Preview â€” v${rev.version}`,
+                              `Rollback Preview — v${rev.version}`,
                               "Review the diff and confirm restore to make this version live."
                             )
                           }
@@ -1238,7 +1238,7 @@ export default function EditGroup() {
                       className="w-full px-3.5 py-2.5 rounded-xl bg-error-container/40 hover:bg-error-container/70 text-error text-xs font-semibold flex items-center justify-between transition-colors"
                       type="button"
                       onClick={() =>
-                        showToast("Archive Group Tab", "Requires host confirmation â€” archive action queued.")
+                        showToast("Archive Group Tab", "Requires host confirmation — archive action queued.")
                       }
                     >
                       <span className="flex items-center gap-2">

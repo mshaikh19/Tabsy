@@ -3,8 +3,8 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import AnalyticsScopeBar from "../../components/layout/AnalyticsScopeBar";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
-const inr2 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr2 = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const KPIS = [
   {
@@ -31,7 +31,7 @@ const KPIS = [
     icon: "payments",
     iconCls: "text-primary-container",
     value: inr2(157160.5),
-    sub: "100% repaid â€¢ 0 days delinquent",
+    sub: "100% repaid • 0 days delinquent",
     subCls: "text-primary font-medium",
     footer: ["Reimbursement health", "Pristine"],
     footerCls: "text-primary",
@@ -43,7 +43,7 @@ const KPIS = [
     iconCls: "text-secondary-container",
     value: "14 Loops",
     sub: `${inr(15272)} banking friction prevented`,
-    footer: ["Transaction reduction", "âˆ’62%"],
+    footer: ["Transaction reduction", "−62%"],
     footerCls: "text-secondary",
   },
 ];
@@ -66,11 +66,11 @@ const RECEIPTS = [
   {
     id: "airbnb",
     label: "Airbnb Tahoe (100% Shared)",
-    vendor: "Airbnb Chalet â€” South Lake Tahoe",
+    vendor: "Airbnb Chalet — South Lake Tahoe",
     date: "Oct 08, 2024",
     ref: "AB-77120",
     items: [
-      { label: "3-Bedroom Chalet Â· 3 nights", amount: 54700, note: "Split 8 ways", private: false },
+      { label: "3-Bedroom Chalet · 3 nights", amount: 54700, note: "Split 8 ways", private: false },
       { label: "Cleaning & Service Fee", amount: 11620, note: "Split 8 ways", private: false },
       { label: "Hot Tub Surcharge", amount: 7470, note: "Split 8 ways", private: false },
     ],
@@ -84,7 +84,7 @@ const RECEIPTS = [
     date: "Oct 18, 2024",
     ref: "CE-33018",
     items: [
-      { label: "Electricity Â· 612 kWh", amount: 6640, note: "Split 3 ways", private: false },
+      { label: "Electricity · 612 kWh", amount: 6640, note: "Split 3 ways", private: false },
       { label: "Delivery & Grid Charges", amount: 2075, note: "Split 3 ways", private: false },
     ],
     gross: 8715,
@@ -93,15 +93,15 @@ const RECEIPTS = [
 ];
 
 const COHORTS = [
-  { initials: "BL", cls: "bg-surface-container-high text-secondary", name: "Brooklyn Loft Base", meta: "3 roommates â€¢ Monthly lease & utilities", pooled: 120350, net: 30087.5 },
-  { initials: "TS", cls: "bg-surface-container-high text-primary", name: "Tahoe Ski Odyssey", meta: "8 settlers â€¢ Accommodation & lift passes", pooled: 84660, net: 21165 },
-  { initials: "JT", cls: "bg-surface-container-high text-secondary-container", name: "Joshua Tree Reunion", meta: "5 members â€¢ Vehicle convoy & park entry", pooled: 30710, net: 15355 },
+  { initials: "BL", cls: "bg-surface-container-high text-secondary", name: "Brooklyn Loft Base", meta: "3 roommates • Monthly lease & utilities", pooled: 120350, net: 30087.5 },
+  { initials: "TS", cls: "bg-surface-container-high text-primary", name: "Tahoe Ski Odyssey", meta: "8 settlers • Accommodation & lift passes", pooled: 84660, net: 21165 },
+  { initials: "JT", cls: "bg-surface-container-high text-secondary-container", name: "Joshua Tree Reunion", meta: "5 members • Vehicle convoy & park entry", pooled: 30710, net: 15355 },
 ];
 
 const PEERS = [
-  { initials: "SL", cls: "bg-primary-container text-on-primary", name: "Sarah Lin", sub: `${inr2(52385.45)} settled â€¢ 3 requests`, latency: "0.8h (Lightning)", icon: "flash_on", chipCls: "bg-primary-fixed/25 text-primary" },
-  { initials: "MV", cls: "bg-secondary text-on-secondary", name: "Marcus Vance", sub: `${inr2(52385.45)} settled â€¢ 2 requests`, latency: "1.4h (Fast)", icon: "speed", chipCls: "bg-surface-container-high text-secondary" },
-  { initials: "JW", cls: "bg-surface-container-highest text-on-surface", name: "Jason Wu", sub: `${inr2(52389.6)} settled â€¢ 4 requests`, latency: "2.1h (Standard)", icon: "schedule", chipCls: "bg-surface-container text-on-surface-variant" },
+  { initials: "SL", cls: "bg-primary-container text-on-primary", name: "Sarah Lin", sub: `${inr2(52385.45)} settled • 3 requests`, latency: "0.8h (Lightning)", icon: "flash_on", chipCls: "bg-primary-fixed/25 text-primary" },
+  { initials: "MV", cls: "bg-secondary text-on-secondary", name: "Marcus Vance", sub: `${inr2(52385.45)} settled • 2 requests`, latency: "1.4h (Fast)", icon: "speed", chipCls: "bg-surface-container-high text-secondary" },
+  { initials: "JW", cls: "bg-surface-container-highest text-on-surface", name: "Jason Wu", sub: `${inr2(52389.6)} settled • 4 requests`, latency: "2.1h (Standard)", icon: "schedule", chipCls: "bg-surface-container text-on-surface-variant" },
 ];
 
 const SURGES = [
@@ -132,7 +132,7 @@ export default function MonthlyReport() {
               { label: "Analytics", to: "/analytics", icon: "insights" },
               { label: "Monthly Report" },
             ]}
-            status={{ label: "October 2024", note: "Net invariance â‚¹0.00 drift" }}
+            status={{ label: "October 2024", note: "Net invariance ₹0.00 drift" }}
           />
 
           {/* Header card */}
@@ -153,7 +153,7 @@ export default function MonthlyReport() {
                   </span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-low text-primary font-semibold font-label-caps text-[10px]">
                     <span className="material-symbols-outlined text-[13px]">verified</span>
-                    NET INVARIANCE: â‚¹0.00 DRIFT
+                    NET INVARIANCE: ₹0.00 DRIFT
                   </span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-tight mt-1">October 2024 Liquidity &amp; Compliance Report</h1>
@@ -202,7 +202,7 @@ export default function MonthlyReport() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => showToast("Exporting the October 2024 statementâ€¦", "download")}
+                    onClick={() => showToast("Exporting the October 2024 statement…", "download")}
                     className="flex items-center gap-1 px-2.5 py-1.5 bg-primary hover:bg-primary-container text-on-primary rounded-xl text-xs font-semibold whitespace-nowrap transition-colors shrink-0"
                   >
                     <span className="material-symbols-outlined text-[15px]">download</span>
@@ -241,7 +241,7 @@ export default function MonthlyReport() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="text-base font-bold text-on-surface">Outflow Dispersion &amp; Seasonal Surge Wave</h3>
-                    <p className="text-xs text-on-surface-variant">Gross pooled outflow vs personal settled net across October 1â€“31</p>
+                    <p className="text-xs text-on-surface-variant">Gross pooled outflow vs personal settled net across October 1–31</p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 font-label-caps text-[10px]">
                     <span className="flex items-center gap-1.5 text-on-surface">
@@ -465,7 +465,7 @@ export default function MonthlyReport() {
                 <div className="bg-surface-container-low p-3 rounded-xl flex flex-col gap-1.5">
                   <span className="font-label-caps text-[10px] text-on-surface-variant uppercase">Statutory Qualification</span>
                   <p className="text-xs text-on-surface leading-relaxed">
-                    Peer cost-equalization certified under <strong>Treas. Reg. Â§ 1.6041-1(a)</strong>. Transfers represent 1:1 reimbursement of pooled living expenses with zero taxable income event.
+                    Peer cost-equalization certified under <strong>Treas. Reg. § 1.6041-1(a)</strong>. Transfers represent 1:1 reimbursement of pooled living expenses with zero taxable income event.
                   </p>
                   <div className="grid grid-cols-2 gap-1.5 mt-1">
                     <div className="bg-surface-container-lowest p-2 rounded">
@@ -481,7 +481,7 @@ export default function MonthlyReport() {
 
                 <button
                   type="button"
-                  onClick={() => showToast("Preparing the 1099-K safe harbor pack for October 2024â€¦", "file_download")}
+                  onClick={() => showToast("Preparing the 1099-K safe harbor pack for October 2024…", "file_download")}
                   className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 bg-primary hover:bg-primary-container text-on-primary rounded-xl text-xs font-semibold shadow-sm transition-colors"
                 >
                   <span className="material-symbols-outlined text-[17px]">file_download</span>
@@ -546,7 +546,7 @@ export default function MonthlyReport() {
                   </div>
                   <div className="flex flex-col gap-1 min-w-0">
                     <span className="font-label-caps text-[10px] text-on-surface-variant uppercase">SHA-256 Ledger Root</span>
-                    <code className="text-[11px] text-on-surface bg-surface-container-lowest px-2 py-1 rounded truncate block">9e8b7c3d4a1fâ€¦82e44f60a</code>
+                    <code className="text-[11px] text-on-surface bg-surface-container-lowest px-2 py-1 rounded truncate block">9e8b7c3d4a1f…82e44f60a</code>
                     <span className="text-xs text-primary flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                       <span className="truncate">Immutable &amp; cryptographically sealed</span>

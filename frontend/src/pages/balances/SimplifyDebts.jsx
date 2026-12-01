@@ -4,7 +4,7 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 
-const RUPEE = "â‚¹";
+const RUPEE = "₹";
 const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const inr0 = (n) => RUPEE + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
@@ -38,8 +38,8 @@ const MEMBERS = [
 ];
 
 const CIRCLES = [
-  { id: "tahoe", name: "Tahoe Winter Getaway", meta: `4 members â€¢ ${inr(22285.5)} volume`, icon: "downhill_skiing" },
-  { id: "loft", name: "Brooklyn Loft Roommates", meta: `3 members â€¢ ${inr(9254.5)} volume`, icon: "apartment" },
+  { id: "tahoe", name: "Tahoe Winter Getaway", meta: `4 members • ${inr(22285.5)} volume`, icon: "downhill_skiing" },
+  { id: "loft", name: "Brooklyn Loft Roommates", meta: `3 members • ${inr(9254.5)} volume`, icon: "apartment" },
 ];
 
 const MERKLE = "0x9F4E82C108B7A42C...81EF3";
@@ -133,7 +133,7 @@ export default function SimplifyDebts() {
             status={{ label: "Edmonds-Karp v4.2 Kernel Active", note: "Zero math invariance bond" }}
           />
 
-          {/* Page header â€” GroupHeader-style card */}
+          {/* Page header — GroupHeader-style card */}
           <div className="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm shadow-zinc-900/5 border border-outline-variant/60 w-full px-4 py-3.5 sm:px-5 mb-5">
             <div className="relative z-10 flex flex-col gap-1.5 min-w-0">
               <div className="flex items-center flex-wrap gap-1.5">
@@ -149,7 +149,7 @@ export default function SimplifyDebts() {
               </div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Smart Debt Netting &amp; Algorithmic Compression</h1>
               <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                Collapse circular liabilities into the minimum number of real transfers â€” without moving a single unapproved rupee.
+                Collapse circular liabilities into the minimum number of real transfers — without moving a single unapproved rupee.
               </p>
             </div>
 
@@ -309,7 +309,7 @@ export default function SimplifyDebts() {
                     {MEMBERS.map((m) => (
                       <div key={m.name} className="bg-surface-container-lowest rounded-2xl p-3 text-center border border-surface-container shadow-sm min-w-0">
                         <span className="text-xs font-bold text-on-surface block">{m.name}</span>
-                        <div className={`text-base font-extrabold font-mono mt-0.5 break-words ${m.net >= 0 ? "text-primary" : "text-tertiary"}`}>{m.net >= 0 ? "+" : "âˆ’"}{inr(Math.abs(m.net))}</div>
+                        <div className={`text-base font-extrabold font-mono mt-0.5 break-words ${m.net >= 0 ? "text-primary" : "text-tertiary"}`}>{m.net >= 0 ? "+" : "−"}{inr(Math.abs(m.net))}</div>
                         <span className={`font-label-caps text-[10px] font-semibold block uppercase mt-0.5 ${m.net >= 0 ? "text-primary" : "text-tertiary"}`}>{m.net >= 0 ? "Receives" : "Sends"}</span>
                       </div>
                     ))}
@@ -383,7 +383,7 @@ export default function SimplifyDebts() {
 
                 <div className="flex flex-col gap-2 p-4 rounded-2xl bg-surface-container-low border border-surface-container">
                   <div className="flex items-center justify-between gap-2 font-label-caps text-[11px] text-on-surface font-bold uppercase">
-                    <span className="break-words">Compress 7 transfers â†’ 2 transfers</span>
+                    <span className="break-words">Compress 7 transfers → 2 transfers</span>
                     <span className="text-primary font-bold shrink-0">{compression * 20}% Ready</span>
                   </div>
                   <input
@@ -417,7 +417,7 @@ export default function SimplifyDebts() {
                       {phase === "working" ? "sync" : phase === "done" ? "check_circle" : "bolt"}
                     </span>
                     <span className="break-words text-center">
-                      {phase === "working" ? "Netting & executing transfersâ€¦" : phase === "done" ? `2 transfers dispatched (${inr0(totalOptimized)})` : `Execute 1-Tap Algorithmic Settlement (${inr0(totalOptimized)})`}
+                      {phase === "working" ? "Netting & executing transfers…" : phase === "done" ? `2 transfers dispatched (${inr0(totalOptimized)})` : `Execute 1-Tap Algorithmic Settlement (${inr0(totalOptimized)})`}
                     </span>
                     {phase === "idle" && <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold ml-1 shrink-0">BIOMETRIC</span>}
                   </button>
@@ -446,7 +446,7 @@ export default function SimplifyDebts() {
                   Tabsy solves for minimum edge cardinality across bipartite debt graphs. Mathematical invariance is guaranteed:
                 </p>
                 <code className="block p-2.5 bg-surface-container-low rounded-xl text-primary font-mono text-[11px] font-bold text-center break-words">
-                  Î£ Debts (Incoming) â‰¡ Î£ Credits (Outgoing) = {inr(0)} Dev
+                  Σ Debts (Incoming) ≡ Σ Credits (Outgoing) = {inr(0)} Dev
                 </code>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
                   No peer loses, gains, or shifts an unapproved rupee.

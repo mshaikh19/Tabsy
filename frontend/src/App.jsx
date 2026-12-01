@@ -154,7 +154,7 @@ function App() {
         <Route path="/add-friend" element={<AddFriend />} />
         <Route path="/friend-requests" element={<FriendRequests />} />
         <Route path="/friend-manage" element={<FriendManage />} />
-        <Route path="/friend-profile" element={<FriendProfile />} />
+        <Route path="/friend-profile/:id" element={<FriendProfile />} />
         <Route path="/friend-transactions" element={<FriendTransactions />} />
         <Route path="/friend-balances" element={<FriendBalances />} />
         <Route path="/friend-activity" element={<FriendActivity />} />

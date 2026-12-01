@@ -132,7 +132,7 @@ export default function GroupBalances() {
         note: `Settlement recorded from ${modal.payer} to ${modal.recipient}`,
       });
       closeModal();
-      showToast(`Settlement recorded: ${modal.payer} â†’ ${modal.recipient}`, "check_circle");
+      showToast(`Settlement recorded: ${modal.payer} → ${modal.recipient}`, "check_circle");
       await load();
     } catch (err) {
       showToast(err?.response?.data?.error?.message || "Failed to settle", "error");

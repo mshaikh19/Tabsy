@@ -49,28 +49,28 @@ const CATEGORIES = [
 const MILESTONES = [
   {
     id: 1,
-    date: "FEB 18 â€¢ 11:20 AM",
+    date: "FEB 18 • 11:20 AM",
     title: "Chalet cleaning fee confirmed",
-    desc: "6-member split finalized at â‚¹2,490/person",
+    desc: "6-member split finalized at ₹2,490/person",
     color: "bg-primary-container",
   },
   {
     id: 2,
-    date: "FEB 17 â€¢ 08:45 PM",
+    date: "FEB 17 • 08:45 PM",
     title: "Rental tune-up pair settled",
     desc: "2 members opt-in: Marco R. & Leo K.",
     color: "bg-secondary-container",
   },
   {
     id: 3,
-    date: "FEB 15 â€¢ 07:10 AM",
+    date: "FEB 15 • 07:10 AM",
     title: "Heavenly Lift tickets locked",
     desc: "Alex Morgan fronted full group pass",
     color: "bg-primary",
   },
   {
     id: 4,
-    date: "FEB 14 â€¢ 03:00 PM",
+    date: "FEB 14 • 03:00 PM",
     title: "Genesis Group Initialized",
     desc: "6 members joined, rules set to zero-fee instant",
     color: "bg-outline-variant",
@@ -116,13 +116,13 @@ const ACTIVITY_ITEMS = [
   {
     id: 1,
     dateGroup: "today",
-    dateLabel: "Today â€¢ Tuesday, Feb 18",
+    dateLabel: "Today • Tuesday, Feb 18",
     subLabel: "Checkout Day",
     items: [
       {
         id: 1,
         title: "Chalet Deep Clean & Linen Fee",
-        desc: "Paid by Marco Rossi â€¢ Split equally 6 ways",
+        desc: "Paid by Marco Rossi • Split equally 6 ways",
         amount: 14940,
         yourShare: -2490,
         category: "Lodging",
@@ -138,13 +138,13 @@ const ACTIVITY_ITEMS = [
   {
     id: 2,
     dateGroup: "yesterday",
-    dateLabel: "Yesterday â€¢ Monday, Feb 17",
+    dateLabel: "Yesterday • Monday, Feb 17",
     subLabel: "Slopes & Evening",
     items: [
       {
         id: 3,
         title: "Fireside Artisan Hot Cocoa & Pastries",
-        desc: "Paid by Alex Morgan (You) â€¢ Split 6 ways",
+        desc: "Paid by Alex Morgan (You) • Split 6 ways",
         amount: 3735,
         yourShare: 3112.5,
         category: "Dining",
@@ -155,27 +155,27 @@ const ACTIVITY_ITEMS = [
       {
         id: 4,
         title: "Board Wax & Edge Tune-Up",
-        desc: "Paid by Leo Kim â€¢ Custom 2-way split",
+        desc: "Paid by Leo Kim • Custom 2-way split",
         amount: 13280,
         yourShare: 0,
         category: "Lift Passes",
         icon: "snowboarding",
         iconColor: "bg-primary-fixed text-on-primary-fixed-variant",
         customShares: true,
-        splitDesc: "Leo Kim (â‚¹6,640) & Marco Rossi (â‚¹6,640)",
+        splitDesc: "Leo Kim (₹6,640) & Marco Rossi (₹6,640)",
       },
     ],
   },
   {
     id: 3,
     dateGroup: "sunday",
-    dateLabel: "Sunday â€¢ Feb 16",
+    dateLabel: "Sunday • Feb 16",
     subLabel: "Mountain Storm Day",
     items: [
       {
         id: 5,
         title: "Basecamp Woodfired Pizza & Drinks",
-        desc: "Paid by Sarah Zhang â€¢ Split equally 6 ways",
+        desc: "Paid by Sarah Zhang • Split equally 6 ways",
         amount: 17845,
         yourShare: -2973.89,
         category: "Dining",
@@ -188,7 +188,7 @@ const ACTIVITY_ITEMS = [
       {
         id: 6,
         title: "Hwy 50 Emergency Snow Chains",
-        desc: "Paid by Leo Kim â€¢ Split carpool 3 ways",
+        desc: "Paid by Leo Kim • Split carpool 3 ways",
         amount: 9130,
         yourShare: -3043.61,
         category: "Transit",
@@ -200,33 +200,33 @@ const ACTIVITY_ITEMS = [
   {
     id: 4,
     dateGroup: "saturday",
-    dateLabel: "Saturday â€¢ Feb 15",
+    dateLabel: "Saturday • Feb 15",
     subLabel: "Peak Ride Day",
     items: [
       {
         id: 7,
         title: "Heavenly 2-Day Mountain Passes",
-        desc: "Paid by Alex Morgan (You) â€¢ 5 Skiers opt-in",
+        desc: "Paid by Alex Morgan (You) • 5 Skiers opt-in",
         amount: 81340,
         yourShare: 65072,
         category: "Lift Passes",
         icon: "confirmation_number",
         iconColor: "bg-primary-container text-on-primary-container",
         major: true,
-        splitNote: "Sarah opted out (snowshoed). Split across 5 riders (â‚¹16,268/ea).",
+        splitNote: "Sarah opted out (snowshoed). Split across 5 riders (₹16,268/ea).",
       },
     ],
   },
   {
     id: 5,
     dateGroup: "friday",
-    dateLabel: "Friday â€¢ Feb 14",
+    dateLabel: "Friday • Feb 14",
     subLabel: "Arrival & Cabin Lock",
     items: [
       {
         id: 8,
         title: "VRBO Pinecrest Ski Lodge Deposit",
-        desc: "Paid by Marco Rossi â€¢ Equal 6 ways",
+        desc: "Paid by Marco Rossi • Equal 6 ways",
         amount: 120350,
         yourShare: -20058.41,
         category: "Lodging",
@@ -330,7 +330,7 @@ export default function GroupActivity() {
                   </div>
                 </div>
                 <div className="my-space-sm">
-                  <div className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface tracking-tight">â‚¹2,73,900.00</div>
+                  <div className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface tracking-tight">₹2,73,900.00</div>
                   <div className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
                     8 receipts logged across 5 days
                   </div>
@@ -352,11 +352,11 @@ export default function GroupActivity() {
                   </span>
                 </div>
                 <div className="my-space-sm">
-                  <div className="font-numeric-balance-lg text-numeric-balance-lg text-primary tracking-tight">+â‚¹53,176.44</div>
+                  <div className="font-numeric-balance-lg text-numeric-balance-lg text-primary tracking-tight">+₹53,176.44</div>
                   <div className="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                    <span>Fronted: â‚¹85,075.00</span>
-                    <span className="text-outline-variant">â€¢</span>
-                    <span>Consumed: â‚¹31,898.56</span>
+                    <span>Fronted: ₹85,075.00</span>
+                    <span className="text-outline-variant">•</span>
+                    <span>Consumed: ₹31,898.56</span>
                   </div>
                 </div>
                 <div className="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
@@ -380,7 +380,7 @@ export default function GroupActivity() {
                     <span className="font-body-md text-body-md text-primary font-medium">Valid</span>
                   </div>
                   <div className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                    Zero hash mismatches â€¢ Merkle verified
+                    Zero hash mismatches • Merkle verified
                   </div>
                 </div>
                 <div className="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant">
@@ -400,7 +400,7 @@ export default function GroupActivity() {
                 <div className="flex flex-wrap gap-1.5 my-space-sm">
                   {[
                     { key: "all", label: "ALL (18)" },
-                    { key: "high", label: ">â‚¹8,300 HIGH" },
+                    { key: "high", label: ">₹8,300 HIGH" },
                     { key: "review", label: "REVIEW (1)" },
                     { key: "resolved", label: "SETTLED (3)" },
                   ].map((f) => (
@@ -458,12 +458,12 @@ export default function GroupActivity() {
                           <div>
                             <div className="font-body-md text-body-md font-medium text-on-surface">{c.label}</div>
                             <div className="font-body-sm text-body-sm text-on-surface-variant">
-                              {c.slips} slips â€¢ {c.pct}%
+                              {c.slips} slips • {c.pct}%
                             </div>
                           </div>
                         </div>
                         <div className="font-numeric-balance-md text-numeric-balance-md text-on-surface">
-                          â‚¹{c.amount.toFixed(2)}
+                          ₹{c.amount.toFixed(2)}
                         </div>
                       </div>
                     ))}
@@ -511,7 +511,7 @@ export default function GroupActivity() {
                           <div>
                             <div className="font-body-md text-body-md font-medium text-on-surface">{p.name}</div>
                             <div className="font-body-sm text-body-sm text-on-surface-variant">
-                              {p.actions} actions â€¢ Fronted â‚¹{p.fronted.toFixed(2)}
+                              {p.actions} actions • Fronted ₹{p.fronted.toFixed(2)}
                             </div>
                           </div>
                         </div>
@@ -603,7 +603,7 @@ export default function GroupActivity() {
                               </div>
                               <div className="text-right shrink-0">
                                 <div className="font-numeric-balance-md text-numeric-balance-md text-on-surface">
-                                  â‚¹{item.amount.toFixed(2)}
+                                  ₹{item.amount.toFixed(2)}
                                 </div>
                                 <span
                                   className={`font-body-sm text-body-sm ${
@@ -615,10 +615,10 @@ export default function GroupActivity() {
                                   }`}
                                 >
                                   {item.yourShare < 0
-? `You owe â‚¹${Math.abs(item.yourShare).toFixed(2)}`
+? `You owe ₹${Math.abs(item.yourShare).toFixed(2)}`
                                       : item.yourShare > 0
-                                        ? `You are owed +â‚¹${item.yourShare.toFixed(2)}`
-                                        : `Not in this split (â‚¹0.00)`}
+                                        ? `You are owed +₹${item.yourShare.toFixed(2)}`
+                                        : `Not in this split (₹0.00)`}
                                 </span>
                               </div>
                             </div>
@@ -703,7 +703,7 @@ export default function GroupActivity() {
                               <div className="flex items-center justify-between pt-space-xs">
                                 <span className="inline-flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant">
                                   <span className="material-symbols-outlined text-[14px]">attachment</span>
-                                  Receipt Slip Attached â€¢ {item.slipMerchant}
+                                  Receipt Slip Attached • {item.slipMerchant}
                                 </span>
                               </div>
                             )}
@@ -754,7 +754,7 @@ export default function GroupActivity() {
                         </div>
                         <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex flex-col justify-end p-space-xs text-inverse-on-surface">
                           <span className="font-label-caps text-[10px] leading-tight font-bold">{r.merchant}</span>
-                          <span className="font-numeric-balance-md text-[11px] leading-tight">â‚¹{r.amount.toFixed(2)}</span>
+                          <span className="font-numeric-balance-md text-[11px] leading-tight">₹{r.amount.toFixed(2)}</span>
                         </div>
                         <span className="absolute top-1.5 right-1.5 px-1 py-0.5 rounded bg-primary text-on-primary font-label-caps text-[9px]">
                           OCR OK
@@ -770,7 +770,7 @@ export default function GroupActivity() {
                       <span>1 Flagged Expense Missing Slip</span>
                     </div>
                     <p className="font-body-sm text-body-sm text-on-surface-variant">
-                      Hot Cocoa & Pastries (â‚¹3,735.00) requires a photo proof before final settlement lock.
+                      Hot Cocoa & Pastries (₹3,735.00) requires a photo proof before final settlement lock.
                     </p>
                     <button
                       className="w-full py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-low transition-colors shadow-sm text-center"
@@ -820,7 +820,7 @@ export default function GroupActivity() {
                     </div>
                     <div>
                       <div className="font-body-md text-body-md font-semibold text-on-surface">Zero Variance</div>
-                      <div className="font-body-sm text-body-sm text-on-surface-variant">All balances mathematically balance to â‚¹0.00.</div>
+                      <div className="font-body-sm text-body-sm text-on-surface-variant">All balances mathematically balance to ₹0.00.</div>
                     </div>
                   </div>
 
@@ -884,7 +884,7 @@ export default function GroupActivity() {
               <div>
                 <span className="text-outline font-label-caps text-[10px] uppercase">Verified Amount</span>
                 <div className="font-numeric-balance-md text-numeric-balance-md font-bold text-on-surface">
-                  â‚¹{selectedReceipt.amount.toFixed(2)} INR
+                  ₹{selectedReceipt.amount.toFixed(2)} INR
                 </div>
               </div>
               <div>

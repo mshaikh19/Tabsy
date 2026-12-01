@@ -3,8 +3,8 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import AnalyticsScopeBar from "../../components/layout/AnalyticsScopeBar";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
-const inr2 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr2 = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const KPIS = [
   {
@@ -36,7 +36,7 @@ const KPIS = [
     label: "Netting Drift & Invariance",
     icon: "all_inclusive",
     tone: "bg-lilac-100",
-    value: "â‚¹0.00 Drift",
+    value: "₹0.00 Drift",
     sub: "5 categories mathematically locked",
     pill: "Zero-Loss",
     blob: "bg-lilac-200/60",
@@ -60,9 +60,9 @@ const CATS = [
     split: "custom",
     splitLabel: "CUSTOM WEIGHTED",
     cap: 124500,
-    participants: "5 participants Â· 3 nights",
+    participants: "5 participants · 3 nights",
     items: [
-      { icon: "villa", label: "Airbnb Chalet Â· 3 nights", amount: 73790, note: "Split 8 ways", tag: "OCR" },
+      { icon: "villa", label: "Airbnb Chalet · 3 nights", amount: 73790, note: "Split 8 ways", tag: "OCR" },
       { icon: "cleaning_services", label: "Cleaning & Service Fee", amount: 17430, note: "Split 8 ways", tag: "OCR" },
       { icon: "hot_tub", label: "Hot Tub Surcharge", amount: 12530, note: "Split 8 ways", tag: "OCR" },
     ],
@@ -83,9 +83,9 @@ const CATS = [
     split: "equal",
     splitLabel: "EQUAL SPLIT",
     cap: 74700,
-    participants: "3 participants Â· 18 baskets",
+    participants: "3 participants · 18 baskets",
     items: [
-      { icon: "storefront", label: "Trader Joe's Â· 42% share", amount: 29350.5, note: "Weighted 42%", tag: "OCR" },
+      { icon: "storefront", label: "Trader Joe's · 42% share", amount: 29350.5, note: "Weighted 42%", tag: "OCR" },
       { icon: "grocery", label: "Whole Foods Pantry Run", amount: 25077.8, note: "Equal 3-way", tag: "PRO-RATA" },
       { icon: "local_drink", label: "Costco Bulk Order", amount: 15466, note: "Equal 3-way", tag: "OCR" },
     ],
@@ -107,7 +107,7 @@ const CATS = [
     splitLabel: "CUSTOM WEIGHTED",
     cap: 49800,
     near: true,
-    participants: "4 participants Â· 22 outings",
+    participants: "4 participants · 22 outings",
     items: [
       { icon: "local_pizza", label: "Wood-Fired Margherita", amount: 1826, note: "Shared 100%", tag: "OCR" },
       { icon: "bakery_dining", label: "Burrata Heirloom", amount: 1535.5, note: "Shared 100%", tag: "OCR" },
@@ -131,7 +131,7 @@ const CATS = [
     split: "equal",
     splitLabel: "EQUAL SPLIT",
     cap: 37350,
-    participants: "3 participants Â· 4 bills",
+    participants: "3 participants · 4 bills",
     items: [
       { icon: "bolt", label: "ConEd Energy Statement", amount: 17430, note: "Split 3 ways", tag: "OCR" },
       { icon: "wifi", label: "Verizon Fios 1 Gig", amount: 8300, note: "Split 3 ways", tag: "PRO-RATA" },
@@ -154,9 +154,9 @@ const CATS = [
     split: "equal",
     splitLabel: "EQUAL SPLIT",
     cap: 37350,
-    participants: "2 participants Â· 6 rentals",
+    participants: "2 participants · 6 rentals",
     items: [
-      { icon: "car_rental", label: "Hertz SUV Â· 3 days", amount: 12450, note: "Split 2 ways", tag: "OCR" },
+      { icon: "car_rental", label: "Hertz SUV · 3 days", amount: 12450, note: "Split 2 ways", tag: "OCR" },
       { icon: "local_gas_station", label: "Fuel & Tolls", amount: 6980.6, note: "Split 2 ways", tag: "PRO-RATA" },
       { icon: "flight", label: "SFO Airport Shuttle", amount: 10632, note: "Split 2 ways", tag: "OCR" },
     ],
@@ -180,7 +180,7 @@ const TAGS = [
   { label: "Hertz SUV", weight: "50%", tone: "bg-buttercup-100" },
 ];
 
-const HASH = "0x7f9a4c1e8b20d6a5f3c9â€¦3c2e::cat_invariant_verified_ok";
+const HASH = "0x7f9a4c1e8b20d6a5f3c9…3c2e::cat_invariant_verified_ok";
 
 export default function CategoryDrift() {
   const [active, setActive] = useState("dining");
@@ -237,7 +237,7 @@ export default function CategoryDrift() {
                 <div className="flex items-center gap-1.5 font-label-caps text-[10px] tracking-wider text-on-surface-variant mb-1 flex-wrap">
                   <span className="text-primary font-bold uppercase">Category Drift Studio</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-                  <span>May 1 â€“ May 31, 2024 Â· Ledger Invariant</span>
+                  <span>May 1 – May 31, 2024 · Ledger Invariant</span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-tight">Category Analysis &amp; Allocation</h1>
               </div>
@@ -615,7 +615,7 @@ export default function CategoryDrift() {
                     <button
                       key={t.label}
                       type="button"
-                      onClick={() => showToast(`${t.label} Â· ${t.weight} allocated weight.`, "sell")}
+                      onClick={() => showToast(`${t.label} · ${t.weight} allocated weight.`, "sell")}
                       className={`px-3 py-1 rounded-full ${t.tone} text-on-surface text-xs flex items-center gap-1.5 hover:opacity-90 transition-opacity`}
                     >
                       <span className="font-semibold">{t.label}</span>
@@ -628,7 +628,7 @@ export default function CategoryDrift() {
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-surface-container">
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-on-surface truncate">Palmetto Table &amp; Bar</div>
-                      <span className="text-xs text-on-surface-variant">Parsed May 18, 2024 Â· 9:42 PM</span>
+                      <span className="text-xs text-on-surface-variant">Parsed May 18, 2024 · 9:42 PM</span>
                     </div>
                     <span className="font-label-caps text-[10px] px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-bold flex items-center gap-1 shrink-0">
                       <span className="material-symbols-outlined text-[13px]">verified</span>
@@ -688,7 +688,7 @@ export default function CategoryDrift() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => showToast("Exporting the Category CPA pack for May 2024â€¦", "file_download")}
+                  onClick={() => showToast("Exporting the Category CPA pack for May 2024…", "file_download")}
                   className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-surface-container-lowest text-on-surface hover:bg-surface-container hover:text-primary border border-outline-variant/40 text-xs font-bold shadow-sm transition-all"
                 >
                   <span className="material-symbols-outlined text-[18px]">file_download</span>

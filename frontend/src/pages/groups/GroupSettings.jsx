@@ -110,7 +110,7 @@ export default function GroupSettings() {
           <div className="max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
             <GroupHeader
               title="Group Settings & Financial Governance"
-              subtitle="Ledger v2.4 Engine Â· Saved 1m ago Â· All 6 cabin members synchronized"
+              subtitle="Ledger v2.4 Engine · Saved 1m ago · All 6 cabin members synchronized"
               currentLabel="Financial Governance"
               actions={
                 <>
@@ -166,7 +166,7 @@ export default function GroupSettings() {
                   <div className="flex items-center gap-1.5 mt-1">
                     <span className="w-2 h-2 rounded-full bg-primary-container" />
                     <span className="font-body-sm text-body-sm text-on-surface-variant font-medium">
-                      Zero-sum verified (Î£Î” = â‚¹0.00)
+                      Zero-sum verified (ΣΔ = ₹0.00)
                     </span>
                   </div>
                 </div>
@@ -207,7 +207,7 @@ export default function GroupSettings() {
                     Smart Auto-Nudge
                   </span>
                   <span className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                    Every 3 days Â· Quiet 10PM-8AM
+                    Every 3 days · Quiet 10PM-8AM
                   </span>
                 </div>
               </div>
@@ -224,7 +224,7 @@ export default function GroupSettings() {
                 </div>
                 <div className="flex flex-col">
                   <span className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface">
-                    INR (â‚¹)
+                    INR (₹)
                   </span>
                   <span className="font-body-sm text-body-sm text-primary font-semibold mt-1">
                     Live ECB Mid-Market 0% fee
@@ -270,9 +270,9 @@ export default function GroupSettings() {
                         </span>
                       </div>
                       <select className="bg-surface-container-lowest text-on-surface text-sm font-semibold rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40">
-                        <option value="INR">INR (â‚¹) - Indian Rupee</option>
+                        <option value="INR">INR (₹) - Indian Rupee</option>
                         <option value="USD">USD ($) - United States Dollar</option>
-                        <option value="EUR">EUR (â‚¬) - Eurozone</option>
+                        <option value="EUR">EUR (€) - Eurozone</option>
                         <option value="CAD">CAD ($) - Canadian Dollar</option>
                         <option value="CHF">CHF (Fr) - Swiss Franc</option>
                       </select>
@@ -373,12 +373,12 @@ export default function GroupSettings() {
                     <div className="bg-surface-container-lowest p-3 rounded-lg flex items-center justify-between text-xs text-on-surface-variant">
                       <div className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-tertiary" />
-                        <span>Without: 14 transfers (â‚¹1,07,123 gross)</span>
+                        <span>Without: 14 transfers (₹1,07,123 gross)</span>
                       </div>
                       <span className="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
                       <div className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-primary-container" />
-                        <span className="text-primary font-bold">With Engine: 3 transfers (â‚¹26,342 net)</span>
+                        <span className="text-primary font-bold">With Engine: 3 transfers (₹26,342 net)</span>
                       </div>
                     </div>
                   </div>
@@ -395,7 +395,7 @@ export default function GroupSettings() {
                     </div>
                     <select className="bg-surface-container-low text-on-surface text-sm font-semibold rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40">
                       <option>Absorb to host (Alex Morgan)</option>
-                      <option>Round to nearest â‚¹0.01 strictly</option>
+                      <option>Round to nearest ₹0.01 strictly</option>
                       <option>Evenly distribute residual cents</option>
                       <option>Donate penny residue to Carbon Offset</option>
                     </select>
@@ -465,7 +465,7 @@ export default function GroupSettings() {
                             Mandatory Receipt Photo / OCR Slip
                           </span>
                           <span className="font-body-sm text-body-sm text-on-surface-variant">
-                            Enforces camera scanning for any outlays exceeding â‚¹4,150
+                            Enforces camera scanning for any outlays exceeding ₹4,150
                           </span>
                         </div>
                       </div>
@@ -485,7 +485,7 @@ export default function GroupSettings() {
                         <span className="material-symbols-outlined text-[20px] text-on-surface mt-0.5">approval_delegation</span>
                         <div className="flex flex-col">
                           <span className="font-title-md text-title-md text-on-surface">
-                            Admin Approval Gate (&gt; â‚¹8,300)
+                            Admin Approval Gate (&gt; ₹8,300)
                           </span>
                           <span className="font-body-sm text-body-sm text-on-surface-variant">
                             Holds outlay in pending state until Alex or Marco signs off
@@ -570,7 +570,7 @@ export default function GroupSettings() {
                           <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
                             bedtime
                           </span>
-                          10:00 PM â€“ 8:00 AM PST
+                          10:00 PM – 8:00 AM PST
                         </span>
                         <span className="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-2 py-0.5 rounded-full">
                           PAUSED
@@ -631,7 +631,7 @@ export default function GroupSettings() {
                         Simulated Outlay
                       </span>
                       <span className="text-lg font-bold font-numeric text-primary">
-                        â‚¹{simAmount.toFixed(2)}
+                        ₹{simAmount.toFixed(2)}
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
@@ -652,9 +652,9 @@ export default function GroupSettings() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-on-surface-variant font-numeric">
-                      <span>â‚¹4,980 Breakfast</span>
+                      <span>₹4,980 Breakfast</span>
                       <span className="font-bold text-on-surface">Alpine Fondue Dinner</span>
-                      <span>â‚¹99,600 Lift Passes</span>
+                      <span>₹99,600 Lift Passes</span>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5 pt-2">
                       {[
@@ -694,7 +694,7 @@ export default function GroupSettings() {
                             </span>
                             <span className="text-[10px] text-on-surface-variant">
                               {m.excluded
-                                ? "Non-Skier (Excluded â‚¹0)"
+                                ? "Non-Skier (Excluded ₹0)"
                                 : simMode === "weighted" && i === 2
                                   ? "Master Suite (1.5x share)"
                                   : simMode === "equal"
@@ -708,7 +708,7 @@ export default function GroupSettings() {
                             m.excluded ? "text-on-surface-variant line-through" : "text-on-surface"
                           }`}
                         >
-                          â‚¹{m.amount.toFixed(2)}
+                          ₹{m.amount.toFixed(2)}
                         </span>
                       </div>
                     ))}
@@ -760,7 +760,7 @@ export default function GroupSettings() {
                               <input defaultChecked className="rounded text-primary focus:ring-primary h-3.5 w-3.5" type="checkbox" />
                             </label>
                             <label className="flex items-center justify-between cursor-pointer">
-                              <span className="text-on-surface-variant">Approve Receipts &gt; â‚¹8,300</span>
+                              <span className="text-on-surface-variant">Approve Receipts &gt; ₹8,300</span>
                               <input defaultChecked className="rounded text-primary focus:ring-primary h-3.5 w-3.5" type="checkbox" />
                             </label>
                             <label className="flex items-center justify-between cursor-pointer">
@@ -853,7 +853,7 @@ export default function GroupSettings() {
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-on-error-container">Leave Group Tab</span>
                         <span className="text-[11px] text-on-error-container/80">
-                          Requires personal balance = â‚¹0.00
+                          Requires personal balance = ₹0.00
                         </span>
                       </div>
                       <button
@@ -873,7 +873,7 @@ export default function GroupSettings() {
                           Disband & Delete Group
                         </span>
                         <span className="text-[11px] text-on-error-container/80">
-                          Disabled: â‚¹26,342 pending balance must be zeroed
+                          Disabled: ₹26,342 pending balance must be zeroed
                         </span>
                       </div>
                       <button

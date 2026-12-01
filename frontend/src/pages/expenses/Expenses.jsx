@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import { expenseService, balanceService } from "../../services";
@@ -121,7 +121,7 @@ export default function Expenses() {
   const copyLink = (title) => {
     try {
       navigator.clipboard.writeText(
-        `https://tabsy.me/expense/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        `https://tabsy-coral.vercel.app/expense/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
       );
     } catch {
       /* clipboard unavailable */
@@ -185,7 +185,7 @@ export default function Expenses() {
                 </div>
               </div>
               <div className="text-center py-16 text-on-surface-variant">
-                Loading expensesâ€¦
+                Loading expenses…
               </div>
             </div>
           </main>
@@ -229,7 +229,7 @@ export default function Expenses() {
                   All Expenses
                 </h1>
                 <p className="font-body-md text-sm text-on-surface-variant mt-0.5">
-                  Every outlay across your circles â€” split, settled, and
+                  Every outlay across your circles — split, settled, and
                   receipt-verified in one live feed.
                 </p>
               </div>
@@ -241,7 +241,7 @@ export default function Expenses() {
                   onClick={() =>
                     showToast(
                       "Period Selector",
-                      `${range} ledger view â€” ${transactions.length} transactions synced.`,
+                      `${range} ledger view — ${transactions.length} transactions synced.`,
                     )
                   }
                 >
@@ -533,7 +533,7 @@ export default function Expenses() {
                     onClick={() =>
                       showToast(
                         "Settlement Engine Running",
-                        "Compressing bilateral graph across all circlesâ€¦",
+                        "Compressing bilateral graph across all circles…",
                       )
                     }
                   >
@@ -627,7 +627,7 @@ export default function Expenses() {
                     <div className="relative flex-1 md:w-56">
                       <input
                         className="w-full bg-surface-container-low pl-8 pr-3 py-1.5 rounded-xl text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20"
-                        placeholder="Filter feedâ€¦"
+                        placeholder="Filter feed…"
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
@@ -715,7 +715,7 @@ export default function Expenses() {
                                 <span>
                                   {new Date(t.date).toLocaleDateString()}
                                 </span>
-                                <span>â€¢</span>
+                                <span>•</span>
                                 <span>
                                   Paid by{" "}
                                   <strong className="text-on-surface font-medium">
@@ -723,7 +723,7 @@ export default function Expenses() {
                                       (paidByYou ? "You" : "Someone")}
                                   </strong>
                                 </span>
-                                <span>â€¢</span>
+                                <span>•</span>
                                 <span>Split {splits.length} ways</span>
                               </div>
                             </div>
@@ -736,7 +736,7 @@ export default function Expenses() {
                               <span
                                 className={`font-numeric-balance-md text-body-sm font-bold ${impact >= 0 ? "text-primary" : "text-tertiary"}`}
                               >
-                                {impact >= 0 ? "+" : "âˆ’"}
+                                {impact >= 0 ? "+" : "−"}
                                 {formatMoney(Math.abs(impact))}
                               </span>
                               <span className="text-[11px] text-outline block">
@@ -799,7 +799,7 @@ export default function Expenses() {
                               onClick={() =>
                                 showToast(
                                   "Receipt Downloaded",
-                                  `${t.title} â€” cryptographic receipt PDF exported.`,
+                                  `${t.title} — cryptographic receipt PDF exported.`,
                                 )
                               }
                             >
@@ -825,7 +825,7 @@ export default function Expenses() {
                                 onClick={() =>
                                   showToast(
                                     "Payment Initiated",
-                                    `Paying ${formatMoney(Math.abs(impact))} for ${t.title}â€¦`,
+                                    `Paying ${formatMoney(Math.abs(impact))} for ${t.title}…`,
                                   )
                                 }
                               >
@@ -1029,7 +1029,7 @@ export default function Expenses() {
                     Zero reconciliation disputes.
                   </p>
                   <div className="p-2.5 bg-surface-container-low rounded-xl font-mono text-[11px] text-outline flex items-center justify-between gap-2">
-                    <span>Hash: 0x8f2aâ€¦c4e9</span>
+                    <span>Hash: 0x8f2a…c4e9</span>
                     <span className="text-primary font-semibold shrink-0">
                       BLOCK #94,821
                     </span>

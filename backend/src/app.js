@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
+const session = require("express-session");
 const passport = require("passport");
 require("./config/passport");
 const { errorHandler, AppError } = require("./middleware/error.middleware");
@@ -35,8 +36,17 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// Session middleware (needed for OAuth state)
+app.use(session({
+  secret: process.env.SESSION_SECRET || "tabsy-secret",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { secure: false },
+}));
+
 // Passport initialization
 app.use(passport.initialize());
+app.use(passport.session());
 
 // Base health and welcome routes
 app.get("/", (req, res) => {

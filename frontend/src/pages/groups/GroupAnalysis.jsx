@@ -3,8 +3,8 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import AnalyticsScopeBar from "../../components/layout/AnalyticsScopeBar";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
-const inr2 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr2 = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const KPIS = [
   {
@@ -31,7 +31,7 @@ const KPIS = [
     value: inr(177620),
     unit: "Float",
     unitCls: "text-tertiary font-semibold",
-    sub: `${inr2(141307.5)} reimbursed Â· ${inr2(36312.5)} pending float`,
+    sub: `${inr2(141307.5)} reimbursed · ${inr2(36312.5)} pending float`,
   },
   {
     label: "Cross-Pod Netting",
@@ -40,19 +40,19 @@ const KPIS = [
     value: "100%",
     unit: "INVARIANT",
     unitCls: "text-on-primary-fixed-variant font-bold bg-primary-fixed px-1.5 py-0.5 rounded",
-    sub: "â‚¹0.00 skew, 14 peer loops collapsed",
+    sub: "₹0.00 skew, 14 peer loops collapsed",
   },
 ];
 
 const PODS = [
   {
     id: "tahoe",
-    emoji: "â„ï¸",
+    emoji: "❄️",
     tile: "bg-secondary-fixed",
     name: "Tahoe Ski Weekend",
     dot: "bg-primary-container",
     kind: "trips",
-    meta: "8 members Â· March 2024 Â· Alpine Meadows",
+    meta: "8 members · March 2024 · Alpine Meadows",
     status: { label: "100% RECONCILED", icon: "check_circle", cls: "bg-primary-fixed text-on-primary-fixed" },
     stats: [
       { label: "Gross Pool", value: inr2(152720), cls: "text-on-surface" },
@@ -68,12 +68,12 @@ const PODS = [
   },
   {
     id: "brooklyn",
-    emoji: "ðŸ ",
+    emoji: "🏠",
     tile: "bg-primary-fixed/50",
     name: "Brooklyn Loft #4B",
     dot: "bg-tertiary-container",
     kind: "leases",
-    meta: "4 roommates Â· Recurring lease Â· Next cycle: 6 days",
+    meta: "4 roommates · Recurring lease · Next cycle: 6 days",
     status: { label: "94% SETTLED", icon: "sync", cls: "bg-surface-container-high text-primary" },
     stats: [
       { label: "Gross Total", value: inr2(269750), cls: "text-on-surface" },
@@ -89,12 +89,12 @@ const PODS = [
   },
   {
     id: "joshua",
-    emoji: "ðŸŒµ",
+    emoji: "🌵",
     tile: "bg-tertiary-fixed",
     name: "Joshua Tree Reunion",
     dot: "bg-primary-container",
     kind: "trips",
-    meta: "5 friends Â· Feb 2024 Â· Stargazing camp",
+    meta: "5 friends · Feb 2024 · Stargazing camp",
     status: { label: "100% SETTLED", icon: "inventory_2", cls: "bg-primary-fixed text-on-primary-fixed" },
     stats: [
       { label: "Spend Pool", value: inr2(53120), cls: "text-on-surface" },
@@ -249,7 +249,7 @@ export default function GroupAnalysis() {
   const parity = activeSeries.length
     ? (RADAR_AXES.reduce((sum, a) => sum + Math.max(...activeSeries.map((s) => a.scores[s.id])), 0) / RADAR_AXES.length) * 10
     : 0;
-  const focusLabel = hoverSeries ? `${RADAR_SERIES.find((s) => s.id === hoverSeries).label} category focus` : "All categories Â· best-per-axis";
+  const focusLabel = hoverSeries ? `${RADAR_SERIES.find((s) => s.id === hoverSeries).label} category focus` : "All categories · best-per-axis";
 
   const pods = PODS.filter((p) => (filter === "all" ? true : p.kind === filter));
 
@@ -258,7 +258,7 @@ export default function GroupAnalysis() {
     setNetting("running");
     setTimeout(() => {
       setNetting("done");
-      showToast("Netting pass complete Â· 14 loops collapsed Â· â‚¹0.00 skew.", "bolt");
+      showToast("Netting pass complete · 14 loops collapsed · ₹0.00 skew.", "bolt");
     }, 1100);
   }
 
@@ -294,7 +294,7 @@ export default function GroupAnalysis() {
 
               <div className="flex items-center gap-3 bg-surface-container-low border border-outline-variant/60 px-4 py-2 rounded-2xl shrink-0">
                 <div className="flex -space-x-1.5">
-                  {["â„ï¸", "ðŸ ", "ðŸŒµ"].map((e) => (
+                  {["❄️", "🏠", "🌵"].map((e) => (
                     <span key={e} className="w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center text-[11px] ring-2 ring-surface-container-lowest">
                       {e}
                     </span>
@@ -313,7 +313,7 @@ export default function GroupAnalysis() {
               trailing={
                 <button
                   type="button"
-                  onClick={() => showToast("Preparing the May 2024 CPA binderâ€¦", "folder_zip")}
+                  onClick={() => showToast("Preparing the May 2024 CPA binder…", "folder_zip")}
                   className="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium transition-colors shrink-0"
                 >
                   Export &amp; Statements
@@ -420,7 +420,7 @@ export default function GroupAnalysis() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => showToast(`${p.action.label} Â· ${p.name}.`, p.action.icon)}
+                          onClick={() => showToast(`${p.action.label} · ${p.name}.`, p.action.icon)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors self-start sm:self-auto shrink-0 ${p.action.cls}`}
                         >
                           <span className="material-symbols-outlined text-[14px]">{p.action.icon}</span>
@@ -503,7 +503,7 @@ export default function GroupAnalysis() {
                                 {inr(b.value)}
                               </text>
                             )}
-                            <title>{`${PODS.find((p) => p.id === b.id).name} Â· ${g.label}: ${inr(b.value)}`}</title>
+                            <title>{`${PODS.find((p) => p.id === b.id).name} · ${g.label}: ${inr(b.value)}`}</title>
                           </g>
                         );
                       }),
@@ -557,7 +557,7 @@ export default function GroupAnalysis() {
                           <span className="text-xs font-bold text-on-surface break-words">Tahoe</span>
                           <span className="font-label-caps text-[10px] bg-secondary-container text-white px-1.5 rounded font-bold shrink-0">CREDIT</span>
                         </div>
-                        <span className="text-[11px] text-on-surface-variant block break-words leading-snug">Sarah owes you Â· cabin surcharge</span>
+                        <span className="text-[11px] text-on-surface-variant block break-words leading-snug">Sarah owes you · cabin surcharge</span>
                       </div>
                       <span className="text-sm sm:text-base font-extrabold font-mono text-primary shrink-0 whitespace-nowrap">+{inr2(4648)}</span>
                     </div>
@@ -569,7 +569,7 @@ export default function GroupAnalysis() {
                         <span className={`material-symbols-outlined text-[15px] ${netting === "running" ? "animate-spin" : ""}`}>{netting === "done" ? "task_alt" : "sync_alt"}</span>
                       </span>
                       <span className="font-label-caps text-[10px] font-bold text-primary whitespace-nowrap">
-                        {netting === "done" ? "settled" : "offset"} Â· {inr(0)} skew
+                        {netting === "done" ? "settled" : "offset"} · {inr(0)} skew
                       </span>
                       <span className="h-px w-3 bg-outline-variant shrink-0" />
                     </div>
@@ -584,9 +584,9 @@ export default function GroupAnalysis() {
                           <span className="text-xs font-bold text-on-surface break-words">Brooklyn</span>
                           <span className="font-label-caps text-[10px] bg-tertiary text-white px-1.5 rounded font-bold shrink-0">DEBIT</span>
                         </div>
-                        <span className="text-[11px] text-on-surface-variant block break-words leading-snug">You owe Sarah Â· router bill</span>
+                        <span className="text-[11px] text-on-surface-variant block break-words leading-snug">You owe Sarah · router bill</span>
                       </div>
-                      <span className="text-sm sm:text-base font-extrabold font-mono text-tertiary shrink-0 whitespace-nowrap">âˆ’{inr2(4648)}</span>
+                      <span className="text-sm sm:text-base font-extrabold font-mono text-tertiary shrink-0 whitespace-nowrap">−{inr2(4648)}</span>
                     </div>
                   </div>
 
@@ -594,9 +594,9 @@ export default function GroupAnalysis() {
                     <span className="flex items-center gap-1.5 min-w-0 flex-wrap">
                       <span className="material-symbols-outlined text-[14px] text-primary shrink-0">lock_reset</span>
                       <code className="font-mono text-[10px] text-on-surface-variant break-all">0x7c91..b903</code>
-                      <span className="font-label-caps text-[10px] font-bold text-on-surface-variant">Â· {inr2(9296)} â†’ {inr(0)}</span>
+                      <span className="font-label-caps text-[10px] font-bold text-on-surface-variant">· {inr2(9296)} → {inr(0)}</span>
                     </span>
-                    <span className="font-label-caps text-[10px] font-bold bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded shrink-0">14 loops Â· 0 wires</span>
+                    <span className="font-label-caps text-[10px] font-bold bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded shrink-0">14 loops · 0 wires</span>
                   </div>
                 </div>
 
@@ -606,7 +606,7 @@ export default function GroupAnalysis() {
                   className="w-full bg-primary hover:bg-primary-container text-on-primary px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-[18px]">bolt</span>
-                  {netting === "running" ? "Running Netting Passâ€¦" : netting === "done" ? "Run Netting Pass Again" : "Execute Autonomous Netting Pass"}
+                  {netting === "running" ? "Running Netting Pass…" : netting === "done" ? "Run Netting Pass Again" : "Execute Autonomous Netting Pass"}
                 </button>
               </div>
             </div>
@@ -811,7 +811,7 @@ export default function GroupAnalysis() {
                 <div className="flex flex-col gap-2">
                   <div className="bg-surface-container-low p-3 rounded-xl border border-outline-variant/50">
                     <span className="font-label-caps text-[10px] text-on-surface-variant uppercase block">SHA-256 Ledger Root</span>
-                    <span className="font-mono text-[11px] font-bold text-on-surface break-all">0x8f2a67e01b3dâ€¦c391bb740</span>
+                    <span className="font-mono text-[11px] font-bold text-on-surface break-all">0x8f2a67e01b3d…c391bb740</span>
                   </div>
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="text-on-surface-variant">Consensus Validation:</span>
@@ -825,7 +825,7 @@ export default function GroupAnalysis() {
 
                 <button
                   type="button"
-                  onClick={() => showToast("Downloading the Cohort CPA binderâ€¦", "download")}
+                  onClick={() => showToast("Downloading the Cohort CPA binder…", "download")}
                   className="w-full mt-1 bg-surface-container-high hover:bg-surface-container text-on-surface font-bold text-xs py-2.5 rounded-xl border border-outline-variant/60 transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <span className="material-symbols-outlined text-[18px] text-primary">download</span>

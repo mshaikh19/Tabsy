@@ -4,7 +4,7 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 
-const RUPEE = "â‚¹";
+const RUPEE = "₹";
 const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const inr0 = (n) => RUPEE + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
@@ -16,8 +16,8 @@ const CABIN = 7055;
 const SKI = 3610.5;
 
 const ITEMS = [
-  { id: "cabin", icon: "cottage", name: "Tahoe Cabin Deposit", sub: "Split equally (1/8 share) â€¢ Jan 14", amount: CABIN, iconCls: "text-primary" },
-  { id: "ski", icon: "downhill_skiing", name: "Ski Pass & Groceries", sub: "Custom Share (Safeway + Epic) â€¢ Jan 16", amount: SKI, iconCls: "text-secondary" },
+  { id: "cabin", icon: "cottage", name: "Tahoe Cabin Deposit", sub: "Split equally (1/8 share) • Jan 14", amount: CABIN, iconCls: "text-primary" },
+  { id: "ski", icon: "downhill_skiing", name: "Ski Pass & Groceries", sub: "Custom Share (Safeway + Epic) • Jan 16", amount: SKI, iconCls: "text-secondary" },
 ];
 
 const PEERS = [
@@ -26,12 +26,12 @@ const PEERS = [
 ];
 
 const CHECKS = [
-  { id: "bank", title: "Funds verified in bank or UPI account", sub: "UPI ref #UPI-993810 settled to HDFC account ending â€¢â€¢4091" },
+  { id: "bank", title: "Funds verified in bank or UPI account", sub: "UPI ref #UPI-993810 settled to HDFC account ending ••4091" },
   { id: "split", title: "Split items and ledger debits audited", sub: "Cabin deposit and ski passes reconcile to receipt total without remainder" },
   { id: "zero", title: "Bilateral zeroing & audit lock authorized", sub: "Signs zero-balance transition between Alex Chen and Marcus Vance" },
 ];
 
-const REACTIONS = ["ðŸ™Œ High Five! All sorted", "â˜• Next round on me", "â›·ï¸ Ski legend"];
+const REACTIONS = ["🙌 High Five! All sorted", "☕ Next round on me", "⛷️ Ski legend"];
 
 const BARS = [3, 1, 2, 4, 1, 3, 2, 1, 3, 4, 2, 1, 3, 1, 2, 4, 1, 2, 3, 1, 2, 4, 2];
 
@@ -90,7 +90,7 @@ export default function PaymentConfirmation() {
             status={{ label: "Secure Ledger Node #98124", note: "Receiver sign-off pending" }}
           />
 
-          {/* Page header â€” GroupHeader-style card */}
+          {/* Page header — GroupHeader-style card */}
           <div className="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm shadow-zinc-900/5 border border-outline-variant/60 w-full px-4 py-3.5 sm:px-5 mb-5">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div className="flex flex-col gap-1.5 min-w-0">
@@ -110,7 +110,7 @@ export default function PaymentConfirmation() {
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Payment Confirmation</h1>
                 <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                  Dual-signature attestation for the Tahoe Ski Trip 2025 inbound transfer â€” verify, sign and lock the ledger.
+                  Dual-signature attestation for the Tahoe Ski Trip 2025 inbound transfer — verify, sign and lock the ledger.
                 </p>
               </div>
             </div>
@@ -163,7 +163,7 @@ export default function PaymentConfirmation() {
                   </div>
                   <div className="mt-2 text-center">
                     <div className="text-base font-extrabold font-mono text-on-surface">{inr0(GROUP_TOTAL)} <span className="text-on-surface-variant font-normal text-xs">/ {inr0(GROUP_TOTAL)}</span></div>
-                    <p className="text-xs text-on-surface-variant mt-0.5">8 friends â€¢ 14 expenses reconciled</p>
+                    <p className="text-xs text-on-surface-variant mt-0.5">8 friends • 14 expenses reconciled</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-surface-container">
@@ -188,7 +188,7 @@ export default function PaymentConfirmation() {
                   <div className="w-11 h-11 rounded-full bg-matcha-100 text-matcha-800 flex items-center justify-center font-label-caps text-xs font-bold shrink-0">MV</div>
                   <div className="flex-1 min-w-0">
                     <div className="text-[15px] font-bold text-on-surface break-words">Marcus Vance</div>
-                    <div className="text-xs text-on-surface-variant break-words">@marcus_v â€¢ Tahoe 2025</div>
+                    <div className="text-xs text-on-surface-variant break-words">@marcus_v • Tahoe 2025</div>
                   </div>
                   <span className="material-symbols-outlined text-primary text-[20px] shrink-0">check_circle</span>
                 </div>
@@ -225,7 +225,7 @@ export default function PaymentConfirmation() {
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="text-xs font-bold text-tertiary font-mono block">âˆ’{inr0(p.amount)}</span>
+                        <span className="text-xs font-bold text-tertiary font-mono block">−{inr0(p.amount)}</span>
                         <button type="button" className="font-label-caps text-[10px] text-primary hover:underline font-bold mt-0.5">{p.action}</button>
                       </div>
                     </div>
@@ -349,7 +349,7 @@ export default function PaymentConfirmation() {
                       {phase === "working" ? "progress_activity" : "fingerprint"}
                     </span>
                     <span className="break-words text-center">
-                      {phase === "working" ? "Reconciling Merkle Rootâ€¦" : `Authorize & Confirm ${inr0(TRANSFER)} Receipt`}
+                      {phase === "working" ? "Reconciling Merkle Root…" : `Authorize & Confirm ${inr0(TRANSFER)} Receipt`}
                     </span>
                   </button>
                   <button

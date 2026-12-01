@@ -5,10 +5,10 @@ import AppLayout from "../../components/layout/AppLayout";
 const TOTAL = 99600;
 const SHARE = 16600;
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const MEMBERS = [
-  { id: "alex", initials: "AM", name: "Alex Morgan", role: `Paid ${inr(TOTAL)} â€¢ Share ${inr(SHARE)}`, current: 83000, after: 0, afterNote: `âˆ’${inr(83000)} removed`, avatar: "bg-primary-fixed text-on-primary-fixed", you: true },
+  { id: "alex", initials: "AM", name: "Alex Morgan", role: `Paid ${inr(TOTAL)} • Share ${inr(SHARE)}`, current: 83000, after: 0, afterNote: `−${inr(83000)} removed`, avatar: "bg-primary-fixed text-on-primary-fixed", you: true },
   { id: "marco", initials: "MR", name: "Marco Rossi", role: `Equal 1/6 Share (${inr(SHARE)})`, current: 0, after: SHARE, paid: "Paid via Chase", avatar: "bg-secondary-fixed text-on-secondary-fixed" },
   { id: "sarah", initials: "SL", name: "Sarah Lin", role: `Equal 1/6 Share (${inr(SHARE)})`, current: 0, after: SHARE, paid: "Paid via ApplePay", avatar: "bg-primary-fixed text-on-primary-fixed" },
   { id: "kim", initials: "KS", name: "Kim Sato", role: `Equal 1/6 Share (${inr(SHARE)})`, current: 0, after: SHARE, paid: "Settled in group", avatar: "bg-surface-container-high text-on-surface" },
@@ -48,7 +48,7 @@ export default function DeleteExpense() {
     setTimeout(() => {
       setDeleting(false);
       setDeleted(true);
-      showToast("Expense deleted â€” ledger reversed");
+      showToast("Expense deleted — ledger reversed");
       setTimeout(() => navigate("/group-expenses"), 1000);
     }, 800);
   }
@@ -68,7 +68,7 @@ export default function DeleteExpense() {
                 <span className="material-symbols-outlined text-[14px] text-outline-variant">chevron_right</span>
                 <Link className="hover:text-primary transition-colors flex items-center gap-1 font-semibold text-on-surface" to="/groups">
                   <span>Tahoe Ski Weekend</span>
-                  <span>â„ï¸</span>
+                  <span>❄️</span>
                 </Link>
                 <span className="material-symbols-outlined text-[14px] text-outline-variant">chevron_right</span>
                 <span className="text-tertiary font-semibold bg-tertiary-fixed/60 px-2.5 py-0.5 rounded-full text-on-tertiary-fixed flex items-center gap-1">
@@ -96,13 +96,13 @@ export default function DeleteExpense() {
                   <div className="absolute -right-16 -top-16 w-44 h-44 bg-surface-container-low rounded-full pointer-events-none blur-2xl opacity-60" />
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 pb-5 border-b border-surface-container/60">
                     <div className="flex items-start gap-4">
-                      <div className="w-14 h-14 rounded-2xl bg-surface-container-high flex items-center justify-center text-[28px] shadow-sm shrink-0">ðŸ¡</div>
+                      <div className="w-14 h-14 rounded-2xl bg-surface-container-high flex items-center justify-center text-[28px] shadow-sm shrink-0">🏡</div>
                       <div>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-label-caps text-[11px] text-outline uppercase tracking-wider mb-1">
-                          <span className="font-semibold text-on-surface-variant">Tahoe Ski Weekend â„ï¸</span>
-                          <span>â€¢</span>
+                          <span className="font-semibold text-on-surface-variant">Tahoe Ski Weekend ❄️</span>
+                          <span>•</span>
                           <span className="bg-surface-container-high px-2 py-0.5 rounded-md text-on-surface">Lodging</span>
-                          <span>â€¢</span>
+                          <span>•</span>
                           <span>Feb 14, 2025</span>
                         </div>
                         <h1 className="font-headline-md text-[22px] sm:text-[24px] font-bold leading-tight">Palisades Alpine Chalet &amp; Loft Rental</h1>
@@ -112,7 +112,7 @@ export default function DeleteExpense() {
                     <div className="sm:text-right bg-surface-container-low sm:bg-transparent p-3 sm:p-0 rounded-2xl shrink-0">
                       <span className="font-label-caps text-[11px] uppercase text-outline tracking-wider block">Total Billed Amount</span>
                       <span className="font-numeric-balance-lg text-[28px] sm:text-[32px] font-bold tracking-tight block">{inr(TOTAL)}</span>
-                      <span className="text-[11px] font-medium text-outline block">INR â€¢ Paid in full</span>
+                      <span className="text-[11px] font-medium text-outline block">INR • Paid in full</span>
                     </div>
                   </div>
 
@@ -122,7 +122,7 @@ export default function DeleteExpense() {
                       <div className="min-w-0">
                         <span className="font-label-caps text-[10px] uppercase text-outline block leading-none mb-1">Paid by (Source)</span>
                         <span className="text-[13px] text-on-surface truncate block font-semibold">Alex Morgan</span>
-                        <span className="text-[11px] text-outline">Chase Sapphire (â€¢â€¢ 4821)</span>
+                        <span className="text-[11px] text-outline">Chase Sapphire (•• 4821)</span>
                       </div>
                     </div>
                     <div className="bg-surface-container-low/80 rounded-2xl p-3 flex items-center gap-3">
@@ -255,7 +255,7 @@ export default function DeleteExpense() {
                   <div className="mt-4 p-3 rounded-2xl bg-surface-container-low flex items-center justify-between text-xs text-on-surface-variant flex-wrap gap-2">
                     <span className="flex items-center gap-1">
                       <span className="material-symbols-outlined text-primary text-[16px]">balance</span>
-                      Zero-Sum Check: <strong className="text-on-surface">Balanced (â‚¹0.00 delta)</strong>
+                      Zero-Sum Check: <strong className="text-on-surface">Balanced (₹0.00 delta)</strong>
                     </span>
                     <span className="font-label-caps text-[10px] uppercase text-outline">Cryptographic Netting Engine</span>
                   </div>
@@ -380,7 +380,7 @@ export default function DeleteExpense() {
                         <span className="material-symbols-outlined text-[18px]">
                           {deleting ? "progress_activity" : deleted ? "check_circle" : canDelete ? "delete_forever" : "lock"}
                         </span>
-                        <span>{deleted ? "Expense Deleted!" : deleting ? "Reversing Ledgerâ€¦" : "Permanently Delete Expense"}</span>
+                        <span>{deleted ? "Expense Deleted!" : deleting ? "Reversing Ledger…" : "Permanently Delete Expense"}</span>
                       </button>
                       <Link
                         className="w-full py-2.5 px-4 rounded-2xl text-[13px] text-on-surface bg-surface-container-low hover:bg-surface-container text-center flex items-center justify-center gap-1.5 transition-colors font-semibold"

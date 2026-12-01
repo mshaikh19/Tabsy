@@ -1,5 +1,40 @@
 import API from "./api";
 
+export const friendService = {
+  async list() {
+    const { data } = await API.get("/friends");
+    return data.data.friends;
+  },
+  async requests() {
+    const { data } = await API.get("/friends/requests");
+    return data.data;
+  },
+  async send(payload) {
+    const { data } = await API.post("/friends/request", payload);
+    return data.data.friendship;
+  },
+  async accept(id) {
+    const { data } = await API.patch(`/friends/requests/${id}/accept`);
+    return data.data.friendship;
+  },
+  async reject(id) {
+    const { data } = await API.patch(`/friends/requests/${id}/reject`);
+    return data.data.friendship;
+  },
+  async remove(id) {
+    const { data } = await API.delete(`/friends/${id}`);
+    return data;
+  },
+  async getFriend(id) {
+    const { data } = await API.get(`/friends/${id}`);
+    return data.data.friend;
+  },
+  async affinity() {
+    const { data } = await API.get("/friends/affinity");
+    return data.data.affinity;
+  },
+};
+
 export const groupService = {
   async list() {
     const { data } = await API.get("/groups");
@@ -146,5 +181,57 @@ export const userService = {
   async completeOnboarding(payload) {
     const { data } = await API.post("/users/me/onboarding", payload);
     return data.data.user;
+  },
+};
+
+export const contactsService = {
+  async googleAuth() {
+    const { data } = await API.get("/contacts/google/auth");
+    return data.data.authUrl;
+  },
+
+  async googleList() {
+    const { data } = await API.get("/contacts/google/list");
+    return data.data.contacts;
+  },
+
+  async googleStatus() {
+    const { data } = await API.get("/contacts/google/status");
+    return data.data;
+  },
+
+  async googleDisconnect() {
+    const { data } = await API.post("/contacts/google/disconnect");
+    return data;
+  },
+
+  async matchContacts(contacts) {
+    const { data } = await API.post("/contacts/match", { contacts });
+    return data.data;
+  },
+
+  async inviteContacts(contactIds, method = "email", message) {
+    const { data } = await API.post("/contacts/invite", { contactIds, method, message });
+    return data.data;
+  },
+
+  async saveManualContact(contact) {
+    const { data } = await API.post("/contacts/manual", contact);
+    return data.data.contact;
+  },
+
+  async bulkSaveContacts(contacts) {
+    const { data } = await API.post("/contacts/bulk", { contacts });
+    return data.data;
+  },
+
+  async listContacts(params = {}) {
+    const { data } = await API.get("/contacts", { params });
+    return data.data.contacts;
+  },
+
+  async stats() {
+    const { data } = await API.get("/contacts/stats");
+    return data.data;
   },
 };

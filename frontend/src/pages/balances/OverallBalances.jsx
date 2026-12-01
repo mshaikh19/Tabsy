@@ -4,15 +4,15 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const FRIENDS = [
   { id: "sarah", name: "Sarah Lin", initials: "SL", dir: "owe", amount: 4648, group: "Brooklyn Loft #4B", groupCls: "bg-surface-container text-on-surface-variant", sub: "ConEd & Grocery run", due: "Due in 3d", dueSoon: true, avatar: "bg-peach-100 text-peach-700", ring: "ring-peach-200", dot: "bg-tertiary-container", netted: false },
   { id: "marcus", name: "Marcus Vance", initials: "MV", dir: "owed", amount: 10665.5, group: "Tahoe Ski Trip", groupCls: "bg-matcha-100 text-matcha-800", sub: "Cabin deposit & ski pass", meta: "Updated 2h ago", avatar: "bg-matcha-100 text-matcha-800", ring: "ring-matcha-200", dot: "bg-primary-container", netted: true },
   { id: "jason", name: "Jason Wu", initials: "JW", dir: "owe", amount: 9462, group: "Utilities", groupCls: "bg-surface-container text-on-surface-variant", sub: "Gigabit Fiber & Water bill", due: "Due in 5d", avatar: "bg-peach-100 text-peach-700", ring: "ring-peach-200", dot: "bg-tertiary-container", netted: true },
   { id: "chloe", name: "Chloe Bennett", initials: "CB", dir: "owed", amount: 7802, group: "Live Concerts", groupCls: "bg-sky-100 text-sky-700", sub: "Radiohead Tribute & Lyft rides", avatar: "bg-matcha-100 text-matcha-800", ring: "ring-matcha-200", dot: "bg-primary-container", netted: false },
-  { id: "alex", name: "Alex Morgan", initials: "AM", dir: "owed", amount: 7470, group: "Personal Tab", groupCls: "bg-lilac-100 text-lilac-700", sub: "Weekend groceries split â€¢ Settling via Apple Cash", avatar: "bg-matcha-100 text-matcha-800", ring: "ring-matcha-200", dot: "bg-primary-container", netted: false },
+  { id: "alex", name: "Alex Morgan", initials: "AM", dir: "owed", amount: 7470, group: "Personal Tab", groupCls: "bg-lilac-100 text-lilac-700", sub: "Weekend groceries split • Settling via Apple Cash", avatar: "bg-matcha-100 text-matcha-800", ring: "ring-matcha-200", dot: "bg-primary-container", netted: false },
 ];
 
 const GROUPS = [
@@ -23,7 +23,7 @@ const GROUPS = [
 
 const RAILS = [
   { id: "apple", name: "Apple Cash", sub: "Direct wallet transfer", tag: "0% Fee", tagCls: "text-primary" },
-  { id: "ach", name: "Chase Checking â€¢â€¢4819", sub: "Plaid ACH link", tag: "Instant", tagCls: "text-primary" },
+  { id: "ach", name: "Chase Checking ••4819", sub: "Plaid ACH link", tag: "Instant", tagCls: "text-primary" },
   { id: "venmo", name: "Venmo Sync", sub: "@jordan-tabsy", tag: "Connected", tagCls: "text-on-surface-variant" },
 ];
 
@@ -39,8 +39,8 @@ const TABS = BALANCES_TABS;
 
 const FILTERS = [
   { id: "all", label: "All Active Balances", icon: "widgets", iconCls: "text-on-surface", sub: "", badge: "8" },
-  { id: "owed", label: "Owes You", icon: "call_received", iconCls: "text-primary-container", sub: "3 people", badge: "+â‚¹25,937.50", badgeCls: "text-primary bg-matcha-100" },
-  { id: "i-owe", label: "You Owe", icon: "call_made", iconCls: "text-tertiary-container", sub: "2 people", badge: "-â‚¹14,110.00", badgeCls: "text-tertiary bg-peach-100" },
+  { id: "owed", label: "Owes You", icon: "call_received", iconCls: "text-primary-container", sub: "3 people", badge: "+₹25,937.50", badgeCls: "text-primary bg-matcha-100" },
+  { id: "i-owe", label: "You Owe", icon: "call_made", iconCls: "text-tertiary-container", sub: "2 people", badge: "-₹14,110.00", badgeCls: "text-tertiary bg-peach-100" },
   { id: "groups", label: "Active Shared Groups", icon: "group_work", iconCls: "text-pastel-sky-deep", sub: "", badge: "3", badgeCls: "text-pastel-sky-deep bg-sky-100" },
   { id: "netted", label: "Auto-Netted Pools", icon: "hub", iconCls: "text-pastel-amber-deep", sub: "Optimized", badge: "2", badgeCls: "text-buttercup-700 bg-buttercup-100" },
 ];
@@ -137,10 +137,10 @@ export default function OverallBalances() {
             status={{ label: "Consolidated Ledger Node #98124", note: "Double-entry verified" }}
           />
 
-          {/* Page header â€” GroupHeader-style card */}
+          {/* Page header — GroupHeader-style card */}
           <div className="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm shadow-zinc-900/5 border border-outline-variant/60 w-full px-4 py-3.5 sm:px-5 mb-5">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-              {/* LEFT â€” eyebrow + title + description */}
+              {/* LEFT — eyebrow + title + description */}
               <div className="flex flex-col gap-1.5 min-w-0">
                 <div className="flex items-center flex-wrap gap-1.5">
                   <span className="px-2 py-0.5 rounded-full bg-primary-fixed/40 text-on-primary-fixed-variant font-label-caps text-label-caps uppercase flex items-center gap-1">
@@ -149,7 +149,7 @@ export default function OverallBalances() {
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-pastel-sky-deep text-[11px] font-semibold flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-pastel-sky-deep" />
-                    INR Ledger Active â€¢ Zero Slippage
+                    INR Ledger Active • Zero Slippage
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-matcha-100 border border-matcha-200 text-matcha-800 text-[11px] font-bold font-mono flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
@@ -158,11 +158,11 @@ export default function OverallBalances() {
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Overall Balances</h1>
                 <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                  One ledger for every friend, group and auto-netted pool â€” with instant zero-fee settlement.
+                  One ledger for every friend, group and auto-netted pool — with instant zero-fee settlement.
                 </p>
               </div>
 
-              {/* RIGHT â€” status + sync */}
+              {/* RIGHT — status + sync */}
               <div className="flex items-center gap-2 shrink-0">
                 <span className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-on-surface-variant">
                   <span className="material-symbols-outlined text-[15px] text-primary">verified_user</span>
@@ -215,7 +215,7 @@ export default function OverallBalances() {
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className={`text-2xl font-extrabold tracking-tight font-mono leading-tight ${NET >= 0 ? "text-on-surface" : "text-tertiary"}`}>
-                      {NET >= 0 ? "+" : "âˆ’"}{inr(Math.abs(NET))}
+                      {NET >= 0 ? "+" : "−"}{inr(Math.abs(NET))}
                     </div>
                     <div className="text-xs text-on-surface-variant font-medium mt-1 flex items-center gap-1">
                       <span className="material-symbols-outlined text-primary text-sm">verified</span>
@@ -242,7 +242,7 @@ export default function OverallBalances() {
                   </div>
                   <div className="bg-peach-50 p-2.5 rounded-2xl border border-peach-100">
                     <div className="text-[10px] font-bold text-tertiary uppercase tracking-wider font-mono">Outgoing</div>
-                    <div className="text-base font-extrabold text-tertiary mt-0.5 font-mono">âˆ’{inr0(OUTGOING)}</div>
+                    <div className="text-base font-extrabold text-tertiary mt-0.5 font-mono">−{inr0(OUTGOING)}</div>
                     <div className="text-[10px] text-on-surface-variant">Across 2 friends</div>
                   </div>
                 </div>
@@ -364,7 +364,7 @@ export default function OverallBalances() {
                 </div>
                 <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end overflow-x-auto">
                   <span className="text-[11px] font-bold text-on-surface-variant font-mono hidden md:inline">SORT:</span>
-                  {[{ id: "due", label: "Due Date" }, { id: "amount", label: "Amount" }, { id: "name", label: "Aâ€“Z" }].map((s) => (
+                  {[{ id: "due", label: "Due Date" }, { id: "amount", label: "Amount" }, { id: "name", label: "A–Z" }].map((s) => (
                     <button
                       key={s.id}
                       type="button"
@@ -392,7 +392,7 @@ export default function OverallBalances() {
                         <span className="px-2 py-0.5 rounded-full bg-surface-container-lowest text-tertiary text-[10px] font-bold">3 days left</span>
                       </div>
                       <p className="text-xs font-medium text-on-surface mt-0.5">
-                        Pay <strong>Sarah Lin</strong> <span className="font-mono font-bold">âˆ’{inr(4648)}</span> for Brooklyn Loft ConEd &amp; supplies
+                        Pay <strong>Sarah Lin</strong> <span className="font-mono font-bold">−{inr(4648)}</span> for Brooklyn Loft ConEd &amp; supplies
                       </p>
                     </div>
                   </div>
@@ -480,7 +480,7 @@ export default function OverallBalances() {
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <div className="text-xs font-mono font-bold text-tertiary">âˆ’{inr0(f.amount)}</div>
+                          <div className="text-xs font-mono font-bold text-tertiary">−{inr0(f.amount)}</div>
                         </div>
                       </div>
                     ))}
@@ -551,7 +551,7 @@ export default function OverallBalances() {
                     <span className="text-[10px] font-mono text-tertiary font-bold">Owed: {inr(recipient.amount)}</span>
                   </div>
                   <div className="relative flex items-center bg-surface-container-low rounded-2xl px-3.5 py-2.5 border border-surface-container">
-                    <span className="text-xl font-extrabold text-on-surface-variant mr-1">â‚¹</span>
+                    <span className="text-xl font-extrabold text-on-surface-variant mr-1">₹</span>
                     <input
                       value={amountInput}
                       onChange={(e) => setAmountInput(e.target.value)}
@@ -561,14 +561,14 @@ export default function OverallBalances() {
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                    {[{ l: "Full", a: recipient.amount }, { l: "Half", a: Math.round(recipient.amount / 2) }, { l: "â‚¹830", a: 830 }].map((c) => (
+                    {[{ l: "Full", a: recipient.amount }, { l: "Half", a: Math.round(recipient.amount / 2) }, { l: "₹830", a: 830 }].map((c) => (
                       <button
                         key={c.l}
                         type="button"
                         onClick={() => setAmountInput(String(c.a))}
                         className="px-2.5 py-1 rounded-xl bg-surface-container-lowest border border-surface-container hover:bg-surface-container text-on-surface text-[11px] font-bold font-mono transition-colors"
                       >
-                        {c.l}{c.l.startsWith("â‚¹") ? "" : ` (${inr0(c.a)})`}
+                        {c.l}{c.l.startsWith("₹") ? "" : ` (${inr0(c.a)})`}
                       </button>
                     ))}
                   </div>
@@ -649,12 +649,12 @@ export default function OverallBalances() {
               <div className="w-8 h-8 rounded-xl bg-primary-container text-ink flex items-center justify-center font-mono font-bold text-xs shrink-0">{selectedIds.length}</div>
               <div className="min-w-0">
                 <div className="text-xs font-bold leading-tight">Payables Selected</div>
-                <div className="text-[11px] text-zinc-300 font-mono break-words">Total: âˆ’{inr(batchTotal)} ({batchNames})</div>
+                <div className="text-[11px] text-zinc-300 font-mono break-words">Total: −{inr(batchTotal)} ({batchNames})</div>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button type="button" onClick={() => setSelectedIds([])} className="px-3 py-2 text-xs font-bold text-zinc-400 hover:text-white transition-colors">Cancel</button>
-              <button type="button" onClick={() => { showToast(`Batch authorized: âˆ’${inr(batchTotal)} paid across ${selectedIds.length} recipients`); setSelectedIds([]); }} className="px-4 py-2 bg-primary-container hover:bg-primary-fixed-dim text-ink font-bold text-xs rounded-2xl transition-all shadow-sm flex items-center gap-1.5">
+              <button type="button" onClick={() => { showToast(`Batch authorized: −${inr(batchTotal)} paid across ${selectedIds.length} recipients`); setSelectedIds([]); }} className="px-4 py-2 bg-primary-container hover:bg-primary-fixed-dim text-ink font-bold text-xs rounded-2xl transition-all shadow-sm flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-base">payments</span>
                 <span>Batch Settle Now</span>
               </button>
@@ -703,7 +703,7 @@ function FriendCard({ item, selected, onToggle, onAction, onSettle }) {
           </div>
           <div className="text-xs text-on-surface-variant mt-0.5 flex items-center gap-1.5 flex-wrap">
             <span>{item.sub}</span>
-            <span>â€¢</span>
+            <span>•</span>
             <span className={isOwe ? "text-tertiary font-semibold" : ""}>{item.due || item.meta}</span>
           </div>
         </div>
@@ -711,7 +711,7 @@ function FriendCard({ item, selected, onToggle, onAction, onSettle }) {
       <div className="flex items-center gap-3 shrink-0">
         <div className="text-right">
           <span className={`text-[10px] font-bold uppercase font-mono tracking-wider block ${labelCls}`}>{label}</span>
-          <span className={`text-base font-extrabold font-mono ${amountCls}`}>{isOwe ? "âˆ’" : "+"}{inr(item.amount)}</span>
+          <span className={`text-base font-extrabold font-mono ${amountCls}`}>{isOwe ? "−" : "+"}{inr(item.amount)}</span>
         </div>
         <button
           type="button"
@@ -742,7 +742,7 @@ function GroupCard({ item }) {
             <h4 className="text-sm font-bold text-on-surface break-words">{item.name}</h4>
             <div className="flex items-center gap-2 text-xs text-on-surface-variant flex-wrap">
               <span>{item.members}</span>
-              <span>â€¢</span>
+              <span>•</span>
               <span>Pool spend: {inr(item.pool)}</span>
             </div>
           </div>
@@ -759,7 +759,7 @@ function GroupCard({ item }) {
           <span className="text-xs font-semibold text-on-surface">{label}:</span>
         </div>
         <span className={`text-xs font-mono font-bold ${amountCls}`}>
-          {isOwe ? "âˆ’" : "+"}{inr(item.amount)}{item.dueLabel ? ` (${item.dueLabel})` : ""}
+          {isOwe ? "−" : "+"}{inr(item.amount)}{item.dueLabel ? ` (${item.dueLabel})` : ""}
         </span>
       </div>
     </div>

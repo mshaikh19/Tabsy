@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import { balanceService } from "../../services";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const RING_RADIUS = 74;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -66,7 +66,7 @@ export default function Balances() {
   const positivePct = owedToYou > 0 ? (owedToYou / (owedToYou + youOwe || 1)) * 100 : 0;
 
   function settleAll() {
-    showToast(`All net settled â€” ${inr(payable)} cleared`);
+    showToast(`All net settled — ${inr(payable)} cleared`);
   }
 
   function sendAllNudges() {
@@ -168,7 +168,7 @@ export default function Balances() {
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
                   <span className="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-wider font-bold">Net Standing</span>
                   <div className={`font-numeric-balance-lg text-numeric-balance-lg tracking-tight font-extrabold mt-0.5 ${net >= 0 ? "text-primary" : "text-tertiary"}`}>
-                    {net >= 0 ? "+" : "âˆ’"}
+                    {net >= 0 ? "+" : "−"}
                     {inr(Math.abs(net))}
                   </div>
                   <span className={`inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full font-title-md text-body-sm font-semibold ${net >= 0 ? "bg-macaron-mint/20 text-primary" : "bg-macaron-peach/40 text-tertiary"}`}>
@@ -222,7 +222,7 @@ export default function Balances() {
                       <div className="mt-2 flex items-baseline justify-between">
                         <span className="font-body-sm text-label-caps text-on-surface-variant">Net Pool</span>
                         <span className={`font-numeric-balance-md text-body-md font-bold ${p.net >= 0 ? "text-primary" : "text-tertiary"}`}>
-                          {p.net >= 0 ? "+" : "âˆ’"}
+                          {p.net >= 0 ? "+" : "−"}
                           {inr(Math.abs(p.net))}
                         </span>
                       </div>
@@ -252,7 +252,7 @@ export default function Balances() {
                           key={r.id}
                           className={`w-7 h-7 rounded-full flex items-center justify-center text-label-caps font-bold shadow-sm border border-yellow-200 ${nudged[r.id] ? "bg-macaron-mint text-primary" : "bg-white text-macaron-yellow-dark"}`}
                         >
-                          {nudged[r.id] ? "âœ“" : r.initials}
+                          {nudged[r.id] ? "✓" : r.initials}
                         </div>
                       ))}
                     </div>
@@ -331,7 +331,7 @@ export default function Balances() {
                               </div>
                             </div>
                           </div>
-                          <span className="font-numeric-balance-md text-numeric-balance-md text-tertiary font-bold">âˆ’{inr(p.amount)}</span>
+                          <span className="font-numeric-balance-md text-numeric-balance-md text-tertiary font-bold">−{inr(p.amount)}</span>
                         </div>
                         <button
                           className={`w-full py-2 px-3 rounded-full font-title-md text-body-sm flex items-center justify-center gap-1.5 transition-all shadow-sm ${
@@ -457,7 +457,7 @@ export default function Balances() {
               <div>
                 <span className="font-title-md text-body-sm text-on-surface font-bold block">Zero-Drift Cryptographic Balance Guarantee</span>
                 <span className="font-body-sm text-[12px] text-on-surface-variant">
-                  Tabsy enforces double-entry verification on each ledger delta. Sum total across all circles strictly evaluates to Î£(net) = {inr(0)}.
+                  Tabsy enforces double-entry verification on each ledger delta. Sum total across all circles strictly evaluates to Σ(net) = {inr(0)}.
                 </span>
               </div>
             </div>

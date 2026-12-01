@@ -2,37 +2,37 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr = (n) => `â‚¹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const SETTLEMENT_NODES = [
   { initials: "MR", name: "Marco Rossi", method: "credit_card", methodLabel: "Apple Cash", amount: 16600, avatar: "bg-secondary-fixed text-on-secondary-fixed" },
   { initials: "SL", name: "Sarah Lin", method: "account_balance_wallet", methodLabel: "Venmo", amount: 16600, avatar: "bg-tertiary-fixed text-on-tertiary-fixed" },
   { initials: "KS", name: "Kim Sato", method: "sync_alt", methodLabel: "Tabsy Instant", amount: 16600, avatar: "bg-[#fef3c7] text-[#92400e]" },
   { initials: "JP", name: "Jason Powell", method: "account_balance", methodLabel: "Bank ACH", amount: 16600, avatar: "bg-[#e0e7ff] text-[#3730a3]" },
-  { initials: "TE", name: "Taylor Evans", method: "account_balance_wallet", methodLabel: "Venmo â€¢ Completed reconciliation loop", amount: 16600, avatar: "bg-[#dcfce7] text-[#166534]" },
+  { initials: "TE", name: "Taylor Evans", method: "account_balance_wallet", methodLabel: "Venmo • Completed reconciliation loop", amount: 16600, avatar: "bg-[#dcfce7] text-[#166534]" },
 ];
 
 const BILL_ITEMS = [
-  { name: "Northstar Chalet (4 Nights)", sub: "4 nights @ â‚¹19,920.00/night", amount: 79680, pct: "80.0%", bar: "bg-primary" },
+  { name: "Northstar Chalet (4 Nights)", sub: "4 nights @ ₹19,920.00/night", amount: 79680, pct: "80.0%", bar: "bg-primary" },
   { name: "Cleaning & Linen Turnover Service", sub: "Hot tub mid-stay sanitize + eco turnover fee", amount: 11620, pct: "11.7%", bar: "bg-secondary" },
   { name: "Tahoe County Occupancy Tax", sub: "Municipal Transient Occupancy Tax (8.5% Base rate)", amount: 8300, pct: "8.3%", bar: "bg-[#f59e0b]" },
 ];
 
 const AUDIT_EVENTS = [
-  { time: "Feb 16 â€¢ 11:20 AM", title: "Taylor Evans settled share â€¢ Ledger Balanced", desc: "Venmo transaction confirmed. All 5 debt obligations closed.", detail: "TxID: #VN-8849-TE â€¢ Auto-cleared in group reconciliation ledger.", dot: "bg-primary-container" },
-  { time: "Feb 15 â€¢ 1:40 PM", title: "Jason Powell settled share", desc: "Bank ACH payment matched and marked cleared.", detail: "ACH Trace #ACH-44102-JP â€¢ Settlement verified via Plaid integration.", dot: "bg-primary" },
-  { time: "Feb 15 â€¢ 9:10 AM", title: "Kim Sato settled share", desc: "Tabsy Instant in-app balance transfer credited.", detail: "Tabsy Internal Transfer #TB-99120-KS â€¢ Zero processing fees.", dot: "bg-primary" },
-  { time: "Feb 14 â€¢ 5:45 PM", title: "Sarah Lin settled share", desc: "Venmo payment acknowledged by host Alex Morgan.", detail: "Receipt match confirmed via notification webhook.", dot: "bg-primary" },
-  { time: "Feb 14 â€¢ 3:30 PM", title: "Marco Rossi settled share", desc: "Apple Cash peer transfer settled instantly.", detail: "Apple Cash ref #AC-2931-MR â€¢ Auto-cleared by Alex Morgan.", dot: "bg-primary" },
-  { time: "Feb 14 â€¢ 2:18 PM", title: "Split configuration locked", desc: "Equal 6-way split confirmed by group consensus.", detail: "Split Ratio: 16.666% per participant (â‚¹16,600.00 exact).", dot: "bg-secondary" },
-  { time: "Feb 14 â€¢ 2:16 PM", title: "Receipt OCR Diff completed", desc: "3 items recognized with 100% confidence match.", detail: "Parser model: Tabsy-Vision-v4.2 â€¢ Zero character mismatches.", dot: "bg-secondary-fixed-dim" },
-  { time: "Feb 14 â€¢ 2:15 PM", title: "Expense created by Alex Morgan", desc: "Assigned to 'Tahoe Ski Weekend â„ï¸' pool.", detail: "Original Transaction: Chase Sapphire Reserve â€¢ Auth code #CSR-77821.", dot: "bg-surface-container-high" },
+  { time: "Feb 16 • 11:20 AM", title: "Taylor Evans settled share • Ledger Balanced", desc: "Venmo transaction confirmed. All 5 debt obligations closed.", detail: "TxID: #VN-8849-TE • Auto-cleared in group reconciliation ledger.", dot: "bg-primary-container" },
+  { time: "Feb 15 • 1:40 PM", title: "Jason Powell settled share", desc: "Bank ACH payment matched and marked cleared.", detail: "ACH Trace #ACH-44102-JP • Settlement verified via Plaid integration.", dot: "bg-primary" },
+  { time: "Feb 15 • 9:10 AM", title: "Kim Sato settled share", desc: "Tabsy Instant in-app balance transfer credited.", detail: "Tabsy Internal Transfer #TB-99120-KS • Zero processing fees.", dot: "bg-primary" },
+  { time: "Feb 14 • 5:45 PM", title: "Sarah Lin settled share", desc: "Venmo payment acknowledged by host Alex Morgan.", detail: "Receipt match confirmed via notification webhook.", dot: "bg-primary" },
+  { time: "Feb 14 • 3:30 PM", title: "Marco Rossi settled share", desc: "Apple Cash peer transfer settled instantly.", detail: "Apple Cash ref #AC-2931-MR • Auto-cleared by Alex Morgan.", dot: "bg-primary" },
+  { time: "Feb 14 • 2:18 PM", title: "Split configuration locked", desc: "Equal 6-way split confirmed by group consensus.", detail: "Split Ratio: 16.666% per participant (₹16,600.00 exact).", dot: "bg-secondary" },
+  { time: "Feb 14 • 2:16 PM", title: "Receipt OCR Diff completed", desc: "3 items recognized with 100% confidence match.", detail: "Parser model: Tabsy-Vision-v4.2 • Zero character mismatches.", dot: "bg-secondary-fixed-dim" },
+  { time: "Feb 14 • 2:15 PM", title: "Expense created by Alex Morgan", desc: "Assigned to 'Tahoe Ski Weekend ❄️' pool.", detail: "Original Transaction: Chase Sapphire Reserve • Auth code #CSR-77821.", dot: "bg-surface-container-high" },
 ];
 
 const OCR_ROWS = [
-  { extracted: "Chalet 4-Nights: â‚¹79,680.00", mapped: "Matched (â‚¹79,680.00)" },
-  { extracted: "Linen / Clean: â‚¹11,620.00", mapped: "Matched (â‚¹11,620.00)" },
-  { extracted: "Tax TOT (8.5%): â‚¹8,300.00", mapped: "Matched (â‚¹8,300.00)" },
+  { extracted: "Chalet 4-Nights: ₹79,680.00", mapped: "Matched (₹79,680.00)" },
+  { extracted: "Linen / Clean: ₹11,620.00", mapped: "Matched (₹11,620.00)" },
+  { extracted: "Tax TOT (8.5%): ₹8,300.00", mapped: "Matched (₹8,300.00)" },
 ];
 
 const PROOFS = [
@@ -86,7 +86,7 @@ export default function ExpenseDetails() {
                 </Link>
                 <span className="material-symbols-outlined text-[13px] text-outline">chevron_right</span>
                 <Link className="text-on-surface-variant hover:text-on-surface font-medium transition-colors flex items-center gap-1" to="/group-details">
-                  <span>â„ï¸</span> Tahoe Ski Weekend
+                  <span>❄️</span> Tahoe Ski Weekend
                 </Link>
                 <span className="material-symbols-outlined text-[13px] text-outline">chevron_right</span>
                 <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-mono font-medium text-[11px]">#TH-EXP-402</span>
@@ -108,13 +108,13 @@ export default function ExpenseDetails() {
                 <div className="lg:col-span-5 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-2xl bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold border border-secondary/15">
-                      <span className="text-sm">ðŸ¡</span> Lodging
+                      <span className="text-sm">🏡</span> Lodging
                     </span>
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-2xl bg-surface-variant text-on-surface-variant text-xs font-semibold">
-                      <span>â„ï¸</span> Tahoe Ski Weekend
+                      <span>❄️</span> Tahoe Ski Weekend
                     </span>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-[#fef3c7] text-[#92400e] text-xs font-semibold">
-                      <span className="text-xs">ðŸ“</span> Olympic Valley
+                      <span className="text-xs">📍</span> Olympic Valley
                     </span>
                   </div>
                   <h1 className="font-headline-lg text-2xl lg:text-3xl font-extrabold text-on-surface tracking-tight leading-tight">
@@ -125,10 +125,10 @@ export default function ExpenseDetails() {
                       <span className="material-symbols-outlined text-[16px] text-primary">verified</span>
                       Paid &amp; verified by <strong>Alex Morgan (You)</strong>
                     </span>
-                    <span>â€¢</span>
+                    <span>•</span>
                     <span className="flex items-center gap-1">
                       <span className="material-symbols-outlined text-[15px]">schedule</span>
-                      Feb 14, 2025 â€¢ 2:15 PM PST
+                      Feb 14, 2025 • 2:15 PM PST
                     </span>
                   </div>
                 </div>
@@ -137,7 +137,7 @@ export default function ExpenseDetails() {
                   <div className="text-[11px] uppercase font-bold tracking-wider text-outline mb-1">Total Expense Spend</div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-display-hero text-4xl lg:text-5xl font-extrabold text-on-surface tracking-tight">
-                      â‚¹99,600<span className="text-2xl text-outline font-semibold">.00</span>
+                      ₹99,600<span className="text-2xl text-outline font-semibold">.00</span>
                     </span>
                     <span className="text-xs font-semibold text-outline">INR</span>
                   </div>
@@ -146,7 +146,7 @@ export default function ExpenseDetails() {
                       <span className="w-2 h-2 rounded-full bg-primary animate-pulse" /> Fully Balanced
                     </span>
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-high text-on-surface text-xs font-semibold">
-                      â‚¹16,600.00 / pax â€¢ 6 Shares
+                      ₹16,600.00 / pax • 6 Shares
                     </span>
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export default function ExpenseDetails() {
                     <button
                       className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-xs font-bold transition-all border border-surface-container"
                       type="button"
-                      onClick={() => showToast("Downloading PDF Statementâ€¦")}
+                      onClick={() => showToast("Downloading PDF Statement…")}
                     >
                       <span className="material-symbols-outlined text-[17px] text-secondary">download</span>
                       <span>Download PDF</span>
@@ -207,7 +207,7 @@ export default function ExpenseDetails() {
                               className="w-full text-left px-3.5 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-low flex items-center gap-2"
                               type="button"
                               onClick={() => {
-                                copyText("https://tabsy.me/expense/TH-EXP-402", "Unique URL copied!");
+                                 copyText("https://tabsy-coral.vercel.app/expense/TH-EXP-402", "Unique URL copied!");
                                 setMenuOpen(false);
                               }}
                             >
@@ -269,7 +269,7 @@ export default function ExpenseDetails() {
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">
-                      100% Repaid (â‚¹83,000 / â‚¹83,000)
+                      100% Repaid (₹83,000 / ₹83,000)
                     </span>
                   </div>
 
@@ -278,19 +278,19 @@ export default function ExpenseDetails() {
                       <div className="flex items-center gap-3">
                         <div className="relative">
                           <div className="w-11 h-11 rounded-2xl bg-primary text-on-primary flex items-center justify-center font-title-md font-bold text-sm shadow-xs">AM</div>
-                          <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-[10px] font-bold">â˜…</span>
+                          <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-[10px] font-bold">★</span>
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="font-title-md text-sm font-bold text-on-surface">Alex Morgan</span>
                             <span className="px-2 py-0.5 rounded-md bg-[#e8f7f0] text-primary text-[10px] font-bold uppercase tracking-wider">Host &amp; Payer</span>
                           </div>
-                          <div className="text-xs text-outline">Fronted total charge â‚¹99,600.00 â€¢ Chase Sapphire</div>
+                          <div className="text-xs text-outline">Fronted total charge ₹99,600.00 • Chase Sapphire</div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="font-numeric-balance-md text-xs font-bold text-tertiary">Net: -â‚¹16,600.00</span>
-                        <div className="text-[11px] text-outline font-medium">Reimbursed +â‚¹83,000</div>
+                        <span className="font-numeric-balance-md text-xs font-bold text-tertiary">Net: -₹16,600.00</span>
+                        <div className="text-[11px] text-outline font-medium">Reimbursed +₹83,000</div>
                       </div>
                     </div>
 
@@ -298,7 +298,7 @@ export default function ExpenseDetails() {
                       <div className="h-px bg-surface-container flex-1" />
                       <span className="flex items-center gap-1 text-[11px] font-semibold text-on-surface-variant bg-surface-container-lowest px-3 py-1 rounded-full border border-surface-container">
                         <span className="material-symbols-outlined text-[14px] text-primary">arrow_downward</span>
-                        Disbursed equal obligation (â‚¹16,600.00 ea)
+                        Disbursed equal obligation (₹16,600.00 ea)
                       </span>
                       <div className="h-px bg-surface-container flex-1" />
                     </div>
@@ -374,7 +374,7 @@ export default function ExpenseDetails() {
 
                   <div className="p-3.5 rounded-2xl bg-surface-container-low flex items-center justify-between text-xs font-semibold">
                     <span className="text-on-surface">Sum Total Recorded</span>
-                    <span className="font-numeric-balance-lg text-lg font-extrabold text-primary">â‚¹99,600.00</span>
+                    <span className="font-numeric-balance-lg text-lg font-extrabold text-primary">₹99,600.00</span>
                   </div>
                 </div>
 
@@ -389,7 +389,7 @@ export default function ExpenseDetails() {
                     <button
                       className="text-xs text-primary font-bold hover:underline"
                       type="button"
-                      onClick={() => copyText("Keycode: 7492# â€¢ WiFi: TahoeChalet_5G / ski2025", "Access notes & WiFi credentials copied to clipboard")}
+                      onClick={() => copyText("Keycode: 7492# • WiFi: TahoeChalet_5G / ski2025", "Access notes & WiFi credentials copied to clipboard")}
                     >
                       Copy All Details
                     </button>
@@ -492,7 +492,7 @@ export default function ExpenseDetails() {
                             </div>
                             <div className="text-right">
                               <span className="text-outline text-[11px] block">Ledger Mapped</span>
-                              <span className="text-primary font-bold">{row.mapped} âœ“</span>
+                              <span className="text-primary font-bold">{row.mapped} ✓</span>
                             </div>
                           </div>
                         ))}
@@ -531,7 +531,7 @@ export default function ExpenseDetails() {
                         </div>
                         <div>
                           <div className="font-bold text-xs text-on-surface">Chalet_Booking_Confirmation.pdf</div>
-                          <div className="text-[11px] text-outline">1.4 MB â€¢ Airbnb Res #HM499A2</div>
+                          <div className="text-[11px] text-outline">1.4 MB • Airbnb Res #HM499A2</div>
                         </div>
                       </div>
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e8f7f0] text-primary text-[10px] font-bold uppercase tracking-wider">
@@ -547,7 +547,7 @@ export default function ExpenseDetails() {
                         <button
                           className="px-3 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-semibold text-xs transition-colors flex items-center gap-1"
                           type="button"
-                          onClick={() => showToast("Opening PDF Documentâ€¦")}
+                          onClick={() => showToast("Opening PDF Document…")}
                         >
                           <span className="material-symbols-outlined text-[14px]">visibility</span> Preview
                         </button>
@@ -567,7 +567,7 @@ export default function ExpenseDetails() {
                     <button
                       className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold transition-colors"
                       type="button"
-                      onClick={() => copyText("https://tabsy.me/proof/TH-EXP-402", "Public shareable proof link copied!")}
+                      onClick={() => copyText("https://tabsy-coral.vercel.app/proof/TH-EXP-402", "Public shareable proof link copied!")}
                     >
                       <span className="material-symbols-outlined text-[15px] text-primary">share</span>
                       <span>Share Receipt Link</span>

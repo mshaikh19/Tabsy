@@ -4,7 +4,7 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { ANALYTICS_SCOPES } from "../../constants/analyticsScopes";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 const inr0 = inr;
 
 const KPIS = [
@@ -56,7 +56,7 @@ const KPIS = [
     iconCls: "bg-secondary-fixed text-on-secondary-fixed-variant ring-1 ring-secondary-fixed-dim",
     blob: "bg-lilac-100/70",
     bar: "bg-secondary",
-    note: `Settled into primary bank Â· ${inr(41998)} pending float`,
+    note: `Settled into primary bank · ${inr(41998)} pending float`,
     footer: (
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-on-surface-variant">2 Pending Payers</span>
@@ -67,7 +67,7 @@ const KPIS = [
   {
     label: "Netting Friction Saved",
     value: inr(26394),
-    chip: "âˆ’18 Wires",
+    chip: "−18 Wires",
     chipCls: "bg-surface-container-high text-on-surface",
     icon: "hub",
     iconCls: "bg-peach-100 text-tertiary ring-1 ring-peach-200",
@@ -126,10 +126,10 @@ const RECONCILES = [
     id: "settled",
     icon: "cabin",
     iconCls: "bg-surface-container text-primary",
-    title: "Tahoe Cabin Deposit â€¢ Weekend 44",
+    title: "Tahoe Cabin Deposit • Weekend 44",
     badge: "100% Settled",
     badgeCls: "bg-surface-container text-on-primary-container",
-    meta: "Fronted by You Â· Split 8 ways equal Â· Your share: " + inr(7055),
+    meta: "Fronted by You · Split 8 ways equal · Your share: " + inr(7055),
     amount: inr(56440),
     status: `+${inr(49385)} Recovered`,
     statusCls: "text-primary",
@@ -143,7 +143,7 @@ const RECONCILES = [
     badge: "OCR Verified",
     badgeCls: "bg-secondary-fixed text-on-secondary-fixed-variant",
     badgeIcon: "document_scanner",
-    meta: "Paid by Marcus V. Â· Split 3 ways Â· Auto-cleared via netting",
+    meta: "Paid by Marcus V. · Split 3 ways · Auto-cleared via netting",
     amount: inr(13695),
     status: `Your share: ${inr(4565)}`,
     statusCls: "text-on-surface-variant",
@@ -156,7 +156,7 @@ const RECONCILES = [
     title: "Trader Joe's Pantry Stock",
     badge: "1 Pending Float",
     badgeCls: "bg-surface-container-highest text-tertiary",
-    meta: "Fronted by You Â· Split 2 ways with Sarah Lin",
+    meta: "Fronted by You · Split 2 ways with Sarah Lin",
     amount: inr(9296),
     status: `Sarah owes ${inr(4648)}`,
     statusCls: "text-tertiary",
@@ -170,7 +170,7 @@ const RECONCILES = [
     title: "Upstate Roadtrip Fuel & Tolls",
     badge: "Settled",
     badgeCls: "bg-surface-container text-on-primary-container",
-    meta: "Paid by Jason Wu Â· Split 4 ways equal",
+    meta: "Paid by Jason Wu · Split 4 ways equal",
     amount: inr(7835),
     status: `Your share: ${inr(1959)}`,
     statusCls: "text-on-surface-variant",
@@ -194,9 +194,9 @@ const CATEGORIES = [
 ];
 
 const CIRCLES = [
-  { emoji: "â›·ï¸", iconCls: "bg-surface-container text-primary", name: "Tahoe Ski Weekend", meta: "8 members â€¢ 12 active tabs", value: 1840 * 83, status: "100% Reconciled", statusCls: "text-primary" },
-  { emoji: "ðŸ¢", iconCls: "bg-surface-container-high text-secondary", name: "Brooklyn Loft #4B", meta: "3 members â€¢ Rolling tab", value: 1120 * 83, status: "Synced Yesterday", statusCls: "text-on-surface-variant" },
-  { emoji: "ðŸŒµ", iconCls: "bg-surface-container-highest text-tertiary", name: "Joshua Tree Trip", meta: "4 members â€¢ Closed pool", value: 468.5 * 83, status: "1 Due", statusCls: "text-tertiary" },
+  { emoji: "⛷️", iconCls: "bg-surface-container text-primary", name: "Tahoe Ski Weekend", meta: "8 members • 12 active tabs", value: 1840 * 83, status: "100% Reconciled", statusCls: "text-primary" },
+  { emoji: "🏢", iconCls: "bg-surface-container-high text-secondary", name: "Brooklyn Loft #4B", meta: "3 members • Rolling tab", value: 1120 * 83, status: "Synced Yesterday", statusCls: "text-on-surface-variant" },
+  { emoji: "🌵", iconCls: "bg-surface-container-highest text-tertiary", name: "Joshua Tree Trip", meta: "4 members • Closed pool", value: 468.5 * 83, status: "1 Due", statusCls: "text-tertiary" },
 ];
 
 const DONUT_COLORS = ["#4648d4", "#10b981", "#ff7886", "#6063ee", "#bbcabf"];
@@ -229,11 +229,11 @@ export default function Analytics() {
   }
 
   function exportSnapshot() {
-    showToast("Exporting the analytics snapshot as a signed PDFâ€¦", "file_download");
+    showToast("Exporting the analytics snapshot as a signed PDF…", "file_download");
   }
 
   function simulateNetting() {
-    showToast("Simulating the next netting window across 4 circlesâ€¦", "schema");
+    showToast("Simulating the next netting window across 4 circles…", "schema");
   }
 
   return (
@@ -270,7 +270,7 @@ export default function Analytics() {
                 </span>
                 <span className="flex items-center gap-1.5 bg-surface-container-low border border-outline-variant/60 px-2.5 py-1 rounded-full">
                   <span className="material-symbols-outlined text-primary text-[14px]">verified</span>
-                  <span className="font-label-caps text-label-caps text-on-surface-variant font-semibold">Zero Drift â€¢ SHA-256</span>
+                  <span className="font-label-caps text-label-caps text-on-surface-variant font-semibold">Zero Drift • SHA-256</span>
                 </span>
               </div>
             </div>
@@ -402,7 +402,7 @@ export default function Analytics() {
                         <div className="w-3 sm:w-4 rounded-t-lg bg-primary-container transition-all duration-500" style={{ height: `${r.net}%` }} />
                       </div>
                       <span className={`font-label-caps text-[10px] mt-1.5 truncate w-full text-center ${r.peak ? "text-on-surface font-bold" : "text-on-surface-variant"}`}>
-                        {r.label} â€¢ {r.date}
+                        {r.label} • {r.date}
                       </span>
                     </div>
                   ))}
@@ -659,12 +659,12 @@ export default function Analytics() {
             <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mt-2.5">
               <span className="bg-surface-container-lowest border border-outline-variant/60 px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-primary text-[14px]">verified_user</span>
-                <span className="font-label-caps text-[10px] text-on-surface font-bold">3 Transactions Collapsed â€¢ 0 Bank Transfers Required</span>
+                <span className="font-label-caps text-[10px] text-on-surface font-bold">3 Transactions Collapsed • 0 Bank Transfers Required</span>
               </span>
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="material-symbols-outlined text-[14px] text-primary shrink-0">lock</span>
                 <code className="text-[11px] font-mono text-on-surface-variant truncate">Hash: e4b29f0c2a8d11ef84e27ab57492c10b</code>
-                <span className="font-label-caps text-[10px] uppercase text-on-surface-variant shrink-0 hidden lg:inline">â€¢ Validated 0.04s</span>
+                <span className="font-label-caps text-[10px] uppercase text-on-surface-variant shrink-0 hidden lg:inline">• Validated 0.04s</span>
               </div>
             </div>
           </section>

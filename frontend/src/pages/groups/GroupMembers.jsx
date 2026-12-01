@@ -132,7 +132,7 @@ export default function GroupMembers() {
   };
 
   const copyInvite = () => {
-    const url = `https://tabsy.me/join/${balances?.group?.inviteCode || "group"}`;
+    const url = `https://tabsy-coral.vercel.app/join/${balances?.group?.inviteCode || "group"}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url);
     }
@@ -928,7 +928,7 @@ export default function GroupMembers() {
               </div>
               <div className="flex items-center gap-2 w-full md:w-auto bg-surface-container-lowest p-1.5 rounded-xl border border-surface-container-high shadow-sm">
                 <span className="text-xs font-mono text-on-surface px-3 truncate select-all">
-                  tabsy.me/join/{balances?.group?.inviteCode || "group"}
+                  tabsy-coral.vercel.app/join/{balances?.group?.inviteCode || "group"}
                 </span>
                 <button
                   className="px-3.5 py-2 rounded-lg bg-primary-container hover:bg-surface-tint text-on-primary text-xs font-bold transition-colors flex items-center gap-1 shrink-0"

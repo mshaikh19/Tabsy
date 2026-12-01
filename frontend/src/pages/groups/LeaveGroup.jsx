@@ -11,7 +11,7 @@ const STEPS = [
     badge: "In Progress",
     badgeClass: "bg-primary/10 text-primary",
     title: "Reconcile Balance",
-    desc: "+â‚¹11,620.00 debt settlement",
+    desc: "+₹11,620.00 debt settlement",
     icon: "account_balance",
     pillClass: "bg-primary-container text-on-primary",
   },
@@ -52,11 +52,11 @@ const RECONCILIATION_OPTIONS = [
     title: "Assign Claim to Marco Rossi (Debt Swap)",
     badge: "Recommended",
     badgeClass: "text-secondary bg-secondary-fixed",
-    desc: "Marco absorbs Jason's â‚¹11,620.00 debt and settles with you directly. You leave immediately at â‚¹0.00.",
+    desc: "Marco absorbs Jason's ₹11,620.00 debt and settles with you directly. You leave immediately at ₹0.00.",
   },
   {
     id: "forgive",
-    title: "Forgive Debt (â‚¹11,620.00 Gift)",
+    title: "Forgive Debt (₹11,620.00 Gift)",
     badge: "Zero-out",
     badgeClass: "text-tertiary bg-tertiary-fixed",
     desc: "Treat Jason's share as a gift. The group ledger adjusts with no required payout from him.",
@@ -118,8 +118,8 @@ export default function LeaveGroup() {
   function updateReconciliation(type) {
     setReconciliation(type);
     const messages = {
-      request: "Settlement set: Request Fast Payout (â‚¹11,620.00)",
-      swap: `Debt Novation: ${successor.name} assumes â‚¹11,620.00 claim`,
+      request: "Settlement set: Request Fast Payout (₹11,620.00)",
+      swap: `Debt Novation: ${successor.name} assumes ₹11,620.00 claim`,
       forgive: "Debt zeroed out: balance marked as forgiven",
     };
     showToast(messages[type]);
@@ -131,9 +131,9 @@ export default function LeaveGroup() {
   }
 
   const resolution = {
-    request: { text: "Fast Payout (â‚¹11,620.00)", className: "text-primary" },
-    swap: { text: `Assigned to ${successor.name} (â‚¹0.00 Net)`, className: "text-secondary" },
-    forgive: { text: "Forgiven as Gift (â‚¹0.00 Net)", className: "text-outline" },
+    request: { text: "Fast Payout (₹11,620.00)", className: "text-primary" },
+    swap: { text: `Assigned to ${successor.name} (₹0.00 Net)`, className: "text-secondary" },
+    forgive: { text: "Forgiven as Gift (₹0.00 Net)", className: "text-outline" },
   }[reconciliation];
 
   const clearance = {
@@ -143,9 +143,9 @@ export default function LeaveGroup() {
   }[reconciliation];
 
   const modalSettleText = {
-    request: "Fast Payout (â‚¹11,620.00)",
+    request: "Fast Payout (₹11,620.00)",
     swap: `Debt Novation to ${successor.name}`,
-    forgive: "Forgiven (â‚¹0.00)",
+    forgive: "Forgiven (₹0.00)",
   }[reconciliation];
 
   function confirmExit() {
@@ -160,8 +160,8 @@ export default function LeaveGroup() {
         <main className="w-full pt-0 pb-24 bg-[#FAF8F5] min-h-screen">
           <div className="max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
             <GroupHeader
-              title="Leave Tahoe Ski Weekend â„ï¸"
-              subtitle="Guided exit protocol â€” reconcile your balance, transfer host admin, and detach cleanly with zero dangling balances."
+              title="Leave Tahoe Ski Weekend ❄️"
+              subtitle="Guided exit protocol — reconcile your balance, transfer host admin, and detach cleanly with zero dangling balances."
               icon="logout"
               iconLabel="Handover & Resolution Protocol"
               dateLabel=""
@@ -169,7 +169,7 @@ export default function LeaveGroup() {
               currentLabel="Safe Exit Wizard"
               breadcrumbs={[
                 { label: "Groups", to: "/groups", icon: "group" },
-                { label: "Tahoe Ski Weekend â„ï¸", to: "/group-details" },
+                { label: "Tahoe Ski Weekend ❄️", to: "/group-details" },
               ]}
               actions={
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/40">
@@ -249,12 +249,12 @@ export default function LeaveGroup() {
                           Balance Reconciliation
                         </h2>
                         <p className="font-body-sm text-body-sm text-on-surface-variant">
-                          You have a net credit surplus of +â‚¹11,620.00
+                          You have a net credit surplus of +₹11,620.00
                         </p>
                       </div>
                     </div>
                     <span className="px-space-sm py-1 rounded-full bg-surface-container text-primary font-numeric-balance-md text-numeric-balance-md font-bold">
-                      +â‚¹11,620.00
+                      +₹11,620.00
                     </span>
                   </div>
 
@@ -270,11 +270,11 @@ export default function LeaveGroup() {
                             Jason Powell
                           </span>
                           <span className="font-body-sm text-body-sm text-on-surface-variant">
-                            â€¢ Tahoe Cabin Rental share
+                            • Tahoe Cabin Rental share
                           </span>
                         </div>
                         <p className="font-body-sm text-body-sm text-on-surface-variant">
-                          Pending since Feb 14 (3 days ago) â€¢ Venmo/Zelle linked
+                          Pending since Feb 14 (3 days ago) • Venmo/Zelle linked
                         </p>
                       </div>
                     </div>
@@ -282,7 +282,7 @@ export default function LeaveGroup() {
                       <span className="font-label-caps text-label-caps uppercase text-outline">
                         Jason Owes You
                       </span>
-                      <div className="font-headline-sm text-headline-sm font-bold text-primary">â‚¹11,620.00</div>
+                      <div className="font-headline-sm text-headline-sm font-bold text-primary">₹11,620.00</div>
                     </div>
                   </div>
 
@@ -472,7 +472,7 @@ export default function LeaveGroup() {
                       <span className="font-body-sm text-body-sm text-on-surface-variant">Post-Exit Balance</span>
                       <div className="flex items-center gap-1">
                         <span className="font-numeric-balance-md text-numeric-balance-md font-bold text-on-surface">
-                          â‚¹0.00
+                          ₹0.00
                         </span>
                         <span className="material-symbols-outlined text-primary text-[18px]">verified</span>
                       </div>
@@ -491,7 +491,7 @@ export default function LeaveGroup() {
                     <div className="flex items-center justify-between py-2">
                       <span className="font-body-sm text-body-sm text-on-surface-variant">Past Outlays Retained</span>
                       <div className="text-right">
-                        <span className="font-body-md text-body-md font-semibold text-on-surface">â‚¹81,340.00</span>
+                        <span className="font-body-md text-body-md font-semibold text-on-surface">₹81,340.00</span>
                         <span className="font-body-sm text-body-sm text-on-surface-variant block">
                           3 receipts archived
                         </span>
@@ -572,7 +572,7 @@ export default function LeaveGroup() {
                         Group Settlement Rate
                       </div>
                       <div className="font-body-sm text-body-sm text-on-surface-variant">
-                        92% settled â€¢ 1 pending outlay
+                        92% settled • 1 pending outlay
                       </div>
                     </div>
                   </div>
@@ -585,11 +585,11 @@ export default function LeaveGroup() {
             <div className="bg-surface-container-low rounded-xl px-space-md py-space-sm flex flex-col sm:flex-row items-center justify-between gap-space-xs text-on-surface-variant font-body-sm text-body-sm shadow-sm">
               <div className="flex items-center gap-space-xs">
                 <span className="material-symbols-outlined text-primary text-[18px]">verified</span>
-                <span>Consensus-backed exit verification â€¢ Zero-sum ledger parity intact</span>
+                <span>Consensus-backed exit verification • Zero-sum ledger parity intact</span>
               </div>
               <div className="flex items-center gap-space-sm font-label-caps text-label-caps uppercase text-outline">
                 <span>Tabsy Engine v3.4</span>
-                <span>â€¢</span>
+                <span>•</span>
                 <span>TLS 256-bit Encrypted</span>
               </div>
             </div>
@@ -609,7 +609,7 @@ export default function LeaveGroup() {
               <p className="font-body-md text-body-md text-on-surface-variant mt-1">
                 You are about to transfer Host admin to{" "}
                 <strong className="text-on-surface">{successor.name}</strong> and permanently detach your
-                account from <strong className="text-on-surface">Tahoe Ski Weekend â„ï¸</strong>.
+                account from <strong className="text-on-surface">Tahoe Ski Weekend ❄️</strong>.
               </p>
             </div>
             <div className="bg-surface-container-low rounded-xl p-space-sm flex flex-col gap-1 text-left font-body-sm text-body-sm">

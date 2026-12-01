@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { authService } from "../services/auth.service";
-import { getStoredUser } from "../services/api";
+import { getStoredUser, setToken } from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -9,9 +9,17 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const accessToken = params.get("accessToken");
+    if (accessToken) {
+      setToken(accessToken);
+      params.delete("accessToken");
+      const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`;
+      window.history.replaceState({}, "", newUrl);
+    }
     // Verify token validity on mount if a user is stored
     const stored = getStoredUser();
-    if (stored) {
+    if (stored || accessToken) {
       authService
         .me()
         .then((u) => setUser(u))

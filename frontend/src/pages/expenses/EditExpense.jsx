@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const CATEGORIES = [
   { id: "Groceries", icon: "local_grocery_store" },
@@ -12,8 +12,8 @@ const CATEGORIES = [
 ];
 
 const PAYERS = [
-  { name: "Alex Morgan", method: "Chase Sapphire Reserve â€¢â€¢â€¢â€¢ 4129", short: "AM", avatarBg: "bg-primary-fixed text-on-primary-fixed" },
-  { name: "Marco Rossi", method: "Apple Cash â€¢â€¢â€¢â€¢ 9811", short: "MR", avatarBg: "bg-tertiary-fixed text-on-tertiary-fixed" },
+  { name: "Alex Morgan", method: "Chase Sapphire Reserve •••• 4129", short: "AM", avatarBg: "bg-primary-fixed text-on-primary-fixed" },
+  { name: "Marco Rossi", method: "Apple Cash •••• 9811", short: "MR", avatarBg: "bg-tertiary-fixed text-on-tertiary-fixed" },
   { name: "Sarah Lin", method: "Venmo Balance", short: "SL", avatarBg: "bg-secondary-fixed-dim text-on-secondary-fixed-variant" },
 ];
 
@@ -26,9 +26,9 @@ const MEMBERS = [
 ];
 
 const INITIAL_ITEMS = [
-  { emoji: "ðŸ”ï¸", name: "Chalet 4-Nights Base Fare", amount: 79680 },
-  { emoji: "ðŸ§¹", name: "Cleaning & Linen Turnover", amount: 11620 },
-  { emoji: "ðŸ·ï¸", name: "Tahoe County Occupancy Tax", amount: 8300 },
+  { emoji: "🏔️", name: "Chalet 4-Nights Base Fare", amount: 79680 },
+  { emoji: "🧹", name: "Cleaning & Linen Turnover", amount: 11620 },
+  { emoji: "🏷️", name: "Tahoe County Occupancy Tax", amount: 8300 },
 ];
 
 const SPLIT_MODES = [
@@ -96,7 +96,7 @@ export default function EditExpense() {
   }
 
   function addItem() {
-    setItems((prev) => [...prev, { emoji: "ðŸ§¾", name: "New Line Item", amount: 0 }]);
+    setItems((prev) => [...prev, { emoji: "🧾", name: "New Line Item", amount: 0 }]);
   }
 
   function removeItem(i) {
@@ -129,7 +129,7 @@ export default function EditExpense() {
   function handleReceiptFile(file) {
     if (!file) return;
     setReceiptName(file.name);
-    showToast("Receipt attached â€” OCR will re-scan on save");
+    showToast("Receipt attached — OCR will re-scan on save");
   }
 
   function save() {
@@ -170,7 +170,7 @@ export default function EditExpense() {
                   <h1 className="font-headline-lg text-2xl lg:text-3xl font-extrabold tracking-tight">Edit Expense</h1>
                   <span className="px-2.5 py-1 rounded-full bg-[#fef3c7] text-[#92400e] text-xs font-bold border border-amber-200">#TH-EXP-402</span>
                 </div>
-                <p className="text-sm text-on-surface-variant mt-1">Amend the core outlay, receipt lines, and split rules â€” changes recalculate the whole ledger.</p>
+                <p className="text-sm text-on-surface-variant mt-1">Amend the core outlay, receipt lines, and split rules — changes recalculate the whole ledger.</p>
               </div>
               <div className="flex items-center gap-2.5">
                 <Link
@@ -234,7 +234,7 @@ export default function EditExpense() {
                     <div>
                       <label className="block font-label-caps text-[11px] text-outline uppercase tracking-wider mb-1 font-bold">Total Amount (INR)</label>
                       <div className="relative">
-                        <span className="absolute left-3.5 top-2.5 text-on-surface-variant text-sm font-bold">â‚¹</span>
+                        <span className="absolute left-3.5 top-2.5 text-on-surface-variant text-sm font-bold">₹</span>
                         <input
                           className="w-full pl-7 pr-3.5 py-2.5 rounded-xl bg-surface-container-low text-sm font-bold text-on-surface border border-transparent focus:border-primary-container focus:bg-surface-container-lowest focus:outline-none transition-all"
                           inputMode="decimal"
@@ -325,7 +325,7 @@ export default function EditExpense() {
                           onChange={(e) => updateItem(i, { name: e.target.value })}
                         />
                         <div className="relative shrink-0 w-32">
-                          <span className="absolute left-2 top-2 text-xs text-outline font-bold">â‚¹</span>
+                          <span className="absolute left-2 top-2 text-xs text-outline font-bold">₹</span>
                           <input
                             className="w-full pl-5 pr-2 py-1.5 rounded-lg bg-surface-container-lowest text-xs font-bold text-on-surface border border-surface-container focus:outline-none text-right"
                             inputMode="decimal"
@@ -356,7 +356,7 @@ export default function EditExpense() {
                       Add Line
                     </button>
                     <span className={`font-label-caps text-[11px] font-bold ${Math.abs(items.reduce((s, it) => s + it.amount, 0) - safeTotal) < 0.5 ? "text-primary" : "text-error"}`}>
-                      Lines Î£ {inr(items.reduce((s, it) => s + it.amount, 0))}
+                      Lines Σ {inr(items.reduce((s, it) => s + it.amount, 0))}
                     </span>
                   </div>
 
@@ -375,7 +375,7 @@ export default function EditExpense() {
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-on-surface truncate">{receiptName || "Attach updated receipt"}</div>
-                        <div className="text-[11px] text-outline">Drop or click to replace â€¢ JPG, PNG or PDF</div>
+                        <div className="text-[11px] text-outline">Drop or click to replace • JPG, PNG or PDF</div>
                       </div>
                     </div>
                     <span className="px-2.5 py-1 rounded-full bg-primary-fixed/40 text-on-primary-fixed-variant text-[10px] font-bold uppercase tracking-wider shrink-0">
@@ -398,7 +398,7 @@ export default function EditExpense() {
                       <span className="material-symbols-outlined text-[20px] text-primary">pie_chart</span>
                       <h2 className="font-bold text-base">Split Configuration</h2>
                     </div>
-                    <span className="text-xs text-outline">Î£ weights {weightSum.toFixed(2)}</span>
+                    <span className="text-xs text-outline">Σ weights {weightSum.toFixed(2)}</span>
                   </div>
 
                   <div className="flex items-center gap-1.5 p-1 bg-surface-container-low rounded-xl w-fit">
@@ -430,7 +430,7 @@ export default function EditExpense() {
                             <div className="text-xs font-bold text-on-surface truncate">{m.name}</div>
                             {splitMode === "amount" ? (
                               <div className="relative mt-1">
-                                <span className="absolute left-2 top-1 text-[10px] text-outline font-bold">â‚¹</span>
+                                <span className="absolute left-2 top-1 text-[10px] text-outline font-bold">₹</span>
                                 <input
                                   className="w-full pl-5 pr-2 py-1 rounded-lg bg-surface-container-lowest text-xs font-bold text-on-surface border border-surface-container focus:outline-none"
                                   inputMode="decimal"
@@ -452,7 +452,7 @@ export default function EditExpense() {
                                   value={weights[m.id] ?? 1.0}
                                   onChange={(e) => setWeight(m.id, parseFloat(e.target.value) || 0)}
                                 />
-                                <span className="text-[11px] font-bold text-on-surface-variant w-9 text-right">{(weights[m.id] ?? 1.0).toFixed(2)}Ã—</span>
+                                <span className="text-[11px] font-bold text-on-surface-variant w-9 text-right">{(weights[m.id] ?? 1.0).toFixed(2)}×</span>
                               </div>
                             )}
                           </div>
@@ -490,7 +490,7 @@ export default function EditExpense() {
                   <div className="text-center py-2">
                     <div className="text-[11px] uppercase font-bold tracking-wider text-outline">Total Expense</div>
                     <div className="font-display-hero text-4xl font-extrabold tracking-tight">{inr(safeTotal)}</div>
-                    <div className="text-xs text-outline mt-1">{MEMBERS.length} participants â€¢ {(matchedPct).toFixed(0)}% allocated</div>
+                    <div className="text-xs text-outline mt-1">{MEMBERS.length} participants • {(matchedPct).toFixed(0)}% allocated</div>
                   </div>
 
                   <div className="space-y-1.5 pt-1 border-t border-surface-container">

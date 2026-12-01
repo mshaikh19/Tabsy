@@ -4,40 +4,40 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 
-const RUPEE = "â‚¹";
+const RUPEE = "₹";
 const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const inr0 = (n) => RUPEE + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
 const TABS = BALANCES_TABS;
 
 const RECIPIENTS = [
-  { id: "sarah", name: "Sarah Lin", initials: "SL", tag: "ROOMMATE", sub: "Brooklyn Loft #4B â€¢ HDFC Bank â€¢ UPI Connected", net: -4648, avatar: "bg-matcha-100 text-matcha-800", rail: "@sarahlin@okhdfcbank" },
-  { id: "jason", name: "Jason Wu", initials: "JW", tag: "ROOMMATE", sub: "Brooklyn Loft #4B â€¢ ICICI Bank â€¢ UPI Connected", net: -9462, avatar: "bg-buttercup-100 text-buttercup-700", rail: "@jasonwu@ybl" },
-  { id: "maya", name: "Maya & Kai", initials: "MK", tag: "GUESTS", sub: "Goa Beach Trip â€¢ Split 2 ways", net: -2697.5, avatar: "bg-lilac-100 text-lilac-700", rail: "@mayakai@paytm" },
+  { id: "sarah", name: "Sarah Lin", initials: "SL", tag: "ROOMMATE", sub: "Brooklyn Loft #4B • HDFC Bank • UPI Connected", net: -4648, avatar: "bg-matcha-100 text-matcha-800", rail: "@sarahlin@okhdfcbank" },
+  { id: "jason", name: "Jason Wu", initials: "JW", tag: "ROOMMATE", sub: "Brooklyn Loft #4B • ICICI Bank • UPI Connected", net: -9462, avatar: "bg-buttercup-100 text-buttercup-700", rail: "@jasonwu@ybl" },
+  { id: "maya", name: "Maya & Kai", initials: "MK", tag: "GUESTS", sub: "Goa Beach Trip • Split 2 ways", net: -2697.5, avatar: "bg-lilac-100 text-lilac-700", rail: "@mayakai@paytm" },
 ];
 
 const RAILS = [
-  { id: "upi", name: "UPI / GPay", sub: "gpay â€¢ phonepe â€¢ bhim", icon: "qr_code_2", iconCls: "bg-primary-fixed text-on-primary-fixed", meta: "Scan any UPI QR or enter a VPA. 0% fee, settles instantly via NPCI." },
-  { id: "imps", name: "IMPS Bank Transfer", sub: "HDFC â€¢â€¢â€¢â€¢ 4819", icon: "account_balance", iconCls: "bg-secondary-fixed text-on-secondary-fixed", meta: "IMPS via account aggregator. â‚¹0 fee, instant and live 24x7." },
+  { id: "upi", name: "UPI / GPay", sub: "gpay • phonepe • bhim", icon: "qr_code_2", iconCls: "bg-primary-fixed text-on-primary-fixed", meta: "Scan any UPI QR or enter a VPA. 0% fee, settles instantly via NPCI." },
+  { id: "imps", name: "IMPS Bank Transfer", sub: "HDFC •••• 4819", icon: "account_balance", iconCls: "bg-secondary-fixed text-on-secondary-fixed", meta: "IMPS via account aggregator. ₹0 fee, instant and live 24x7." },
   { id: "paytm", name: "Paytm Wallet", sub: "@98765 43210", icon: "wallet", iconCls: "bg-sky-100 text-sky-700", meta: "Paytm UPI deep-link with pre-filled note and amount." },
   { id: "cash", name: "Record as Cash", sub: "In-Person Handshake", icon: "handshake", iconCls: "bg-buttercup-100 text-buttercup-700", meta: "Instant ledger zeroing without digital funds routing." },
 ];
 
 const RECEIPTS = [
-  { id: "tj", name: "Trader Joe's Shared Pantry", sub: "Paid by Sarah Lin on Oct 14 â€¢ Split 50/50", amount: -4648, tag: "Applies in full", tagCls: "text-primary", enabled: true },
-  { id: "oat", name: "Barista Oat Milk â€¢ Whole Foods", sub: "Settled via Tabsy on Oct 10 â€¢ 0 balance", amount: 0, tag: "Archived", tagCls: "text-outline", enabled: false },
+  { id: "tj", name: "Trader Joe's Shared Pantry", sub: "Paid by Sarah Lin on Oct 14 • Split 50/50", amount: -4648, tag: "Applies in full", tagCls: "text-primary", enabled: true },
+  { id: "oat", name: "Barista Oat Milk • Whole Foods", sub: "Settled via Tabsy on Oct 10 • 0 balance", amount: 0, tag: "Archived", tagCls: "text-outline", enabled: false },
 ];
 
 const REACTIONS = [
-  "ðŸ™ Dhanyavaad, all sorted!",
-  "ðŸª™ UPI sent â€” check your bank",
-  "ðŸ¤ Square ho gaya, bro!",
-  "â˜• Chai on me next time",
-  "âœ… Settled full & final",
-  "ðŸ›’ Restock hero!",
+  "🙏 Dhanyavaad, all sorted!",
+  "🪙 UPI sent — check your bank",
+  "🤝 Square ho gaya, bro!",
+  "☕ Chai on me next time",
+  "✅ Settled full & final",
+  "🛒 Restock hero!",
 ];
 
-const EMOJIS = ["ðŸ™", "ðŸ¤", "ðŸª™", "ðŸ’¸", "âœ…", "ðŸ‘", "ðŸ‘", "ðŸ™Œ", "ðŸ˜„", "ðŸ˜…", "ðŸ¥°", "ðŸ˜Ž", "ðŸ”¥", "ðŸŽ‰", "â˜•", "ðŸ•", "ðŸ›’", "ðŸ ", "ðŸš•", "ðŸŽŸï¸", "ðŸ’¡", "â¤ï¸", "ðŸ¤ž", "ðŸ˜´"];
+const EMOJIS = ["🙏", "🤝", "🪙", "💸", "✅", "👍", "👏", "🙌", "😄", "😅", "🥰", "😎", "🔥", "🎉", "☕", "🍕", "🛒", "🏠", "🚕", "🎟️", "💡", "❤️", "🤞", "😴"];
 
 const BARS = [3, 1.5, 4, 2, 1.5, 3.5, 2, 5, 1, 3, 2, 4, 1.5, 3, 2.5, 4, 1, 3.5, 2, 3, 1.5, 4, 2, 1, 3.5, 2, 4.5, 1.5, 3, 2.5, 4, 1, 3, 2, 4, 2.5, 3];
 
@@ -45,7 +45,7 @@ export default function SettleUp() {
   const [recipientId, setRecipientId] = useState("sarah");
   const [amount, setAmount] = useState("4648");
   const [rail, setRail] = useState("upi");
-  const [memo, setMemo] = useState("Thanks for restocking the pantry! ðŸ¥‘");
+  const [memo, setMemo] = useState("Thanks for restocking the pantry! 🥑");
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [receipts, setReceipts] = useState(["tj"]);
   const [toast, setToast] = useState(null);
@@ -81,7 +81,7 @@ export default function SettleUp() {
       showToast("Enter a valid amount to settle");
       return;
     }
-    showToast(`Authorized â€” ${inr(value)} sent to ${recipient.name} via ${activeRail.name}`);
+    showToast(`Authorized — ${inr(value)} sent to ${recipient.name} via ${activeRail.name}`);
     setTimeout(() => navigate("/payment-confirmation"), 700);
   }
 
@@ -104,7 +104,7 @@ export default function SettleUp() {
             status={{ label: "Double-entry Ledger Node #98124", note: "Synchronized" }}
           />
 
-          {/* Page header â€” GroupHeader-style card */}
+          {/* Page header — GroupHeader-style card */}
           <div className="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm shadow-zinc-900/5 border border-outline-variant/60 w-full px-4 py-3.5 sm:px-5 mb-5">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div className="flex flex-col gap-1.5 min-w-0">
@@ -114,7 +114,7 @@ export default function SettleUp() {
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Clear Debts &amp; Instant Transfer</h1>
                 <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                  Direct cryptographic clearinghouse â€” settle with roommates and travel groups with zero ledger friction.
+                  Direct cryptographic clearinghouse — settle with roommates and travel groups with zero ledger friction.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0 flex-wrap self-start">
@@ -187,7 +187,7 @@ export default function SettleUp() {
                   </div>
                   <div className="text-right shrink-0">
                     <span className="font-label-caps text-[10px] text-tertiary uppercase font-bold tracking-wider block">Net Ledger</span>
-                    <span className="text-base font-extrabold font-mono text-tertiary">âˆ’{inr(Math.abs(recipient.net))}</span>
+                    <span className="text-base font-extrabold font-mono text-tertiary">−{inr(Math.abs(recipient.net))}</span>
                   </div>
                 </div>
 
@@ -202,7 +202,7 @@ export default function SettleUp() {
                     >
                       <span className={`w-6 h-6 rounded-full flex items-center justify-center font-label-caps text-[10px] font-bold shrink-0 ${r.avatar}`}>{r.initials}</span>
                       <span className="text-xs font-semibold text-on-surface">{r.name}</span>
-                      <span className="font-label-caps text-[10px] text-tertiary font-bold">âˆ’{inr0(Math.abs(r.net))}</span>
+                      <span className="font-label-caps text-[10px] text-tertiary font-bold">−{inr0(Math.abs(r.net))}</span>
                     </button>
                   ))}
                   <button type="button" onClick={() => showToast("Custom user picker opened")} className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant text-xs shrink-0">
@@ -219,7 +219,7 @@ export default function SettleUp() {
                     <span className="material-symbols-outlined text-primary text-[20px]">monetization_on</span>
                     Settlement Amount
                   </span>
-                  <span className="font-label-caps text-[10px] bg-surface-container text-on-surface-variant px-2.5 py-1 rounded-full uppercase tracking-wider">Currency: INR (â‚¹)</span>
+                  <span className="font-label-caps text-[10px] bg-surface-container text-on-surface-variant px-2.5 py-1 rounded-full uppercase tracking-wider">Currency: INR (₹)</span>
                 </div>
 
                 <div className="bg-surface-container-low rounded-2xl p-6 flex flex-col items-center justify-center text-center">
@@ -279,7 +279,7 @@ export default function SettleUp() {
                         </span>
                       </span>
                       <span className="text-right shrink-0">
-                        <span className={`text-sm font-extrabold font-mono block ${r.amount < 0 ? "text-tertiary" : "text-primary"}`}>{r.amount < 0 ? "âˆ’" : ""}{inr(Math.abs(r.amount))}</span>
+                        <span className={`text-sm font-extrabold font-mono block ${r.amount < 0 ? "text-tertiary" : "text-primary"}`}>{r.amount < 0 ? "−" : ""}{inr(Math.abs(r.amount))}</span>
                         <span className={`font-label-caps text-[10px] uppercase block ${r.tagCls}`}>{r.tag}</span>
                       </span>
                     </label>
@@ -346,7 +346,7 @@ export default function SettleUp() {
                     type="text"
                     value={memo}
                     onChange={(e) => setMemo(e.target.value)}
-                    placeholder="Add a noteâ€¦"
+                    placeholder="Add a note…"
                   />
                   <button
                     type="button"
@@ -413,7 +413,7 @@ export default function SettleUp() {
                 </button>
                 <div className="flex items-center justify-center gap-2 text-center text-on-surface-variant py-1 flex-wrap">
                   <span className="material-symbols-outlined text-primary text-[16px]">verified_user</span>
-                  <span className="text-xs">FaceID required â€¢ Double-blind cryptographic escrow â€¢ Immediate ledger sync</span>
+                  <span className="text-xs">FaceID required • Double-blind cryptographic escrow • Immediate ledger sync</span>
                 </div>
               </div>
             </section>
@@ -433,7 +433,7 @@ export default function SettleUp() {
                 <div className="grid grid-cols-2 gap-3 bg-surface-container-low p-3.5 rounded-2xl">
                   <div className="flex flex-col p-2.5 rounded-xl bg-surface-container-lowest min-w-0">
                     <span className="font-label-caps text-[10px] text-on-surface-variant uppercase font-semibold">Prior Balance</span>
-                    <span className="text-base font-extrabold font-mono text-tertiary mt-1 break-words">âˆ’{inr(Math.abs(recipient.net))}</span>
+                    <span className="text-base font-extrabold font-mono text-tertiary mt-1 break-words">−{inr(Math.abs(recipient.net))}</span>
                     <span className="text-xs text-on-surface-variant mt-0.5">Unsettled debt</span>
                   </div>
                   <div className="flex flex-col p-2.5 rounded-xl bg-primary-fixed/40 min-w-0">
@@ -494,7 +494,7 @@ export default function SettleUp() {
                   </div>
                   <div className="flex justify-between items-center gap-2 text-xs">
                     <span className="text-on-surface-variant">Execution Timestamp:</span>
-                    <span className="font-semibold text-on-surface text-right break-words">Oct 16, 2024 â€¢ Immediate</span>
+                    <span className="font-semibold text-on-surface text-right break-words">Oct 16, 2024 • Immediate</span>
                   </div>
                   <div className="flex justify-between items-center gap-2 text-xs">
                     <span className="text-on-surface-variant">Amount:</span>

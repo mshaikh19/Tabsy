@@ -2,8 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const TRANSACTIONS = [
   {
@@ -144,7 +144,7 @@ const TRANSACTIONS = [
     amount: 0,
     amountKind: "zero",
     amountSub: "",
-    settledLabel: "Absorbed by Pot / 3-Way Netting â‚¹0",
+    settledLabel: "Absorbed by Pot / 3-Way Netting ₹0",
     hash: "e19a-4d02-8811",
     note: "Rental absorbed by the group pot and compressed through 3-way netting.",
     items: [
@@ -239,7 +239,7 @@ export default function FriendTransactions() {
                 <div className="flex items-center gap-4 min-w-0">
                   <div className="relative shrink-0">
                     <div className="w-20 h-20 rounded-2xl bg-secondary-fixed flex items-center justify-center font-bold text-2xl text-on-secondary-fixed-variant ring-2 ring-surface-container">SL</div>
-                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px] font-bold ring-2 ring-surface-container-lowest shadow-sm">âœ“</div>
+                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px] font-bold ring-2 ring-surface-container-lowest shadow-sm">✓</div>
                   </div>
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -247,7 +247,7 @@ export default function FriendTransactions() {
                       <span className="bg-secondary-fixed text-on-secondary-fixed-variant px-2.5 py-0.5 rounded-full font-label-caps text-label-caps font-semibold">@sarah_lin</span>
                       <span className="bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-caps text-label-caps px-2.5 py-0.5 rounded-full font-semibold">Brooklyn Loft Roommate</span>
                     </div>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Since Aug 2023 Â· Co-signed in 3 Shared Pots Â· Auto-settle active</p>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Since Aug 2023 · Co-signed in 3 Shared Pots · Auto-settle active</p>
                   </div>
                 </div>
                 <Link to="/friend-balances" className="h-12 px-6 rounded-2xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-title-md transition-all flex items-center gap-2 shadow-sm hover:shadow justify-center shrink-0">
@@ -310,7 +310,7 @@ export default function FriendTransactions() {
                 <div className="flex flex-col min-w-0">
                   <span className="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-wider font-semibold">Total Bilateral Volume</span>
                   <span className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface mt-1">{inr0(totalSum)}</span>
-                  <span className="font-body-sm text-body-sm text-primary font-semibold mt-0.5">YTD Â· 28 records</span>
+                  <span className="font-body-sm text-body-sm text-primary font-semibold mt-0.5">YTD · 28 records</span>
                 </div>
                 <div className="relative w-16 h-16 flex items-center justify-center shrink-0">
                   <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
@@ -466,11 +466,11 @@ export default function FriendTransactions() {
                                 </div>
                                 <div className="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm mt-1 flex-wrap">
                                   <span>{t.date}</span>
-                                  <span>Â·</span>
+                                  <span>·</span>
                                   {t.group && (
                                     <>
                                       <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">{t.groupIcon}</span> {t.group}</span>
-                                      <span>Â·</span>
+                                      <span>·</span>
                                     </>
                                   )}
                                   <span>Total: {inr(t.total)}</span>
@@ -535,7 +535,7 @@ export default function FriendTransactions() {
                     </div>
                     <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-fixed/40 text-on-primary-fixed font-label-caps text-[11px] font-bold border border-primary/30">
                       <span className="material-symbols-outlined text-[13px]">verified_user</span>
-                      <span>OCR 99.2% â€¢ Verified</span>
+                      <span>OCR 99.2% • Verified</span>
                     </div>
                   </div>
 
@@ -561,7 +561,7 @@ export default function FriendTransactions() {
                     <div className="text-center border-b border-dashed border-secondary-fixed-dim pb-2 mb-2">
                       <div className="font-bold tracking-widest text-on-surface text-[13px] uppercase">{selected.title}</div>
                       <div className="text-[10px] text-outline">{selected.address}</div>
-                      <div className="text-[10px] text-outline">RECEIPT Â· {selected.date} Â· {selected.time}</div>
+                      <div className="text-[10px] text-outline">RECEIPT · {selected.date} · {selected.time}</div>
                     </div>
                     <div className="space-y-1.5 text-on-surface">
                       {selected.items.map((it, i) => (
@@ -618,7 +618,7 @@ export default function FriendTransactions() {
                     </div>
                     <div className="mt-1 pt-2 border-t border-surface-container-high flex items-center justify-between text-outline text-[11px] font-mono gap-2">
                       <span className="truncate">Ledger Hash: <code className="text-on-surface font-semibold">{selected.hash}</code></span>
-                      <span className="text-primary font-sans font-semibold shrink-0">Match: OK âœ“</span>
+                      <span className="text-primary font-sans font-semibold shrink-0">Match: OK ✓</span>
                     </div>
                   </div>
 
@@ -649,7 +649,7 @@ export default function FriendTransactions() {
                   </div>
                   <div className="bg-surface-container-low p-3 rounded-xl border border-surface-container">
                     <p className="font-body-sm text-body-sm text-on-surface italic leading-relaxed">"{selected.note}"</p>
-                    <span className="font-label-caps text-label-caps text-outline mt-2 block font-medium">â€” Sarah Lin (via Tabsy Chat)</span>
+                    <span className="font-label-caps text-label-caps text-outline mt-2 block font-medium">— Sarah Lin (via Tabsy Chat)</span>
                   </div>
                 </div>
               </div>

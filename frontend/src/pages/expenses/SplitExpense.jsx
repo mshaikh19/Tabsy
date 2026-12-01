@@ -6,7 +6,7 @@ const TOTAL_BILL = 70550;
 const RING_RADIUS = 48;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-const inr = (n) => `â‚¹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const MEMBERS = [
   {
@@ -191,16 +191,16 @@ export default function SplitExpense() {
     const nextActive = Object.fromEntries(MEMBERS.map((m) => [m.id, m.id !== "taylor"]));
     setActive(nextActive);
     applyPresetWeights(Object.fromEntries(MEMBERS.filter((m) => m.id !== "taylor").map((m) => [m.id, 1.0])));
-    showToast("Split set to skiers only â€” Taylor excluded");
+    showToast("Split set to skiers only — Taylor excluded");
   }
 
   function sponsorPayerFree() {
     setWeight("alex", 0);
-    showToast("Sponsor mode â€” Alex's share absorbed by the group");
+    showToast("Sponsor mode — Alex's share absorbed by the group");
   }
 
   function roundToFive() {
-    showToast("Shares snapped to nearest â‚¹5 at settlement");
+    showToast("Shares snapped to nearest ₹5 at settlement");
   }
 
   function saveRules() {
@@ -253,7 +253,7 @@ export default function SplitExpense() {
                   <div>
                     <span className={`font-label-caps text-[10px] uppercase font-bold block ${balanced ? "text-emerald-800" : "text-amber-800"}`}>Status</span>
                     <span className={`text-xs font-bold ${balanced ? "text-emerald-900" : "text-amber-900"}`}>
-                      {balanced ? "100% Balanced (â‚¹0.00 left)" : `Distributing ${inr(Math.abs(computed.leftover))}â€¦`}
+                      {balanced ? "100% Balanced (₹0.00 left)" : `Distributing ${inr(Math.abs(computed.leftover))}…`}
                     </span>
                   </div>
                 </div>
@@ -284,7 +284,7 @@ export default function SplitExpense() {
                           type="button"
                           onClick={() => {
                             setMode(m.id);
-                            if (m.id !== "weights") showToast(`${m.label} mode selected â€” adjust in the weight console below`);
+                            if (m.id !== "weights") showToast(`${m.label} mode selected — adjust in the weight console below`);
                           }}
                         >
                           <span className="material-symbols-outlined text-[16px]">{m.icon}</span>
@@ -311,7 +311,7 @@ export default function SplitExpense() {
                       <span className="material-symbols-outlined text-[14px]">redeem</span> Sponsor Payer Free
                     </button>
                     <button className="px-2.5 py-1.5 rounded-lg bg-white border border-sky-300 text-sky-900 text-xs font-medium hover:bg-sky-50 transition-colors flex items-center gap-1 shadow-xs" type="button" onClick={roundToFive}>
-                      <span className="material-symbols-outlined text-[14px]">toll</span> Round to â‚¹5
+                      <span className="material-symbols-outlined text-[14px]">toll</span> Round to ₹5
                     </button>
                   </div>
                 </div>
@@ -422,7 +422,7 @@ export default function SplitExpense() {
                       <p className="text-xs text-on-surface-variant">Live visual weight distribution</p>
                     </div>
                     <span className={`px-2.5 py-1 rounded-full font-label-caps text-[11px] font-bold border ${balanced ? "bg-pastel-mint border-emerald-200 text-primary" : "bg-pastel-butter border-amber-200 text-amber-800"}`}>
-                      {balanced ? "100% Balanced" : "Distributingâ€¦"}
+                      {balanced ? "100% Balanced" : "Distributing…"}
                     </span>
                   </div>
                   <div className="flex flex-col items-center justify-center pt-2">
@@ -449,7 +449,7 @@ export default function SplitExpense() {
                         <span className="text-[10px] uppercase font-bold text-outline font-label-caps tracking-wider">Total Active</span>
                         <span className="font-numeric-balance-lg text-lg font-extrabold text-on-surface">{inr(TOTAL_BILL)}</span>
                         <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full mt-0.5 ${balanced ? "text-emerald-700 bg-pastel-mint" : "text-amber-800 bg-pastel-butter"}`}>
-                          {balanced ? "â‚¹0.00 Remaining" : `${inr(Math.abs(computed.leftover))} left`}
+                          {balanced ? "₹0.00 Remaining" : `${inr(Math.abs(computed.leftover))} left`}
                         </span>
                       </div>
                     </div>
@@ -555,7 +555,7 @@ export default function SplitExpense() {
                       <span className={`material-symbols-outlined text-[18px] ${saving ? "animate-spin" : ""}`}>
                         {saved ? "check_circle" : saving ? "progress_activity" : "done_all"}
                       </span>
-                      <span>{saved ? "Rules Saved to Tahoe Ledger!" : saving ? "Applying Multipliersâ€¦" : "Save & Apply Split Rules"}</span>
+                      <span>{saved ? "Rules Saved to Tahoe Ledger!" : saving ? "Applying Multipliers…" : "Save & Apply Split Rules"}</span>
                       {!saving && !saved && <span className="material-symbols-outlined text-[16px]">arrow_forward</span>}
                     </button>
                     <div className="text-center pt-2">

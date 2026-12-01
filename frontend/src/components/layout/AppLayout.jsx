@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { groupService } from "../../services";
 
 const getInitials = (name) => {
   if (!name) return "?";
@@ -15,6 +16,27 @@ const getInitials = (name) => {
 export default function AppLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useAuth();
+  const [groups, setGroups] = useState([]);
+  const [loadingGroups, setLoadingGroups] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    setLoadingGroups(true);
+    groupService
+      .list()
+      .then((data) => {
+        if (mounted) setGroups(data || []);
+      })
+      .catch(() => {
+        if (mounted) setGroups([]);
+      })
+      .finally(() => {
+        if (mounted) setLoadingGroups(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div className="bg-[#FAF8F5] text-zinc-900 font-sans antialiased min-h-screen p-3 md:p-5 lg:p-6 selection:bg-emerald-100 selection:text-emerald-900">
@@ -29,7 +51,7 @@ export default function AppLayout({ children }) {
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >
-        <div className="flex flex-col gap-6 overflow-y-auto">
+        <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-emerald-500 flex items-center justify-center text-white shadow-sm font-bold">
@@ -192,44 +214,37 @@ export default function AppLayout({ children }) {
               +
             </button>
           </div>
-          <Link
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 text-[13px] transition-all group"
-            to="/dashboard"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
-              <span className="truncate font-medium">Goa Beach Trip</span>
-            </div>
-            <span className="text-sm">🌴</span>
-          </Link>
-          <Link
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 text-[13px] transition-all group"
-            to="/dashboard"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0" />
-              <span className="truncate font-medium">Mumbai Flat 4B</span>
-            </div>
-            <span className="text-sm">🏠</span>
-          </Link>
-          <Link
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 text-[13px] transition-all group"
-            to="/dashboard"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0" />
-              <span className="truncate font-medium">Delhi Weekend Tour</span>
-            </div>
-            <span className="text-sm">🗾</span>
-          </Link>
+          {loadingGroups ? (
+            <div className="px-3.5 py-2.5 text-zinc-500 text-xs">Loading spaces…</div>
+          ) : groups.length === 0 ? (
+            <div className="px-3.5 py-2.5 text-zinc-500 text-xs">No shared spaces yet</div>
+          ) : (
+            groups.map((g, idx) => (
+              <Link
+                key={g._id || g.id || idx}
+                className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 text-[13px] transition-all group"
+                to={`/groups/${g._id || g.id}`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+                  <span className="truncate font-medium">{g.name}</span>
+                </div>
+                <span className="text-sm">{g.icon || "📁"}</span>
+              </Link>
+            ))
+          )}
         </div>
 
         <div className="pt-4 border-t border-zinc-800/80">
           <div className="p-3 bg-zinc-900/90 rounded-2xl border border-zinc-800/90 flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white font-bold text-[13px] flex items-center justify-center shrink-0 shadow-inner">
-                {user?.avatarEmoji || getInitials(user?.name)}
-              </div>
+            <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white font-bold text-[13px] flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
+              {user?.avatarEmoji && (String(user.avatarEmoji).startsWith("http") ? (
+                <img src={user.avatarEmoji} alt="avatar" className="w-full h-full object-cover" />
+              ) : (
+                user.avatarEmoji
+              )) || getInitials(user?.name)}
+            </div>
               <div className="min-w-0">
                 <p className="text-white text-[13px] font-bold truncate leading-tight">
                   {user?.name || "User"}
