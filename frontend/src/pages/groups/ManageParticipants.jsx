@@ -6,7 +6,7 @@ const TOTAL_EXPENSE = 99600;
 const RING_RADIUS = 62;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-const inr = (n) => `â‚¹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const INITIAL_ROSTER = [
   {
@@ -120,7 +120,7 @@ const INITIAL_ROSTER = [
 ];
 
 const MODES = [
-  { id: "equal", label: "Equal (1Ã—)", icon: "equalizer" },
+  { id: "equal", label: "Equal (1×)", icon: "equalizer" },
   { id: "weights", label: "Custom Weights", icon: "tune" },
   { id: "rooms", label: "Itemized Rooms", icon: "bed" },
   { id: "percentage", label: "Percentage Split", icon: "percent" },
@@ -128,8 +128,8 @@ const MODES = [
 
 const PRESETS = [
   { id: "all", label: "All Members", emoji: "" },
-  { id: "skiers", label: "Skiers (5)", emoji: "ðŸŽ¿" },
-  { id: "lodge", label: "Lodge Only (1)", emoji: "ðŸ¡" },
+  { id: "skiers", label: "Skiers (5)", emoji: "🎿" },
+  { id: "lodge", label: "Lodge Only (1)", emoji: "🏡" },
 ];
 
 const AVATAR_PALETTE = [
@@ -227,7 +227,7 @@ export default function ManageParticipants() {
 
   function deselectAll() {
     setRoster((prev) => prev.map((m) => (m.id === "alex" ? m : { ...m, included: false })));
-    showToast("Deselected all â€” Alex kept as host anchor");
+    showToast("Deselected all — Alex kept as host anchor");
   }
 
   function selectPreset(id) {
@@ -258,7 +258,7 @@ export default function ManageParticipants() {
       setRoster((prev) => prev.map((m) => (m.included ? { ...m, weight: Number((evenPct / 20).toFixed(2)) } : m)));
       showToast("Weights normalized to percentage shares");
     } else if (id === "weights") {
-      showToast("Custom weights mode â€” fine-tune with steppers");
+      showToast("Custom weights mode — fine-tune with steppers");
     }
   }
 
@@ -321,7 +321,7 @@ export default function ManageParticipants() {
     showToast("Reset to default roster");
   }
 
-  const allocationLabel = "100% Matched (â‚¹0.00 unassigned)";
+  const allocationLabel = "100% Matched (₹0.00 unassigned)";
 
   return (
     <AppLayout>
@@ -369,7 +369,7 @@ export default function ManageParticipants() {
                   <h1 className="font-headline-lg text-3xl md:text-4xl font-extrabold tracking-tight">Expense Participants</h1>
                   <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
                     Palisades Alpine Chalet &amp; Loft Rental outlay of{" "}
-                    <span className="font-bold text-on-surface bg-surface-container-low px-2 py-0.5 rounded-lg">{inr(TOTAL_EXPENSE)}</span> â€” Configure
+                    <span className="font-bold text-on-surface bg-surface-container-low px-2 py-0.5 rounded-lg">{inr(TOTAL_EXPENSE)}</span> — Configure
                     member roster shares, lock anchors, and verify live allocation balance.
                   </p>
                 </div>
@@ -569,7 +569,7 @@ export default function ManageParticipants() {
                               <span className={`material-symbols-outlined text-[13px] ${m.chipIconClass}`}>{m.chipIcon}</span>
                               {m.chip}
                             </span>
-                            {m.note && <span>â€¢ {m.note}</span>}
+                            {m.note && <span>• {m.note}</span>}
                           </div>
                         </div>
                       </div>
@@ -594,7 +594,7 @@ export default function ManageParticipants() {
                             >
                               -
                             </button>
-                            <span className="px-2 font-numeric-balance-md text-xs font-bold text-on-surface">{m.weight.toFixed(1)}Ã—</span>
+                            <span className="px-2 font-numeric-balance-md text-xs font-bold text-on-surface">{m.weight.toFixed(1)}×</span>
                             <button
                               aria-label={`Increase ${m.name} weight`}
                               className="w-6 h-6 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center text-xs font-bold"
@@ -781,7 +781,7 @@ export default function ManageParticipants() {
                     <div className="bg-surface-container-lowest/80 rounded-xl p-2.5 border border-surface-container-high/60 flex items-start gap-2 text-[11px] text-on-surface-variant">
                       <span className="material-symbols-outlined text-secondary text-[16px] shrink-0 mt-0.5">hub</span>
                       <span>
-                        <strong>Instant Liquidity Netting:</strong> Active participants' shares directly offset â‚¹39,840 in existing ski shuttle
+                        <strong>Instant Liquidity Netting:</strong> Active participants' shares directly offset ₹39,840 in existing ski shuttle
                         circular debits across Alex and Marco.
                       </span>
                     </div>
@@ -799,7 +799,7 @@ export default function ManageParticipants() {
                       <span className={`material-symbols-outlined text-[19px] ${saving ? "animate-spin" : ""}`}>
                         {saved ? "check_circle" : saving ? "progress_activity" : "save"}
                       </span>
-                      {saved ? `Roster Synchronized (${inr(TOTAL_EXPENSE)} Saved)` : saving ? "Applying Multipliersâ€¦" : `Save Participant Roster (${inr(TOTAL_EXPENSE)})`}
+                      {saved ? `Roster Synchronized (${inr(TOTAL_EXPENSE)} Saved)` : saving ? "Applying Multipliers…" : `Save Participant Roster (${inr(TOTAL_EXPENSE)})`}
                     </button>
                     <button
                       className="w-full py-2.5 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
@@ -813,7 +813,7 @@ export default function ManageParticipants() {
                       className="w-full py-2 px-3 text-center text-outline hover:text-on-surface text-xs transition-colors block font-medium"
                       to="/expense-details"
                     >
-                      â† Return to Expense Details
+                      ← Return to Expense Details
                     </Link>
                   </div>
                 </div>

@@ -345,7 +345,7 @@ export default function AddMembers() {
                               {m.name || "Unknown"}
                             </span>
                             <span className="text-[11px] text-on-surface-variant truncate">
-                              {m.email || m.handle || "â€”"}
+                              {m.email || m.handle || "—"}
                             </span>
                           </div>
                         </div>

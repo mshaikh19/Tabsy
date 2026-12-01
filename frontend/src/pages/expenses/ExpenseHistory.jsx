@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const VERSIONS = [
   {
@@ -12,13 +12,13 @@ const VERSIONS = [
     badgeCls: "bg-primary-fixed text-on-primary-fixed-variant",
     dot: "bg-primary",
     ring: "ring-primary-fixed",
-    meta: "Today 2:15 PM â€¢ Alex Morgan",
+    meta: "Today 2:15 PM • Alex Morgan",
     tag: "v3.0",
     scope: "Member Opt-out Shift",
     timestamp: "Today at 2:15 PM UTC",
     heroTitle: "Split Reconfiguration Applied",
     description:
-      "Marcus Vance opted out following medical clearance; per-member share recalculated equally across remaining active occupants. Master tab balance unchanged at â‚¹99,600.00.",
+      "Marcus Vance opted out following medical clearance; per-member share recalculated equally across remaining active occupants. Master tab balance unchanged at ₹99,600.00.",
     author: "Alex Morgan",
     signature: "sig:0x39bfa482d",
     json: {
@@ -39,7 +39,7 @@ const VERSIONS = [
     badgeCls: "bg-secondary-fixed text-on-secondary-fixed-variant",
     dot: "bg-secondary",
     ring: "ring-secondary-fixed",
-    meta: "Yesterday 4:30 PM â€¢ System OCR",
+    meta: "Yesterday 4:30 PM • System OCR",
     tag: "v2.1",
     scope: "Receipt OCR Replacement",
     timestamp: "Yesterday at 4:30 PM UTC",
@@ -67,13 +67,13 @@ const VERSIONS = [
     badgeCls: "bg-tertiary-fixed text-on-tertiary-fixed-variant",
     dot: "bg-tertiary",
     ring: "ring-tertiary-fixed",
-    meta: "Feb 14, 10:15 AM â€¢ Alex M.",
+    meta: "Feb 14, 10:15 AM • Alex M.",
     tag: "v2.0",
     scope: "Line Item Itemization",
     timestamp: "Feb 14, 2025 at 10:15 AM",
     heroTitle: "Itemized Line Items Added",
     description:
-      "Lumpsum booking decomposed into Base Chalet (â‚¹79,680), Hot Tub Sanitization (â‚¹11,620), and Regional Lodging Tax (â‚¹8,300).",
+      "Lumpsum booking decomposed into Base Chalet (₹79,680), Hot Tub Sanitization (₹11,620), and Regional Lodging Tax (₹8,300).",
     author: "Alex Morgan",
     signature: "sig:0x419d88ef0",
     json: {
@@ -97,12 +97,12 @@ const VERSIONS = [
     badgeCls: "bg-primary-fixed text-on-primary-fixed-variant",
     dot: "bg-secondary",
     ring: "ring-secondary-fixed",
-    meta: "Feb 14, 9:45 AM â€¢ Marco Rossi",
+    meta: "Feb 14, 9:45 AM • Marco Rossi",
     tag: "v1.2",
     scope: "Settlement Milestone",
     timestamp: "Feb 14, 2025 at 9:45 AM",
     heroTitle: "Settlement Recorded: Marco Rossi",
-    description: "Direct Apple Pay transfer of â‚¹19,920.00 confirmed and net debt obligations updated in real-time.",
+    description: "Direct Apple Pay transfer of ₹19,920.00 confirmed and net debt obligations updated in real-time.",
     author: "Marco Rossi",
     signature: "sig:0x98f420c81",
     json: {
@@ -124,12 +124,12 @@ const VERSIONS = [
     badgeCls: "bg-surface-container text-on-surface-variant",
     dot: "bg-outline",
     ring: "ring-surface-container-highest",
-    meta: "Feb 14, 9:00 AM â€¢ Genesis",
+    meta: "Feb 14, 9:00 AM • Genesis",
     tag: "v1.0",
     scope: "Genesis Ledger Inception",
     timestamp: "Feb 14, 2025 at 9:00 AM",
     heroTitle: "Genesis Expense Created",
-    description: "Original reservation hold recorded at â‚¹99,600.00 evenly divided across 6 occupants (â‚¹16,600.00/person).",
+    description: "Original reservation hold recorded at ₹99,600.00 evenly divided across 6 occupants (₹16,600.00/person).",
     author: "Alex Morgan",
     signature: "sig:0x0001fa8e9",
     json: {
@@ -155,11 +155,11 @@ const ACTORS = [
 const EVENT_TYPES = ["Splits", "Receipts", "Payments"];
 
 const ROSTER = [
-  { initials: "AM", name: "Alex Morgan", sub: "Primary Payer (â‚¹99,600 Upfront)", av: "bg-primary text-on-primary", before: 16600, after: 19920, delta: 3320, status: "Settled Up", statusCls: "bg-primary-fixed text-on-primary-fixed-variant" },
-  { initials: "SJ", name: "Sarah Jenkins", sub: "Occupant â€¢ Alpine Suite", av: "bg-[#e0f2fe] text-[#0369a1]", before: 16600, after: 19920, delta: 3320, status: "Pending (â‚¹3,320)", statusCls: "bg-[#fef9c3] text-[#780021]" },
-  { initials: "JW", name: "Jason Wu", sub: "Occupant â€¢ Loft Bunk", av: "bg-secondary-fixed text-secondary", before: 16600, after: 19920, delta: 3320, status: "Settled Up", statusCls: "bg-primary-fixed text-on-primary-fixed-variant" },
-  { initials: "KL", name: "Kim Larson", sub: "Occupant â€¢ Loft Bunk", av: "bg-[#fef3c7] text-[#b45309]", before: 16600, after: 19920, delta: 3320, status: "Settled Up", statusCls: "bg-primary-fixed text-on-primary-fixed-variant" },
-  { initials: "MR", name: "Marco Rossi", sub: "Occupant â€¢ Alpine Suite", av: "bg-secondary-container text-on-secondary-container", before: 16600, after: 19920, delta: 3320, status: "Reconciled", statusCls: "bg-primary-fixed text-on-primary-fixed-variant" },
+  { initials: "AM", name: "Alex Morgan", sub: "Primary Payer (₹99,600 Upfront)", av: "bg-primary text-on-primary", before: 16600, after: 19920, delta: 3320, status: "Settled Up", statusCls: "bg-primary-fixed text-on-primary-fixed-variant" },
+  { initials: "SJ", name: "Sarah Jenkins", sub: "Occupant • Alpine Suite", av: "bg-[#e0f2fe] text-[#0369a1]", before: 16600, after: 19920, delta: 3320, status: "Pending (₹3,320)", statusCls: "bg-[#fef9c3] text-[#780021]" },
+  { initials: "JW", name: "Jason Wu", sub: "Occupant • Loft Bunk", av: "bg-secondary-fixed text-secondary", before: 16600, after: 19920, delta: 3320, status: "Settled Up", statusCls: "bg-primary-fixed text-on-primary-fixed-variant" },
+  { initials: "KL", name: "Kim Larson", sub: "Occupant • Loft Bunk", av: "bg-[#fef3c7] text-[#b45309]", before: 16600, after: 19920, delta: 3320, status: "Settled Up", statusCls: "bg-primary-fixed text-on-primary-fixed-variant" },
+  { initials: "MR", name: "Marco Rossi", sub: "Occupant • Alpine Suite", av: "bg-secondary-container text-on-secondary-container", before: 16600, after: 19920, delta: 3320, status: "Reconciled", statusCls: "bg-primary-fixed text-on-primary-fixed-variant" },
   { initials: "TE", name: "Taylor Evans", sub: "Opted Out (Medical)", av: "bg-surface-container text-outline", before: 16600, after: 0, delta: -16600, status: "Excused", statusCls: "bg-surface-container text-on-surface-variant", excused: true },
 ];
 
@@ -170,9 +170,9 @@ const RECEIPT = [
 ];
 
 const OCR_CARDS = [
-  { id: "base", title: "Base Lodging (3 Nights)", amount: 79680, meta: "Line Item #01 â€¢ Chalet Quota", badge: "99.8% OCR Confidence", badgeCls: "bg-primary-fixed text-on-primary-fixed-variant" },
-  { id: "clean", title: "Deep Sanitization & Hot Tub", amount: 11620, meta: "Line Item #02 â€¢ Shared Amenity", badge: "99.4% OCR Confidence", badgeCls: "bg-secondary-fixed text-secondary" },
-  { id: "tax", title: "Regional Lodging Occupancy Tax", amount: 8300, meta: "Line Item #03 â€¢ 10% County Assessment", badge: "100% Tax Math Verified", badgeCls: "bg-[#ffe4e6] text-tertiary" },
+  { id: "base", title: "Base Lodging (3 Nights)", amount: 79680, meta: "Line Item #01 • Chalet Quota", badge: "99.8% OCR Confidence", badgeCls: "bg-primary-fixed text-on-primary-fixed-variant" },
+  { id: "clean", title: "Deep Sanitization & Hot Tub", amount: 11620, meta: "Line Item #02 • Shared Amenity", badge: "99.4% OCR Confidence", badgeCls: "bg-secondary-fixed text-secondary" },
+  { id: "tax", title: "Regional Lodging Occupancy Tax", amount: 8300, meta: "Line Item #03 • 10% County Assessment", badge: "100% Tax Math Verified", badgeCls: "bg-[#ffe4e6] text-tertiary" },
 ];
 
 function SectionHeader({ icon, iconCls, title, right, sub }) {
@@ -237,7 +237,7 @@ export default function ExpenseHistory() {
                 </Link>
                 <span className="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
                 <Link className="hover:text-primary transition-colors flex items-center gap-1 font-medium" to="/group-details">
-                  <span className="inline-flex w-4 h-4 rounded-full bg-[#e0f2fe] items-center justify-center text-[10px]">â„ï¸</span>
+                  <span className="inline-flex w-4 h-4 rounded-full bg-[#e0f2fe] items-center justify-center text-[10px]">❄️</span>
                   <span>Tahoe Ski Weekend</span>
                 </Link>
                 <span className="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
@@ -255,7 +255,7 @@ export default function ExpenseHistory() {
                     <span className="material-symbols-outlined text-[24px]">account_tree</span>
                   </div>
                   <h1 className="font-headline-lg text-2xl lg:text-3xl font-extrabold text-on-surface tracking-tight leading-tight whitespace-nowrap">Expense History &amp; Version Ledger</h1>
-                  <p className="text-sm text-on-surface-variant">Immutable revision timeline â€” inspect state diffs, Merkle consensus, and rollback guards.</p>
+                  <p className="text-sm text-on-surface-variant">Immutable revision timeline — inspect state diffs, Merkle consensus, and rollback guards.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[11px] font-bold tracking-wide">
@@ -496,7 +496,7 @@ export default function ExpenseHistory() {
                               {inr0(19920)} <span className="text-[11px] font-normal text-on-primary-fixed-variant">/ person</span>
                             </span>
                           </div>
-                          <span className="text-[11px] text-primary font-medium mt-1 block">Marcus V. (â‚¹0 liability)</span>
+                          <span className="text-[11px] text-primary font-medium mt-1 block">Marcus V. (₹0 liability)</span>
                         </div>
                       </div>
                     </div>
@@ -562,7 +562,7 @@ export default function ExpenseHistory() {
                               m.excused ? "bg-[#f1f5f9] text-outline" : "bg-[#ffe4e6] text-[#ba1a1a]"
                             }`}
                           >
-                            {m.delta >= 0 ? "+" : "âˆ’"}
+                            {m.delta >= 0 ? "+" : "−"}
                             {inr0(Math.abs(m.delta))}
                           </span>
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${m.statusCls}`}>{m.status}</span>
@@ -698,7 +698,7 @@ export default function ExpenseHistory() {
                         </div>
                         <span className="font-mono font-bold text-on-surface shrink-0">+{inr0(3320)}</span>
                       </div>
-                      <span className="text-[11px] text-outline mt-1 block">Net settlement â€¢ v3.0</span>
+                      <span className="text-[11px] text-outline mt-1 block">Net settlement • v3.0</span>
                     </div>
                     <div className="p-3 rounded-xl bg-surface-bright border border-surface-container">
                       <div className="flex items-center justify-between gap-2 text-[12px]">

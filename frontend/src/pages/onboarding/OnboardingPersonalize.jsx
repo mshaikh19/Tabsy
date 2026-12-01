@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const CHIPS = [
-  { label: "Vacations & Trips", emoji: "âœˆï¸", bg: "bg-[#E3F2FD]", text: "text-[#0369A1]", border: "border-[#BAE6FD]", hover: "hover:border-[#0284C7]" },
-  { label: "Roommate Rent & Utilities", emoji: "ðŸ¡", bg: "bg-[#E8F5E9]", text: "text-[#15803D]", border: "border-[#BBF7D0]", hover: "hover:border-[#10B981]" },
-  { label: "Dinners & Parties", emoji: "ðŸ•", bg: "bg-[#FFF9C4]", text: "text-[#B45309]", border: "border-[#FDE68A]", hover: "hover:border-[#D97706]" },
-  { label: "Couple & Shared Home", emoji: "ðŸ’¼", bg: "bg-[#FCE4EC]", text: "text-[#BE185D]", border: "border-[#FBCFE8]", hover: "hover:border-[#EC4899]" },
-  { label: "Coffee Runs & Daily", emoji: "â˜•", bg: "bg-[#F3E5F5]", text: "text-[#7E22CE]", border: "border-[#E9D5FF]", hover: "hover:border-[#9333EA]" },
-  { label: "Road Trips & Festivals", emoji: "ðŸš—", bg: "bg-[#FBE9E7]", text: "text-[#C2410C]", border: "border-[#FFEDD5]", hover: "hover:border-[#EA580C]" },
+  { label: "Vacations & Trips", emoji: "✈️", bg: "bg-[#E3F2FD]", text: "text-[#0369A1]", border: "border-[#BAE6FD]", hover: "hover:border-[#0284C7]" },
+  { label: "Roommate Rent & Utilities", emoji: "🏡", bg: "bg-[#E8F5E9]", text: "text-[#15803D]", border: "border-[#BBF7D0]", hover: "hover:border-[#10B981]" },
+  { label: "Dinners & Parties", emoji: "🍕", bg: "bg-[#FFF9C4]", text: "text-[#B45309]", border: "border-[#FDE68A]", hover: "hover:border-[#D97706]" },
+  { label: "Couple & Shared Home", emoji: "💼", bg: "bg-[#FCE4EC]", text: "text-[#BE185D]", border: "border-[#FBCFE8]", hover: "hover:border-[#EC4899]" },
+  { label: "Coffee Runs & Daily", emoji: "☕", bg: "bg-[#F3E5F5]", text: "text-[#7E22CE]", border: "border-[#E9D5FF]", hover: "hover:border-[#9333EA]" },
+  { label: "Road Trips & Festivals", emoji: "🚗", bg: "bg-[#FBE9E7]", text: "text-[#C2410C]", border: "border-[#FFEDD5]", hover: "hover:border-[#EA580C]" },
 ];
 
 export default function OnboardingPersonalize() {
@@ -25,7 +25,7 @@ export default function OnboardingPersonalize() {
       <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#FAF8F5] border-b border-[#EFECE6]">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img alt="Tabsy" className="w-9 h-9 rounded-2xl" src="./assets/logo.svg" />
+            <img alt="Tabsy" className="w-9 h-9 rounded-2xl" src="/assets/logo.svg" />
             <span className="font-extrabold text-xl text-[#18181B] tracking-tight">
               Tabsy
             </span>
@@ -65,7 +65,7 @@ export default function OnboardingPersonalize() {
 
           <div className="w-full max-w-4xl bg-white border border-[#EFECE6] rounded-3xl p-6 sm:p-9 shadow-sm flex flex-col items-center mb-10 text-center">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5E9] text-[#1B5E20] border border-[#C8E6C9] text-label-caps font-extrabold uppercase tracking-wider mb-2.5">
-              <span>ðŸŽ¯</span> Personalize Your Hub
+              <span>🎯</span> Personalize Your Hub
             </div>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-[#18181B] tracking-tight mb-2">
               What will you use Tabsy for most?
@@ -73,7 +73,7 @@ export default function OnboardingPersonalize() {
             <p className="text-sm text-zinc-500 mb-6">
               Select your primary use cases to load optimized tab presets.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 w-full">
+            <div className="flex flex-wrap items-center justify-center gap-5 w-full p-3">
               {CHIPS.map((chip) => {
                 const active = selected.includes(chip.label);
                 return (
@@ -82,14 +82,14 @@ export default function OnboardingPersonalize() {
                     type="button"
                     onClick={() => toggle(chip.label)}
                     className={`px-5 py-3 rounded-full font-bold text-sm transition-all flex items-center gap-2.5 active:scale-95 shadow-sm border-2 ${
-                      active
-                        ? "ring-4 ring-[#18181B]/20 scale-105 " + chip.bg + " " + chip.text + " " + chip.border
-                        : chip.bg + " " + chip.text + " " + chip.border + " " + chip.hover
+                       active
+                         ? "ring-2 ring-[#18181B] shadow-md " + chip.bg + " " + chip.text + " " + chip.border
+                         : chip.bg + " " + chip.text + " " + chip.border + " " + chip.hover
                     }`}
-                  >
-                    <span className="text-base">{chip.emoji}</span>
-                    <span>{chip.label}</span>
-                  </button>
+                   >
+                     <span className="text-base">{chip.emoji}</span>
+                     <span>{chip.label}</span>
+                   </button>
                 );
               })}
             </div>

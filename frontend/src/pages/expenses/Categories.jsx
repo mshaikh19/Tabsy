@@ -2,8 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const DONUT_R = 75;
 const DONUT_C = 2 * Math.PI * DONUT_R;
@@ -21,7 +21,7 @@ const CAP = 539500;
 
 const STRATEGIES = [
   {
-    icon: "ðŸ¡",
+    icon: "🏡",
     iconCls: "bg-[#ecfdf5] text-[#065f46]",
     title: "Lodging & Chalet",
     desc: "Strict 1/N with Master Bedroom Multiplier",
@@ -34,7 +34,7 @@ const STRATEGIES = [
     footLeft: "Auto-Assigned on PDF",
   },
   {
-    icon: "ðŸ›’",
+    icon: "🛒",
     iconCls: "bg-[#faf5ff] text-[#6b21a8]",
     title: "Groceries & Provisions",
     desc: "Sub-item Alcohol vs Food Separation",
@@ -44,11 +44,11 @@ const STRATEGIES = [
     footLeft: "Receipt Optical Match",
   },
   {
-    icon: "ðŸš—",
+    icon: "🚗",
     iconCls: "bg-[#f0f9ff] text-[#075985]",
     title: "Transport & Carpool",
     desc: "Mileage calculation + Toll allocation",
-    badge: "â‚¹29 / mi",
+    badge: "₹29 / mi",
     badgeCls: "bg-[#e0f2fe] text-[#0284c7]",
     rows: [
       { k: "Bay Area <> Tahoe Route:", v: `420 miles (${inr0(12200)})`, vCls: "text-on-surface" },
@@ -57,7 +57,7 @@ const STRATEGIES = [
     footLeft: "GPS Verified Odometer",
   },
   {
-    icon: "ðŸ•",
+    icon: "🍕",
     iconCls: "bg-[#fff7ed] text-[#9a3412]",
     title: "Dinners & Apres-Ski",
     desc: "Dynamic Proportional + 18% Auto-Gratuity",
@@ -96,7 +96,7 @@ const GUARDRAILS = [
     dot: "bg-primary-container",
     amountCls: "text-on-surface",
     barCls: "bg-primary",
-    note: "Pacing at â‚¹12,950/day per person. Forecast remains safely within the weekend threshold buffer.",
+    note: "Pacing at ₹12,950/day per person. Forecast remains safely within the weekend threshold buffer.",
   },
   {
     sub: "Fixed Expense",
@@ -348,7 +348,7 @@ export default function Categories() {
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h3 className="font-bold text-base text-on-surface">Active Budget Health</h3>
-                      <p className="text-xs text-on-surface-variant">Aggregate cap: {inr0(CAP)} â€¢ Consumed: {inr0(TOTAL)} ({((TOTAL / CAP) * 100).toFixed(1)}%)</p>
+                      <p className="text-xs text-on-surface-variant">Aggregate cap: {inr0(CAP)} • Consumed: {inr0(TOTAL)} ({((TOTAL / CAP) * 100).toFixed(1)}%)</p>
                     </div>
                     <div className="flex items-center gap-1 bg-surface-container-low px-2 py-1 rounded-full text-on-surface-variant font-label-caps text-[11px]">
                       <span className="w-2 h-2 rounded-full bg-primary" />
@@ -499,7 +499,7 @@ export default function Categories() {
                     {g.callout && (
                       <div className="p-3 rounded-xl bg-[#fef2f2] text-[#991b1b] flex items-center gap-2 text-xs">
                         <span className="material-symbols-outlined text-[18px]">warning</span>
-                        <span className="font-semibold">Approaching Limit â€¢ {inr0(g.cap - g.spent)} headroom left</span>
+                        <span className="font-semibold">Approaching Limit • {inr0(g.cap - g.spent)} headroom left</span>
                       </div>
                     )}
                     <div className="text-xs text-on-surface-variant flex items-center justify-between gap-2">

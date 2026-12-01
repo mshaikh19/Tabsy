@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const NET = 4648;
 const GROSS_YOU = 9296;
@@ -23,7 +23,7 @@ const GROUPS = [
     iconCls: "bg-peach-50 text-tertiary border border-peach-200",
     bar: "bg-tertiary",
     title: "Brooklyn Loft",
-    sub: "Living expenses â€¢ 50/50 split",
+    sub: "Living expenses • 50/50 split",
     state: "Unsettled",
     stateCls: "bg-peach-50 text-tertiary border border-peach-200",
     item: "Trader Joe's Shared Pantry",
@@ -41,7 +41,7 @@ const GROUPS = [
     iconCls: "bg-matcha-50 text-matcha-700 border border-matcha-200",
     bar: "bg-matcha-600",
     title: "Weekly Groceries",
-    sub: "Direct tab â€¢ Auto-sync",
+    sub: "Direct tab • Auto-sync",
     state: "Settled 100%",
     stateCls: "bg-matcha-50 text-matcha-700 border border-matcha-200",
     item: "BigBasket Weekly Order",
@@ -59,7 +59,7 @@ const GROUPS = [
     iconCls: "bg-secondary-fixed text-on-secondary-fixed",
     bar: "bg-secondary",
     title: "Tahoe Ski Weekend",
-    sub: "Travel group â€¢ 6 contributors",
+    sub: "Travel group • 6 contributors",
     state: "Netted Out",
     stateCls: "bg-secondary-fixed text-on-secondary-fixed",
     item: "Chalet & Lift Passes",
@@ -80,7 +80,7 @@ const HISTORY = [
     icon: "check",
     iconCls: "bg-matcha-50 text-matcha-700 border border-matcha-200",
     title: "BigBasket Weekly Order",
-    date: "Feb 12, 2025 â€¢ 04:32 PM",
+    date: "Feb 12, 2025 • 04:32 PM",
     group: "Weekly Groceries",
     method: "UPI / GPay",
     methodIcon: "contactless",
@@ -95,7 +95,7 @@ const HISTORY = [
     icon: "done_all",
     iconCls: "bg-matcha-50 text-matcha-700 border border-matcha-200",
     title: "Match Day Catering Split",
-    date: "Feb 09, 2025 â€¢ 11:15 AM",
+    date: "Feb 09, 2025 • 11:15 AM",
     group: "Direct Settle",
     method: "IMPS Bank Transfer",
     methodIcon: "account_balance",
@@ -110,7 +110,7 @@ const HISTORY = [
     icon: "hub",
     iconCls: "bg-secondary-fixed text-on-secondary-fixed",
     title: "Tahoe Cabin Multi-netting",
-    date: "Jan 30, 2025 â€¢ 08:20 PM",
+    date: "Jan 30, 2025 • 08:20 PM",
     group: "Tahoe Ski Trip",
     method: "Debt Netting",
     methodIcon: "autorenew",
@@ -132,14 +132,14 @@ const HISTORY_FILTERS = [
 
 const RAILS = [
   { id: "gpay", label: "UPI / GPay", sub: "Instant", icon: "contactless", iconCls: "text-secondary" },
-  { id: "imps", label: "IMPS Bank", sub: "HDFC â€¢â€¢â€¢â€¢ 4019", icon: "account_balance", iconCls: "text-matcha-700" },
+  { id: "imps", label: "IMPS Bank", sub: "HDFC •••• 4019", icon: "account_balance", iconCls: "text-matcha-700" },
   { id: "phonepe", label: "PhonePe", sub: "@sarah-lin-94", icon: "account_balance_wallet", iconCls: "text-secondary" },
 ];
 
 const NUDGES = [
-  { emoji: "â˜•", msg: "Coffee's on me next!" },
-  { emoji: "ðŸ’¼", msg: "Settling tonight after work" },
-  { emoji: "ðŸ™Œ", msg: "High five â€” all sorted!" },
+  { emoji: "☕", msg: "Coffee's on me next!" },
+  { emoji: "💼", msg: "Settling tonight after work" },
+  { emoji: "🙌", msg: "High five — all sorted!" },
 ];
 
 export default function FriendBalances() {
@@ -190,7 +190,7 @@ export default function FriendBalances() {
   function settleItem(item) {
     pickAmount(item.amount);
     setRail("gpay");
-    showToast(`${item.group} loaded â€” ${inr(item.amount)} queued for settlement.`, "bolt");
+    showToast(`${item.group} loaded — ${inr(item.amount)} queued for settlement.`, "bolt");
     inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
@@ -204,7 +204,7 @@ export default function FriendBalances() {
   }
 
   function exportReport(kind) {
-    showToast(`Generating ${kind} statement for the Sarah Lin bilateral ledgerâ€¦`, "file_download");
+    showToast(`Generating ${kind} statement for the Sarah Lin bilateral ledger…`, "file_download");
   }
 
   function sendNudge(msg) {
@@ -245,9 +245,9 @@ export default function FriendBalances() {
                   </div>
                   <div className="text-xs text-on-surface-variant mt-1.5 flex items-center gap-2 flex-wrap">
                     <span>Shared 4 groups</span>
-                    <span className="text-outline-variant">â€¢</span>
+                    <span className="text-outline-variant">•</span>
                     <span>Settled 28 times</span>
-                    <span className="text-outline-variant">â€¢</span>
+                    <span className="text-outline-variant">•</span>
                     <span className="text-matcha-700 font-semibold flex items-center gap-0.5">
                       <span className="material-symbols-outlined text-[13px]">bolt</span> Zero balance friction
                     </span>
@@ -317,7 +317,7 @@ export default function FriendBalances() {
                         <span className="text-sm font-bold text-tertiary font-mono">{inr(GROSS_YOU)}</span>
                       </div>
                     </div>
-                    <span className="text-on-surface-variant font-bold hidden md:block">âˆ’</span>
+                    <span className="text-on-surface-variant font-bold hidden md:block">−</span>
                     <div className="flex items-center gap-2.5">
                       <div className="w-9 h-9 rounded-xl bg-matcha-50 border border-matcha-200 text-matcha-700 flex items-center justify-center shrink-0">
                         <span className="material-symbols-outlined text-[17px]">arrow_downward</span>
@@ -337,7 +337,7 @@ export default function FriendBalances() {
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-xs text-on-surface-variant w-full sm:w-auto">
                       <span className="material-symbols-outlined text-matcha-600 text-[17px]">verified_user</span>
-                      <span className="truncate">Zero bilateral friction â€¢ NPCI verified rail</span>
+                      <span className="truncate">Zero bilateral friction • NPCI verified rail</span>
                     </div>
                     <button
                       type="button"
@@ -348,7 +348,7 @@ export default function FriendBalances() {
                       }`}
                     >
                       <span className={`material-symbols-outlined text-[17px] ${paying ? "animate-spin" : ""}`}>{paying ? "sync" : "send"}</span>
-                      <span>{paying ? "Clearing with NPCIâ€¦" : `Instant Pay ${inr0(amount)} via ${activeRail.label}`}</span>
+                      <span>{paying ? "Clearing with NPCI…" : `Instant Pay ${inr0(amount)} via ${activeRail.label}`}</span>
                     </button>
                   </div>
                 </div>
@@ -590,7 +590,7 @@ export default function FriendBalances() {
                   </div>
 
                   <div className="relative flex items-center">
-                    <span className="absolute left-3 text-xs font-bold text-on-surface-variant">â‚¹</span>
+                    <span className="absolute left-3 text-xs font-bold text-on-surface-variant">₹</span>
                     <input
                       ref={inputRef}
                       value={payInput}
@@ -672,7 +672,7 @@ export default function FriendBalances() {
                   >
                     <span className={`material-symbols-outlined text-[15px] text-primary ${simState === "running" ? "animate-spin" : ""}`}>autorenew</span>
                     <span>
-                      {simState === "running" ? "Verifying circular cyclesâ€¦" : simState === "done" ? `Optimal: 1 direct transfer of ${inr0(NET)}` : "Simulate 3-Way Rebalance"}
+                      {simState === "running" ? "Verifying circular cycles…" : simState === "done" ? `Optimal: 1 direct transfer of ${inr0(NET)}` : "Simulate 3-Way Rebalance"}
                     </span>
                   </button>
                 </div>
@@ -711,7 +711,7 @@ export default function FriendBalances() {
                   </div>
                   <div className="min-w-0">
                     <span className="text-xs font-bold text-on-surface block">Tabsy Safe Escrow Guaranteed</span>
-                    <span className="text-[10px] text-on-surface-variant break-words">DICGC-insured partner banks â€¢ End-to-end ledger auditing</span>
+                    <span className="text-[10px] text-on-surface-variant break-words">DICGC-insured partner banks • End-to-end ledger auditing</span>
                   </div>
                 </div>
               </div>

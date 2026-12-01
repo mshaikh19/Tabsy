@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const GROUPS = [
   { icon: "cottage", iconCls: "bg-primary/10 text-primary", name: "Brooklyn Loft #4B", role: "Roommate", members: "4 members", since: "Since Sep 2023" },
@@ -18,9 +18,9 @@ const MUTUAL = [
 ];
 
 const ACTIVITY = [
-  { icon: "check_circle", iconCls: "bg-primary-fixed text-primary", title: "Settled Brooklyn Loft pantry split", sub: "Trader Joe's â€¢ You paid Sarah", time: "2d ago", amount: `+${inr0(4648)}`, amountCls: "text-primary" },
+  { icon: "check_circle", iconCls: "bg-primary-fixed text-primary", title: "Settled Brooklyn Loft pantry split", sub: "Trader Joe's • You paid Sarah", time: "2d ago", amount: `+${inr0(4648)}`, amountCls: "text-primary" },
   { icon: "point_of_sale", iconCls: "bg-secondary-fixed text-secondary", title: "Logged Blue Bottle cold brew", sub: "Sarah covered you", time: "5d ago", amount: `-${inr0(1992)}`, amountCls: "text-secondary" },
-  { icon: "group_add", iconCls: "bg-tertiary-fixed text-tertiary", title: "Added to Tahoe Ski Trip", sub: "By Marco R.", time: "1w ago", amount: "â€”", amountCls: "text-outline" },
+  { icon: "group_add", iconCls: "bg-tertiary-fixed text-tertiary", title: "Added to Tahoe Ski Trip", sub: "By Marco R.", time: "1w ago", amount: "—", amountCls: "text-outline" },
   { icon: "sync", iconCls: "bg-surface-container-high text-on-surface-variant", title: "Netting cycle auto-cleared", sub: "3-way loop compressed", time: "2w ago", amount: inr0(0), amountCls: "text-outline" },
 ];
 
@@ -28,7 +28,7 @@ const ABOUT_STATS = [
   { label: "Member Since", value: "Oct 2023" },
   { label: "Preferred Rail", value: "GPay" },
   { label: "Response Time", value: "~1.4 days" },
-  { label: "Languages", value: "EN Â· HI" },
+  { label: "Languages", value: "EN · HI" },
 ];
 
 export default function FriendProfile() {
@@ -83,7 +83,7 @@ export default function FriendProfile() {
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-3">
                         <span className="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-caps text-[11px] font-semibold flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[13px] text-secondary">apartment</span> Roommate â€¢ Loft #4B
+                          <span className="material-symbols-outlined text-[13px] text-secondary">apartment</span> Roommate • Loft #4B
                         </span>
                         <span className="px-2.5 py-1 rounded-full bg-surface-container-low text-outline font-label-caps text-[11px] font-semibold flex items-center gap-1">
                           <span className="material-symbols-outlined text-[13px]">calendar_today</span> Friends since Oct 2023
@@ -170,7 +170,7 @@ export default function FriendProfile() {
                           </div>
                           <div className="min-w-0">
                             <p className="font-body-md text-body-md font-semibold text-on-surface truncate">{g.name}</p>
-                            <p className="text-xs text-on-surface-variant truncate">{g.role} â€¢ {g.members} â€¢ {g.since}</p>
+                            <p className="text-xs text-on-surface-variant truncate">{g.role} • {g.members} • {g.since}</p>
                           </div>
                         </div>
                         <span className="material-symbols-outlined text-outline shrink-0">chevron_right</span>
@@ -197,7 +197,7 @@ export default function FriendProfile() {
                         </div>
                         <div className="flex-1 min-w-0 pt-0.5">
                           <p className="font-body-md text-body-md font-semibold text-on-surface truncate">{a.title}</p>
-                          <p className="text-xs text-on-surface-variant truncate">{a.sub} â€¢ {a.time}</p>
+                          <p className="text-xs text-on-surface-variant truncate">{a.sub} • {a.time}</p>
                         </div>
                         <span className={`font-numeric-balance-md text-numeric-balance-md font-bold shrink-0 whitespace-nowrap pt-0.5 ${a.amountCls}`}>{a.amount}</span>
                       </div>
@@ -224,7 +224,7 @@ export default function FriendProfile() {
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="font-body-md text-body-md font-semibold text-on-surface">Spotless Record</span>
-                      <span className="font-body-sm text-body-sm text-on-surface-variant">42 tabs settled â€¢ 0 disputes</span>
+                      <span className="font-body-sm text-body-sm text-on-surface-variant">42 tabs settled • 0 disputes</span>
                       <span className="font-label-caps text-label-caps text-primary mt-1 uppercase font-bold">Avg settle: 1.4 days</span>
                     </div>
                   </div>
@@ -258,7 +258,7 @@ export default function FriendProfile() {
                     <span className="material-symbols-outlined text-tertiary text-[18px]">open_in_new</span>
                   </div>
                   <div className="font-numeric-balance-lg text-numeric-balance-lg text-tertiary tracking-tight leading-none">-{inr0(4648)}</div>
-                  <p className="font-body-sm text-body-sm text-on-tertiary-fixed mt-1">You owe Sarah â€¢ due in 3 days</p>
+                  <p className="font-body-sm text-body-sm text-on-tertiary-fixed mt-1">You owe Sarah • due in 3 days</p>
                 </Link>
 
                 {/* Mutual friends */}

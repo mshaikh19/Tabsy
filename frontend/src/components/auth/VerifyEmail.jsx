@@ -95,7 +95,7 @@ export default function VerifyEmail({
             <img
               alt="Tabsy"
               className="w-9 h-9 rounded-xl"
-              src="./assets/logo.svg"
+              src="/assets/logo.svg"
             />
             <span className="text-xl font-extrabold tracking-tight mr-2.5">
               Tabsy

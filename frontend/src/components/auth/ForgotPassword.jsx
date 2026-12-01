@@ -118,7 +118,7 @@ export default function ForgotPassword() {
               <img
                 alt="Tabsy"
                 className="w-7 h-7 rounded-lg"
-                src="./assets/logo.svg"
+                src="/assets/logo.svg"
               />
             </div>
             <div className="flex items-baseline gap-2.5">

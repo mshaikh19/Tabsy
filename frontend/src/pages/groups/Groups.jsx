@@ -197,7 +197,7 @@ export default function Groups() {
           </div>
 
           {loading ? (
-            <div className="text-center py-16 text-on-surface-variant">Loading your groupsâ€¦</div>
+            <div className="text-center py-16 text-on-surface-variant">Loading your groups…</div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-16 bg-surface-container-lowest rounded-2xl border border-slate-200/80">
               <span className="material-symbols-outlined text-4xl text-slate-300">folder_open</span>
@@ -213,7 +213,7 @@ export default function Groups() {
                     <div className="px-5 py-3 flex items-center justify-between border-b border-slate-100">
                       <div className="flex items-center gap-2">
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-xs font-bold border border-slate-200">
-                          {g.icon || "ðŸ§¾"} {g.category || "Other"}
+                          {g.icon || "🧾"} {g.category || "Other"}
                         </span>
                         <span className="text-label-caps font-medium text-slate-600/80">
                           {g.startDate ? new Date(g.startDate).toLocaleDateString() : ""}
@@ -296,7 +296,7 @@ export default function Groups() {
               <span className="material-symbols-outlined text-on-primary text-body-md">receipt_long</span>
             </div>
             <span className="font-title-md text-title-md text-on-surface">Tabsy</span>
-            <span className="font-body-sm text-body-sm text-on-surface-variant ml-2">Â© 2025 All tabs settled effortlessly.</span>
+            <span className="font-body-sm text-body-sm text-on-surface-variant ml-2">© 2025 All tabs settled effortlessly.</span>
           </div>
           <div className="flex items-center gap-6">
             <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">

@@ -65,7 +65,7 @@ export default function GroupDetails() {
       <AppLayout>
         <main className="w-full pt-4 bg-surface min-h-screen">
           <div className="max-w-7xl w-full mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-4 flex flex-col gap-6">
-            <div className="text-center py-16 text-on-surface-variant">Loading groupâ€¦</div>
+            <div className="text-center py-16 text-on-surface-variant">Loading group…</div>
           </div>
         </main>
       </AppLayout>
@@ -225,7 +225,7 @@ export default function GroupDetails() {
                 <div className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface">{memberCount} Members</div>
                 <div className="mt-1 flex items-center gap-1 font-body-sm text-body-sm text-primary">
                   <span className="material-symbols-outlined text-body-md">check_circle</span>
-                  100% synced â€¢ 0 disputed
+                  100% synced • 0 disputed
                 </div>
               </div>
               <div className="mt-3 pt-2 flex items-center justify-between gap-2">
@@ -299,7 +299,7 @@ export default function GroupDetails() {
                           </div>
                           <div className="flex flex-wrap items-center gap-1 text-on-surface-variant font-body-sm text-body-sm mt-0.5">
                             <span>{activity.paidBy === "You" ? "Paid by you" : `Paid by ${activity.paidBy}`}</span>
-                            <span>â€¢</span>
+                            <span>•</span>
                             <span>{activity.split}</span>
                           </div>
                         </div>
@@ -416,7 +416,7 @@ export default function GroupDetails() {
                               {m.isCurrentUser && <span className="px-1.5 py-0.2 rounded bg-primary-fixed text-on-primary-fixed-variant text-label-caps font-label-caps font-bold">YOU</span>}
                               {m.role === "admin" && !m.isCurrentUser && <span className="px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed text-label-caps font-label-caps font-bold">ADMIN</span>}
                             </div>
-                            <span className="font-body-sm text-body-sm text-on-surface-variant">Paid {formatMoney(paid, currency)} â€¢ Share {formatMoney(share, currency)}</span>
+                            <span className="font-body-sm text-body-sm text-on-surface-variant">Paid {formatMoney(paid, currency)} • Share {formatMoney(share, currency)}</span>
                           </div>
                         </div>
                         <div className="text-right">

@@ -194,7 +194,7 @@ export default function EmojiPicker({ anchorRef, onSelect, onClose }) {
             </div>
           ) : (
             <div className="py-6 text-center text-on-surface-variant font-body-sm text-body-sm">
-              No emoji found for “{query}”
+              No emoji found for "{query}"
             </div>
           )}
         </div>

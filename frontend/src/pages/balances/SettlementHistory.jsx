@@ -4,9 +4,9 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
-const signed = (n) => `${n < 0 ? "âˆ’" : n > 0 ? "+" : ""}${inr(Math.abs(n))}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const signed = (n) => `${n < 0 ? "−" : n > 0 ? "+" : ""}${inr(Math.abs(n))}`;
 
 const RIBBON = BALANCES_TABS;
 
@@ -21,7 +21,7 @@ const LEDGER = [
   { id: "STL-884920", title: "ConEd Electric & Gigabit Fiber", amount: -4565, type: "paid", category: "paid p2p", peer: "Sarah Lin", myRole: "Payer", date: "Feb 24, 2025", time: "4:18 PM EST", rail: "Apple Cash Instant Rail", railIcon: "smartphone", status: "Cleared", hash: "0x7f48a1c9e820b...94b2a8d1", block: "Block #18,924", breakdown: `ConEd Sub-meter (${inr(2697.5)}) + Gigabit Fiber Split (${inr(1867.5)})`, month: "February 2025", icon: "bolt", iconCls: "bg-secondary-fixed text-secondary border border-secondary-fixed" },
   { id: "STL-882104", title: "Blue Bottle Pastries & Cold Brew", amount: 1016.75, type: "received", category: "received p2p", peer: "Sarah Lin", myRole: "Payee", date: "Feb 22, 2025", time: "9:34 AM EST", rail: "Direct In-App Ledger Transfer", railIcon: "account_balance_wallet", status: "Cleared", hash: "0x3b8901fe7194a...55c829e0", block: "Block #18,882", breakdown: `Oat Cold Brew x2 (${inr(788.5)}) + Almond Croissant (${inr(228.25)})`, month: "February 2025", icon: "coffee", iconCls: "bg-primary-fixed text-on-primary-fixed border border-primary-fixed-dim" },
   { id: "STL-771902", title: "Tahoe Cabin Rental Deposit", amount: -19920, type: "paid", category: "paid p2p", peer: "Marcus Vance", myRole: "Payer", date: "Jan 28, 2025", time: "2:10 PM EST", rail: "Plaid ACH Bank Transfer", railIcon: "account_balance", status: "Cleared", hash: "0x550a12cf99b24...1a88bb39", block: "Block #18,310", breakdown: `Weekend Lodging Portion (${inr(16600)}) + Cleaning Fee Surcharge (${inr(3320)})`, month: "January 2025", icon: "cottage", iconCls: "bg-secondary-fixed-dim/60 text-secondary border border-secondary-fixed" },
-  { id: "NET-399104", title: "Autonomous 3-Way Netting Offset", amount: 6972, type: "netting", category: "netting", peer: "Alex, Sarah & Marcus", myRole: "Beneficiary", date: "Jan 15, 2025", time: "11:02 PM EST", rail: "Tabsy Netting Engine (Circular Multi-Hop)", railIcon: "hub", status: "Automated Offset", hash: "0x9924f0aa284dc...77e411b0", block: "Block #17,942", breakdown: `Alex owed Marcus ${inr(6972)} â€¢ Marcus owed Sarah ${inr(6972)} â€¢ Sarah owed Alex ${inr(6972)} (Auto-Canceled)`, month: "January 2025", icon: "hub", iconCls: "bg-secondary-container text-white border border-secondary-container" },
+  { id: "NET-399104", title: "Autonomous 3-Way Netting Offset", amount: 6972, type: "netting", category: "netting", peer: "Alex, Sarah & Marcus", myRole: "Beneficiary", date: "Jan 15, 2025", time: "11:02 PM EST", rail: "Tabsy Netting Engine (Circular Multi-Hop)", railIcon: "hub", status: "Automated Offset", hash: "0x9924f0aa284dc...77e411b0", block: "Block #17,942", breakdown: `Alex owed Marcus ${inr(6972)} • Marcus owed Sarah ${inr(6972)} • Sarah owed Alex ${inr(6972)} (Auto-Canceled)`, month: "January 2025", icon: "hub", iconCls: "bg-secondary-container text-white border border-secondary-container" },
   { id: "STL-742918", title: "Sushi Night Split", amount: 3735, type: "received", category: "received p2p", peer: "Chloe Bennett", myRole: "Payee", date: "Jan 10, 2025", time: "8:44 PM EST", rail: "Venmo Instant Transfer", railIcon: "send", status: "Cleared", hash: "0x41ba92419c8f0...bb91044e", block: "Block #17,801", breakdown: `Omakase Set (${inr(3154)}) + Shared Nigiri (${inr(581)})`, month: "January 2025", icon: "restaurant", iconCls: "bg-tertiary-fixed text-on-tertiary-fixed border border-tertiary-fixed-dim" },
   { id: "STL-693019", title: "Whole Foods Groceries", amount: -4025.5, type: "paid", category: "paid p2p", peer: "Sarah Lin", myRole: "Payer", date: "Dec 24, 2024", time: "5:12 PM EST", rail: "Apple Cash Instant Rail", railIcon: "smartphone", status: "Cleared", hash: "0x892a014e7a81b...c914022a", block: "Block #17,112", breakdown: `Pantry staples (${inr(2199.5)}) + Organic Produce (${inr(1826)})`, month: "December 2024", icon: "shopping_cart", iconCls: "bg-surface-container-highest text-on-surface-variant border border-surface-container" },
 ];
@@ -97,7 +97,7 @@ export default function SettlementHistory() {
     setVerifyState("loading");
     setTimeout(() => {
       setVerifyState("done");
-      showToast("Voucher verified â€” cryptographically valid");
+      showToast("Voucher verified — cryptographically valid");
     }, 700);
   }
 
@@ -124,7 +124,7 @@ export default function SettlementHistory() {
             status={{ label: "Audit Ledger Node #98124", note: "Zero disputes" }}
           />
 
-          {/* Header card â€” GroupHeader-style */}
+          {/* Header card — GroupHeader-style */}
           <div className="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm shadow-zinc-900/5 border border-outline-variant/60 w-full px-4 py-3.5 sm:px-5 mb-5">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div className="flex flex-col gap-1.5 min-w-0">
@@ -140,7 +140,7 @@ export default function SettlementHistory() {
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Settlement History</h1>
                 <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                  Split-rail visual audit of every cleared transfer â€” inspect vouchers, hashes and netting offsets.
+                  Split-rail visual audit of every cleared transfer — inspect vouchers, hashes and netting offsets.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -198,7 +198,7 @@ export default function SettlementHistory() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* LEFT RAIL â€” audit stream */}
+            {/* LEFT RAIL — audit stream */}
             <section className="lg:col-span-7 min-w-0 flex flex-col gap-4">
               {/* Toolbar */}
               <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-surface-container flex flex-col gap-3">
@@ -328,7 +328,7 @@ export default function SettlementHistory() {
               </div>
             </section>
 
-            {/* RIGHT RAIL â€” voucher inspector */}
+            {/* RIGHT RAIL — voucher inspector */}
             <aside className="lg:col-span-5 min-w-0 flex flex-col gap-4 lg:sticky lg:top-4">
               {/* Voucher inspector */}
               <div className="bg-surface-container-lowest rounded-3xl p-5 shadow-sm border border-surface-container">
@@ -339,7 +339,7 @@ export default function SettlementHistory() {
                       <span className="text-[11px] font-extrabold text-primary uppercase tracking-widest font-label-caps">Digital Settlement Pass</span>
                     </div>
                     <h3 className="font-headline-sm text-headline-sm font-extrabold text-on-surface mt-1 break-words">{selected.title}</h3>
-                    <p className="text-[12px] text-on-surface-variant">{selected.date} â€¢ {selected.time}</p>
+                    <p className="text-[12px] text-on-surface-variant">{selected.date} • {selected.time}</p>
                   </div>
                   <div className="text-right shrink-0">
                     <div className={`font-numeric-balance-lg text-numeric-balance-lg font-black break-words ${amountCls}`}>{selected.type === "netting" ? inr0(selected.amount) : signed(selected.amount)}</div>
@@ -498,7 +498,7 @@ export default function SettlementHistory() {
                     </span>
                     <span className="text-[10px] text-outline">{verifyState === "done" ? "Verified just now" : "Node US-East"}</span>
                   </div>
-                  <div className="text-[10px] font-mono text-on-surface-variant break-all">Root: {selected.hash} â€¢ Immutably Audited</div>
+                  <div className="text-[10px] font-mono text-on-surface-variant break-all">Root: {selected.hash} • Immutably Audited</div>
                 </div>
               </div>
             </aside>
@@ -546,9 +546,9 @@ function LedgerRow({ item, active, onSelect }) {
             </div>
             <div className="flex items-center gap-2 mt-1 text-on-surface-variant text-[12px] flex-wrap">
               <span>{item.myRole === "Payer" ? "Paid to" : item.myRole === "Payee" ? "Received from" : "Netted between"} <strong className="font-semibold text-on-surface">{item.peer}</strong></span>
-              <span>â€¢</span>
+              <span>•</span>
               <span>{item.date}</span>
-              <span>â€¢</span>
+              <span>•</span>
               <span className="flex items-center gap-1 text-outline">
                 <span className="material-symbols-outlined text-[13px]">{item.railIcon}</span>
                 {item.rail.split(" ")[0]}

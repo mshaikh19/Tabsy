@@ -2,23 +2,23 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const INITIAL_CYCLES = [
   {
     id: "starlink",
     icon: "wifi_tethering",
     iconClass: "bg-primary-fixed text-primary",
-    category: "Utilities ðŸ“¡",
+    category: "Utilities 📡",
     catClass: "bg-primary-fixed/60 text-on-primary-fixed-variant",
-    group: "Tahoe Ski Weekend â„ï¸",
+    group: "Tahoe Ski Weekend ❄️",
     status: "auto",
     title: "Palisades Mountain High-Speed Starlink",
     amount: 9960,
     cadence: "Billed Monthly",
     payer: { initials: "AM", name: "Alex (You)", cls: "bg-primary text-on-primary" },
-    split: "6-way (â‚¹1,660.00 ea)",
+    split: "6-way (₹1,660.00 ea)",
     thirdLabel: "Automated Debits",
     thirdValue: "5 peers queued",
     thirdClass: "text-primary",
@@ -33,15 +33,15 @@ const INITIAL_CYCLES = [
     id: "groceries",
     icon: "local_grocery_store",
     iconClass: "bg-tertiary-fixed text-tertiary",
-    category: "Groceries ðŸ›’",
+    category: "Groceries 🛒",
     catClass: "bg-tertiary-fixed/60 text-on-tertiary-fixed-variant",
-    group: "Tahoe Ski Weekend â„ï¸",
+    group: "Tahoe Ski Weekend ❄️",
     status: "ocr",
     title: "Whole Foods Bi-Weekly Cabin Essentials",
     amount: 23240,
     cadence: "Bi-Weekly (Tue)",
     payer: { initials: "SL", name: "Sarah Lin", cls: "bg-secondary text-on-secondary" },
-    split: "Equal 5-way (â‚¹4,648/ea)",
+    split: "Equal 5-way (₹4,648/ea)",
     thirdLabel: "Validation",
     thirdValue: "Receipt Match Ready",
     thirdClass: "text-primary",
@@ -58,14 +58,14 @@ const INITIAL_CYCLES = [
     iconClass: "bg-surface-container-highest text-secondary",
     category: "Utilities âš¡",
     catClass: "bg-surface-container-high text-on-surface-variant",
-    group: "Brooklyn Loft ðŸ™ï¸",
+    group: "Brooklyn Loft 🏙️",
     status: "cap",
     title: "ConEd Power & Natural Gas Hub",
     amount: 13695,
     approx: true,
     cadence: "Monthly on 15th",
     payer: { initials: "MR", name: "Marco Rossi", cls: "bg-secondary-container text-on-secondary-container" },
-    split: "3 roommates (â‚¹4,565 avg)",
+    split: "3 roommates (₹4,565 avg)",
     thirdLabel: "Safety Guard",
     thirdValue: "Plaid Auto-Fetch",
     thirdClass: "text-secondary",
@@ -80,15 +80,15 @@ const INITIAL_CYCLES = [
     id: "spotify",
     icon: "graphic_eq",
     iconClass: "bg-secondary-fixed text-secondary",
-    category: "Entertainment ðŸŽµ",
+    category: "Entertainment 🎵",
     catClass: "bg-secondary-fixed-dim/40 text-on-secondary-fixed-variant",
-    group: "Brooklyn Loft ðŸ™ï¸",
+    group: "Brooklyn Loft 🏙️",
     status: "instant",
     title: "Spotify & Entertainment Suite",
     amount: 1908,
     cadence: "Billed Monthly (10th)",
     payer: { initials: "JP", name: "Jason Powell", cls: "bg-outline text-surface-container-lowest" },
-    split: "3 roommates (â‚¹636 / person)",
+    split: "3 roommates (₹636 / person)",
     thirdLabel: "Zero-Balance Split",
     thirdValue: "Instant Auto-Credit",
     thirdClass: "text-primary",
@@ -103,15 +103,15 @@ const INITIAL_CYCLES = [
     id: "storage",
     icon: "downhill_skiing",
     iconClass: "bg-surface-container-high text-outline",
-    category: "Storage ðŸŽ¿",
+    category: "Storage 🎿",
     catClass: "bg-surface-container-high text-on-surface-variant",
-    group: "Tahoe Ski Weekend â„ï¸",
+    group: "Tahoe Ski Weekend ❄️",
     status: "paused",
     title: "Storage Unit 402 Gear Locker",
     amount: 7885,
     cadence: "Cadence Suspended",
     payer: { initials: "AM", name: "Alex Morgan", cls: "bg-primary text-on-primary" },
-    split: "4-way (â‚¹1,971.25 ea)",
+    split: "4-way (₹1,971.25 ea)",
     thirdLabel: "Status",
     thirdValue: "Resumes Nov 1",
     thirdClass: "text-outline",
@@ -143,7 +143,7 @@ const AUDIT_LOG = [
 const STATUS_STYLES = {
   auto: { label: "Auto-Publish", cls: "bg-primary text-on-primary", dot: true },
   ocr: { label: "Smart OCR Guard", cls: "bg-surface-container text-on-surface", icon: "document_scanner" },
-  cap: { label: "Cap: â‚¹18,260.00", cls: "bg-secondary-fixed text-on-secondary-fixed-variant", icon: "security" },
+  cap: { label: "Cap: ₹18,260.00", cls: "bg-secondary-fixed text-on-secondary-fixed-variant", icon: "security" },
   instant: { label: "Instant Split", cls: "bg-primary-fixed text-on-primary-fixed-variant" },
   paused: { label: "Paused for Spring", cls: "bg-tertiary-fixed text-on-tertiary-fixed-variant", icon: "pause_circle" },
 };
@@ -204,12 +204,12 @@ export default function RecurringExpenses() {
   function simulateCard(id, title) {
     setFlashId(id);
     setTimeout(() => setFlashId(null), 900);
-    showToast(`Simulated execution test for "${title}" â€” ledger balanced!`);
+    showToast(`Simulated execution test for "${title}" — ledger balanced!`);
   }
 
   function simulateAll() {
     setRanAll(true);
-    showToast("Simulating run on all active recurring streamsâ€¦");
+    showToast("Simulating run on all active recurring streams…");
     setTimeout(() => setRanAll(false), 900);
   }
 
@@ -320,7 +320,7 @@ export default function RecurringExpenses() {
                     </div>
                     <div>
                       <div className="font-title-md text-[18px] leading-tight text-on-secondary-fixed font-extrabold tracking-tight">In 3 Days</div>
-                      <div className="text-[11px] text-on-secondary-fixed-variant mt-1 font-medium truncate">Mar 1 â€¢ Chalet Wifi</div>
+                      <div className="text-[11px] text-on-secondary-fixed-variant mt-1 font-medium truncate">Mar 1 • Chalet Wifi</div>
                     </div>
                   </div>
 
@@ -369,14 +369,14 @@ export default function RecurringExpenses() {
                         />
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                        <span className="font-numeric-balance-md text-xs font-bold text-on-surface">{running ? "â€¦" : "8/8"}</span>
+                        <span className="font-numeric-balance-md text-xs font-bold text-on-surface">{running ? "…" : "8/8"}</span>
                         <span className="text-[9px] text-outline font-medium leading-none">ARMED</span>
                       </div>
                     </div>
                     <div className="flex flex-col gap-1.5 flex-1 min-w-0">
                       <div className="flex items-center justify-between text-xs text-on-surface-variant font-medium">
                         <span>Batch #2025-03-A</span>
-                        <span className={`font-bold ${running ? "text-secondary animate-pulse" : "text-primary"}`}>{running ? "Syncingâ€¦" : "Idle"}</span>
+                        <span className={`font-bold ${running ? "text-secondary animate-pulse" : "text-primary"}`}>{running ? "Syncing…" : "Idle"}</span>
                       </div>
                       <button
                         className="w-full py-2.5 px-3.5 rounded-xl bg-primary hover:bg-surface-tint active:scale-[0.98] text-on-primary text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 disabled:opacity-60"
@@ -385,7 +385,7 @@ export default function RecurringExpenses() {
                         disabled={running}
                       >
                         <span className={`material-symbols-outlined text-[17px] ${running ? "animate-spin" : ""}`}>{running ? "sync" : "play_circle"}</span>
-                        <span>{running ? "Reconciling Batchesâ€¦" : "Run Cadence Batch Now"}</span>
+                        <span>{running ? "Reconciling Batches…" : "Run Cadence Batch Now"}</span>
                       </button>
                     </div>
                   </div>
@@ -403,9 +403,9 @@ export default function RecurringExpenses() {
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       { id: "all", label: `All (${cycles.length})` },
-                      { id: "tahoe", label: "Tahoe Ski Weekend â„ï¸ (3)" },
-                      { id: "brooklyn", label: "Brooklyn Loft ðŸ™ï¸ (2)" },
-                      { id: "vault", label: "Personal Vault ðŸ”’ (2)" },
+                      { id: "tahoe", label: "Tahoe Ski Weekend ❄️ (3)" },
+                      { id: "brooklyn", label: "Brooklyn Loft 🏙️ (2)" },
+                      { id: "vault", label: "Personal Vault 🔒 (2)" },
                     ].map((f) => {
                       const active = filter === f.id;
                       return (
@@ -648,7 +648,7 @@ export default function RecurringExpenses() {
                         <span className="text-[11px] text-outline">Halt auto-debit if exceeds</span>
                       </div>
                       <div className="flex items-center gap-1 bg-surface-container-lowest px-2.5 py-1 rounded-xl border border-surface-container shadow-sm shrink-0">
-                        <span className="text-xs font-bold text-outline">â‚¹</span>
+                        <span className="text-xs font-bold text-outline">₹</span>
                         <input className="w-14 text-center text-xs font-bold text-on-surface bg-transparent focus:outline-none" max="200000" min="500" type="number" value={freezeCap} onChange={(e) => setFreezeCap(Number(e.target.value) || 0)} />
                       </div>
                     </div>
@@ -711,7 +711,7 @@ export default function RecurringExpenses() {
                       <div key={log.txn} className="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-sans font-bold text-on-surface text-xs truncate">
-                            {log.date} â€¢ {log.name}
+                            {log.date} • {log.name}
                           </span>
                           <span className="text-primary font-bold font-numeric-balance-md text-xs shrink-0">{inr0(log.amount)}</span>
                         </div>
@@ -723,7 +723,7 @@ export default function RecurringExpenses() {
                     ))}
                   </div>
                   <button className="text-center text-xs font-bold text-secondary hover:underline pt-1" type="button" onClick={() => showToast("Audit CSV & hash proofs downloaded")}>
-                    Download Full Audit CSV &amp; Hash Proofs â†’
+                    Download Full Audit CSV &amp; Hash Proofs →
                   </button>
                 </div>
               </div>

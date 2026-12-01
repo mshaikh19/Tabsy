@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const PROTOCOLS = [
   {
@@ -84,7 +84,7 @@ export default function FriendManage() {
     if (runTimer.current) clearTimeout(runTimer.current);
     runTimer.current = setTimeout(() => {
       setPhase("done");
-      showToast(`Relationship updated Â· ${active.title}`, active.id === "block" ? "block" : active.id === "mute" ? "notifications_paused" : "person_remove");
+      showToast(`Relationship updated · ${active.title}`, active.id === "block" ? "block" : active.id === "mute" ? "notifications_paused" : "person_remove");
     }, 900);
   }
 
@@ -114,7 +114,7 @@ export default function FriendManage() {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-surface-container-lowest p-5 sm:p-6 rounded-3xl shadow-sm">
                 <div className="flex flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="font-label-caps text-[11px] tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-bold">Peer #8492 â€¢ Since Jan 2024</span>
+                    <span className="font-label-caps text-[11px] tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-bold">Peer #8492 • Since Jan 2024</span>
                     <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold text-[13px]">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                       <span>Direct Debt Clearance: {inr(0)} Direct Balance</span>

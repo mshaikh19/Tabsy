@@ -4,7 +4,7 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 
-const RUPEE = "â‚¹";
+const RUPEE = "₹";
 const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const inr0 = (n) => RUPEE + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
@@ -14,14 +14,14 @@ const KPIS = [
     title: "UPI / GPay",
     icon: "contactless",
     iconCls: "bg-surface-container-low text-on-surface",
-    chip: "Instant â€¢ 0% Fee",
+    chip: "Instant • 0% Fee",
     value: inr(28220),
     chipCls: "bg-primary-fixed text-on-primary-fixed",
     valueCls: "text-primary",
   },
   {
     label: "Default Receiving",
-    title: "HDFC Savings â€¢â€¢â€¢â€¢4019",
+    title: "HDFC Savings ••••4019",
     icon: "account_balance",
     iconCls: "bg-secondary-fixed text-on-secondary-fixed",
     note: "NPCI Direct AA Routing",
@@ -46,7 +46,7 @@ const KPIS = [
     icon: "lock",
     dark: true,
     note: "AES-256 Tokenized",
-    badge: "DICGC â‚¹5 L",
+    badge: "DICGC ₹5 L",
   },
 ];
 
@@ -58,7 +58,7 @@ const FILTERS = [
 ];
 
 const BASE_RULES = [
-  { icon: "apartment", title: "Roommate & Rent Splits", meta: "Route automatically to HDFC Savings â€¢â€¢â€¢â€¢4019", tag: "FIXED" },
+  { icon: "apartment", title: "Roommate & Rent Splits", meta: "Route automatically to HDFC Savings ••••4019", tag: "FIXED" },
   { icon: "local_cafe", title: `Casual Food & Coffee <${inr0(2490)}`, meta: "Retain in UPI balance for micro-settling", tag: "INSTANT" },
 ];
 
@@ -126,7 +126,7 @@ export default function PaymentMethods() {
   const [qrOpen, setQrOpen] = useState(false);
 
   const rules = extraRule
-    ? [...BASE_RULES, { icon: "flight", title: "Travel & Trips", meta: "Route to HDFC Savings â€¢â€¢â€¢â€¢4019", tag: "SMART" }]
+    ? [...BASE_RULES, { icon: "flight", title: "Travel & Trips", meta: "Route to HDFC Savings ••••4019", tag: "SMART" }]
     : BASE_RULES;
 
   function refreshBalance() {
@@ -168,7 +168,7 @@ export default function PaymentMethods() {
               </div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Connected Rails, Auto-Settle &amp; Routing Rules</h1>
               <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                Manage the UPI, bank, and card rails Tabsy uses to settle â€” plus the rules that keep small tabs from piling up.
+                Manage the UPI, bank, and card rails Tabsy uses to settle — plus the rules that keep small tabs from piling up.
               </p>
             </div>
 
@@ -271,7 +271,7 @@ export default function PaymentMethods() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            {/* LEFT RAIL â€” connected rails */}
+            {/* LEFT RAIL — connected rails */}
             <div className="lg:col-span-7 min-w-0 flex flex-col gap-3.5">
               <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
                 <div className="min-w-0">
@@ -354,7 +354,7 @@ export default function PaymentMethods() {
                     title="HDFC Savings"
                     badge="PRIMARY RECEIVING"
                     badgeCls="bg-secondary text-on-secondary"
-                    subtitle={`Account â€¢â€¢â€¢â€¢4019  |  IFSC HDFC0000421`}
+                    subtitle={`Account ••••4019  |  IFSC HDFC0000421`}
                   />
                   <div className="flex items-center gap-2 flex-wrap pb-3">
                     <span className="inline-flex items-center gap-1 bg-surface-container-high px-2.5 py-1 rounded-full font-label-caps text-[11px] text-primary font-bold">
@@ -412,10 +412,10 @@ export default function PaymentMethods() {
                   <RailHeader
                     icon="credit_card"
                     iconCls="bg-tertiary-fixed text-on-tertiary-fixed"
-                    title="Visa Debit â€¢â€¢â€¢â€¢8812"
+                    title="Visa Debit ••••8812"
                     badge="BACKUP"
                     badgeCls="bg-surface-container text-on-surface-variant"
-                    subtitle="Exp 09/27 â€¢ Verified by Visa 3D Secure"
+                    subtitle="Exp 09/27 • Verified by Visa 3D Secure"
                   />
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="text-xs text-on-surface-variant">Card-to-card settlements when UPI is depleted.</span>
@@ -465,7 +465,7 @@ export default function PaymentMethods() {
               </div>
             </div>
 
-            {/* RIGHT RAIL â€” automation + privacy */}
+            {/* RIGHT RAIL — automation + privacy */}
             <aside className="lg:col-span-5 min-w-0 flex flex-col gap-3.5">
               {/* Auto-Settle Engine */}
               <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-3.5">
@@ -564,7 +564,7 @@ export default function PaymentMethods() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <span className="text-sm font-bold text-on-surface block">Hide account specifics from peers</span>
-                    <span className="text-xs text-on-surface-variant mt-0.5 block break-words">Friends see only your verified green badge â€” never bank names, IFSCs, or account tails.</span>
+                    <span className="text-xs text-on-surface-variant mt-0.5 block break-words">Friends see only your verified green badge — never bank names, IFSCs, or account tails.</span>
                   </div>
                   <Toggle on={privacy} onChange={setPrivacy} label="Hide account specifics from peers" />
                 </div>
@@ -584,7 +584,7 @@ export default function PaymentMethods() {
                 </div>
                 <div className="min-w-0">
                   <span className="text-xs font-bold text-on-surface block">Insured Partner Banks (DICGC)</span>
-                  <span className="text-xs text-on-surface-variant break-words">Balances held at partner banks are insured up to â‚¹5,00,000 per depositor per bank.</span>
+                  <span className="text-xs text-on-surface-variant break-words">Balances held at partner banks are insured up to ₹5,00,000 per depositor per bank.</span>
                 </div>
               </div>
             </aside>
@@ -639,7 +639,7 @@ export default function PaymentMethods() {
               <span className="material-symbols-outlined text-[34px]">qr_code_2</span>
             </div>
             <h3 className="text-base font-bold text-on-surface">Arjun Sharma&apos;s UPI QR</h3>
-            <p className="text-xs text-on-surface-variant mt-1">arjun@okhdfcbank â€¢ Ready to scan for settlement</p>
+            <p className="text-xs text-on-surface-variant mt-1">arjun@okhdfcbank • Ready to scan for settlement</p>
             <div className="mt-4 p-4 bg-surface-container-low rounded-2xl inline-flex items-center justify-center mx-auto">
               <div className="w-44 h-44 bg-surface-container-lowest rounded-xl flex items-center justify-center border-2 border-dashed border-outline-variant">
                 <span className="material-symbols-outlined text-[96px] text-on-surface">qr_code</span>

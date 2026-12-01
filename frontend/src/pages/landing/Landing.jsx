@@ -45,7 +45,7 @@ export default function Landing() {
             <img
               alt="Tabsy"
               className="w-10 h-10 rounded-2xl shadow-xs group-hover:scale-105 transition-transform duration-200"
-              src="./assets/logo.svg"
+              src="/assets/logo.svg"
             />
             <div className="flex flex-col">
               <span className="font-extrabold text-xl tracking-tight text-ink flex items-center gap-1.5 leading-none">
@@ -992,7 +992,7 @@ export default function Landing() {
                 <img
                   alt="Tabsy"
                   className="w-8 h-8 rounded-xl"
-                  src="/logo.svg"
+                  src="/assets/logo.svg"
                 />
                 <span className="font-extrabold text-lg tracking-tight text-ink">
                   Tabsy

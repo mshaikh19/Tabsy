@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const SPLIT_MODES = [
-  { key: "equal", emoji: "âš–ï¸", title: "Split Equally (1/N)", text: "Quick & democratic. Everyone covers identical portions." },
-  { key: "itemized", emoji: "ðŸ§¾", title: "Itemized Allocation", text: "Pay only what you ordered. Tailored dish by dish." },
-  { key: "round", emoji: "ðŸª™", title: "Always Round Down", text: "Eliminates awkward pennies. Pool absorbs rounding." },
+  { key: "equal", emoji: "⚖️", title: "Split Equally (1/N)", text: "Quick & democratic. Everyone covers identical portions." },
+  { key: "itemized", emoji: "🧾", title: "Itemized Allocation", text: "Pay only what you ordered. Tailored dish by dish." },
+  { key: "round", emoji: "🪙", title: "Always Round Down", text: "Eliminates awkward pennies. Pool absorbs rounding." },
 ];
 
 export default function ProfileSetupPreferences() {
@@ -31,7 +31,7 @@ export default function ProfileSetupPreferences() {
       <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#FAF8F5]/85 backdrop-blur-md border-b border-surface-container">
         <div className="max-w-7xl mx-auto px-gutter-desktop h-16 flex items-center justify-between">
           <div className="flex items-center gap-space-sm">
-            <img alt="Tabsy" className="w-8 h-8 rounded-xl" src="./assets/logo.svg" />
+            <img alt="Tabsy" className="w-8 h-8 rounded-xl" src="/assets/logo.svg" />
             <span className="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">
               Tabsy
             </span>
@@ -54,18 +54,22 @@ export default function ProfileSetupPreferences() {
       </header>
 
       <main className="w-full h-screen pt-16 bg-[#FAF8F5] overflow-y-auto">
-        <div className="w-full max-w-4xl mx-auto px-margin sm:px-margin-tablet lg:px-margin-desktop py-space-xl">
-          <div className="flex items-center gap-space-sm mb-space-lg">
+        <div className="w-full max-w-4xl mx-auto px-margin sm:px-margin-tablet lg:px-margin-desktop py-space-md">
+          <div className="flex items-center gap-3 bg-white border border-[#EFECE6] px-4 py-2 rounded-full mb-4 shadow-sm w-fit">
             <div className="flex items-center gap-1.5">
-              <div className="w-7 h-2.5 rounded-full bg-primary-container" />
-              <div className="w-12 h-2.5 rounded-full bg-sky-400" />
+              <div className="w-2.5 h-2.5 rounded-full bg-[#EFECE6] border border-[#DCD8D0]" />
+              <div className="w-6 h-1.5 rounded-full bg-[#10B981]" />
+              <span className="px-2.5 py-0.5 rounded-full bg-[#10B981] text-white text-label-caps font-bold tracking-wide">
+                2
+              </span>
             </div>
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-bold">
-              Step 2 of 2: Profile &amp; Preferences (Part 2)
+            <div className="h-3 w-[1px] bg-[#EFECE6]" />
+            <span className="font-bold text-label-caps text-zinc-600 uppercase tracking-wider">
+              Step 2 of 2 : <span className="text-zinc-900">Preferences</span>
             </span>
           </div>
 
-          <div className="bg-surface-container-lowest rounded-3xl p-space-md sm:p-space-xl border border-surface-container flex flex-col gap-space-lg shadow-sm">
+          <div className="bg-surface-container-lowest rounded-3xl p-space-md sm:p-space-xl border border-surface-container flex flex-col gap-space-md shadow-sm">
             <div className="flex flex-col gap-space-sm">
               <div className="flex items-center justify-between">
                 <label className="font-label-caps text-label-caps text-on-surface-variant uppercase font-semibold">
@@ -165,7 +169,7 @@ export default function ProfileSetupPreferences() {
               </div>
             </div>
 
-            <div className="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md border-t border-surface-container">
+            <div className="pt-space-xs flex flex-col sm:flex-row items-center justify-between gap-space-md">
               <div className="flex items-center gap-3 order-2 sm:order-1">
                 <button
                   type="button"
@@ -190,13 +194,13 @@ export default function ProfileSetupPreferences() {
               >
                 <span>{launching ? "Launching..." : "Finish & Launch My First Tab"}</span>
                 <span className="w-7 h-7 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container text-sm">
-                  {launching ? "âš¡" : "ðŸš€"}
+                  {launching ? "⚡" : "🚀"}
                 </span>
               </button>
             </div>
           </div>
 
-          <div className="mt-space-lg flex items-center justify-center gap-2 text-center text-on-surface-variant font-body-sm text-body-sm">
+          <div className="mt-space-sm flex items-center justify-center gap-2 text-center text-on-surface-variant font-body-sm text-body-sm">
             <span className="material-symbols-outlined text-[16px] text-emerald-700">verified_user</span>
             <span>Preferences sync locally and are end-to-end secured on Tabsy Cloud.</span>
           </div>

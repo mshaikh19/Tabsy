@@ -82,7 +82,7 @@ export default function Activity() {
               </div>
               <div className="mt-4">
                 <div className="font-display-hero text-headline-lg font-black text-[#004d34] tracking-tight">
-                  â‚¹1,450.00
+                  ₹1,450.00
                 </div>
                 <p className="font-body-sm text-body-sm text-[#006c49]/80 mt-1">
                   94% of group balances cleared this month
@@ -117,7 +117,7 @@ export default function Activity() {
               </div>
               <div className="pt-4 mt-2 flex items-center justify-between bg-white/70 border border-macaron-blush-border rounded-2xl px-3 py-2">
                 <span className="font-body-sm text-body-sm text-[#7a0c2c] font-medium">
-                  Potential share: <strong>â‚¹142.50</strong>
+                  Potential share: <strong>₹142.50</strong>
                 </span>
                 <button className="px-3 py-1 rounded-xl bg-[#bc0b3b] text-white text-body-sm font-title-md shadow-sm hover:opacity-90 transition-opacity">
                   Review
@@ -138,7 +138,7 @@ export default function Activity() {
                   key={p.key}
                   type="button"
                   onClick={() => setFilter(p.key)}
-                  className={`filter-pill flex items-center gap-1.5 px-4 py-2 rounded-2xl font-title-md text-body-sm border shadow-sm transition-all â‚¹{
+                  className={`filter-pill flex items-center gap-1.5 px-4 py-2 rounded-2xl font-title-md text-body-sm border shadow-sm transition-all ₹{
                     filter === p.key
                       ? "bg-surface-container-highest text-on-surface border-surface-container-high"
                       : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border-surface-container"
@@ -208,7 +208,7 @@ export default function Activity() {
                     </div>
                     <div className="text-right flex-shrink-0">
                       <span className="font-numeric-balance-lg text-numeric-balance-lg text-primary font-extrabold">
-                        +â‚¹65.00
+                        +₹65.00
                       </span>
                       <span className="block font-label-caps text-label-caps text-on-surface-variant uppercase mt-0.5">
                         Instant Clear
@@ -230,7 +230,7 @@ export default function Activity() {
                       </div>
                     </div>
                     <button className="px-3.5 py-1.5 rounded-full bg-white hover:bg-surface-container-lowest text-body-sm font-title-md text-on-surface border border-macaron-mint-border shadow-sm transition-all hover:scale-105 active:scale-95">
-                      Say Thanks ðŸ‘
+                      Say Thanks 👏
                     </button>
                   </div>
                 </div>
@@ -245,14 +245,14 @@ export default function Activity() {
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-title-md text-title-md text-on-surface font-bold">Alex Rivera</span>
                           <span className="px-2.5 py-0.5 rounded-full bg-macaron-sky border border-macaron-sky-border text-[#1d5b94] font-label-caps text-label-caps uppercase">
-                            Split 4 ways â€¢ â‚¹60.00 each
+                            Split 4 ways • ₹60.00 each
                           </span>
                         </div>
                         <h3 className="font-headline-sm text-title-md text-on-surface mt-1 font-bold">
                           Seafood Dinner &amp; Sangria
                         </h3>
                         <p className="font-body-md text-body-md text-on-surface-variant">
-                          Paid by Alex â€¢ equally split among Alex, Liam, Marco, Chloe
+                          Paid by Alex • equally split among Alex, Liam, Marco, Chloe
                         </p>
                         <div className="flex items-center gap-3 mt-2">
                           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-low text-body-sm text-on-surface font-medium border border-surface-container">
@@ -267,10 +267,10 @@ export default function Activity() {
                     </div>
                     <div className="text-right flex-shrink-0">
                       <span className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface font-black">
-                        â‚¹240.00
+                        ₹240.00
                       </span>
                       <span className="block font-label-caps text-label-caps text-tertiary uppercase mt-0.5">
-                        Your Share: â‚¹60.00
+                        Your Share: ₹60.00
                       </span>
                     </div>
                   </div>
@@ -329,7 +329,7 @@ export default function Activity() {
                           </span>
                         </div>
                         <h3 className="font-headline-sm text-title-md text-on-surface mt-1 font-bold flex items-center gap-1.5">
-                          Tahoe Ski Weekend â„ï¸
+                          Tahoe Ski Weekend ❄️
                         </h3>
                         <p className="font-body-md text-body-md text-on-surface-variant">
                           Marco initialized a shared pool and invited 5 team members to log cabin deposits.
@@ -388,7 +388,7 @@ export default function Activity() {
                           Car Rental &amp; Fuel Refill
                         </h3>
                         <p className="font-body-md text-body-md text-on-surface-variant">
-                          Europcar Aeroporto Lisboa invoice â€¢ 100% item items matched.
+                          Europcar Aeroporto Lisboa invoice • 100% item items matched.
                         </p>
                         <div className="flex items-center gap-3 mt-2">
                           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-low text-body-sm text-on-surface font-medium border border-surface-container">
@@ -403,10 +403,10 @@ export default function Activity() {
                     </div>
                     <div className="text-right flex-shrink-0">
                       <span className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface font-black">
-                        â‚¹380.00
+                        ₹380.00
                       </span>
                       <span className="block font-label-caps text-label-caps text-tertiary uppercase mt-0.5">
-                        Your Share: â‚¹95.00
+                        Your Share: ₹95.00
                       </span>
                     </div>
                   </div>
@@ -416,16 +416,16 @@ export default function Activity() {
                         <span className="material-symbols-outlined text-primary text-[18px]">document_scanner</span>
                         <span>AI Itemized Breakdown</span>
                       </div>
-                      <span className="font-label-caps text-label-caps text-on-surface-variant">Tax included (â‚¬34.50)</span>
+                      <span className="font-label-caps text-label-caps text-on-surface-variant">Tax included (€34.50)</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div className="bg-surface-container-lowest border border-surface-container rounded-xl p-2.5 flex items-center justify-between">
                         <span className="font-body-sm text-body-sm text-on-surface-variant">Renault Clio Hybrid (3 days)</span>
-                        <span className="font-title-md text-body-sm text-on-surface font-bold">â‚¹310.00</span>
+                        <span className="font-title-md text-body-sm text-on-surface font-bold">₹310.00</span>
                       </div>
                       <div className="bg-surface-container-lowest border border-surface-container rounded-xl p-2.5 flex items-center justify-between">
                         <span className="font-body-sm text-body-sm text-on-surface-variant">Full Tank Galp Gasolina 95</span>
-                        <span className="font-title-md text-body-sm text-on-surface font-bold">â‚¹70.00</span>
+                        <span className="font-title-md text-body-sm text-on-surface font-bold">₹70.00</span>
                       </div>
                     </div>
                   </div>
@@ -460,7 +460,7 @@ export default function Activity() {
                           Attached memo note to <strong className="text-on-surface font-semibold">Airbnb Sintra Villa</strong>
                         </p>
                         <blockquote className="mt-2.5 pl-3 py-1.5 rounded-r-2xl bg-macaron-butter/60 border-l-2 border-[#d4af37] font-body-md text-body-md text-on-surface italic">
-                          â€œMarco covered the initial booking deposit back in August, so this balances out his wine tasting bill.â€:
+                          "Marco covered the initial booking deposit back in August, so this balances out his wine tasting bill.":
                         </blockquote>
                         <div className="flex items-center gap-3 mt-3">
                           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-low text-body-sm text-on-surface font-medium border border-surface-container">
@@ -520,7 +520,7 @@ export default function Activity() {
                   <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
                     Expense Categories
                   </span>
-                  <span className="font-body-sm text-body-sm font-bold text-on-surface">â‚¹1,480 total</span>
+                  <span className="font-body-sm text-body-sm font-bold text-on-surface">₹1,480 total</span>
                 </div>
                 <div className="w-full h-3 rounded-full overflow-hidden flex bg-surface-container gap-0.5">
                   <div className="h-full bg-secondary-container rounded-l-full w-[42%]" />
@@ -574,7 +574,7 @@ export default function Activity() {
                       </div>
                       <div>
                         <span className="font-title-md text-body-md text-on-surface font-bold block leading-tight">Liam Vance</span>
-                        <span className="text-body-sm text-tertiary font-semibold">owes you â‚¹22.50</span>
+                        <span className="text-body-sm text-tertiary font-semibold">owes you ₹22.50</span>
                       </div>
                     </div>
                     <button className="px-3 py-1.5 rounded-xl bg-macaron-blush border border-macaron-blush-border hover:bg-macaron-blush/80 text-tertiary font-title-md text-body-sm transition-all flex items-center gap-1 shadow-xs">
@@ -588,7 +588,7 @@ export default function Activity() {
                       </div>
                       <div>
                         <span className="font-title-md text-body-md text-on-surface font-bold block leading-tight">Marco Rossi</span>
-                        <span className="text-body-sm text-secondary font-semibold">pending â‚¹35.00</span>
+                        <span className="text-body-sm text-secondary font-semibold">pending ₹35.00</span>
                       </div>
                     </div>
                     <button className="px-3 py-1.5 rounded-xl bg-macaron-sky border border-macaron-sky-border hover:bg-macaron-sky/80 text-secondary font-title-md text-body-sm transition-all flex items-center gap-1 shadow-xs">
@@ -624,7 +624,7 @@ export default function Activity() {
             </div>
             <span className="font-title-md text-body-md text-on-surface font-bold">Tabsy</span>
             <span className="font-body-sm text-body-sm text-on-surface-variant ml-2">
-              Ã‚Â© 2025 All tabs settled effortlessly.
+              © 2025 All tabs settled effortlessly.
             </span>
           </div>
           <div className="flex items-center gap-6">

@@ -8,7 +8,7 @@ export default function Onboarding() {
       <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#FAF8F5] border-b border-[#EFECE6]">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img alt="Tabsy" className="w-9 h-9 rounded-2xl" src="./assets/logo.svg" />
+            <img alt="Tabsy" className="w-9 h-9 rounded-2xl" src="/assets/logo.svg" />
             <span className="font-extrabold text-xl text-[#18181B] tracking-tight">
               Tabsy
             </span>
@@ -48,7 +48,7 @@ export default function Onboarding() {
 
           <div className="text-center max-w-3xl mx-auto mb-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF9C4] text-[#B45309] border border-[#FDE68A] text-xs font-bold mb-3">
-              <span>âœ¨</span> Delightful Multi-Person Accounting
+              <span>✨</span> Delightful Multi-Person Accounting
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-[30px] font-extrabold text-[#18181B] tracking-tight leading-[1.15] mb-3">
               Split expenses in 3 simple steps
@@ -73,7 +73,7 @@ export default function Onboarding() {
                   </span>
                 </div>
                 <h2 className="text-base font-bold text-[#0D47A1] mb-3 leading-snug">
-                  1. Create a shared tab ðŸŒ´
+                  1. Create a shared tab 🌴
                 </h2>
                 <p className="text-label-caps text-[#0D47A1]/80 leading-relaxed font-medium">
                   Invite roommates, travel buddies, or dinner crews via a single
@@ -108,7 +108,7 @@ export default function Onboarding() {
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-[#EFECE6] text-xs">
                   <span className="font-mono text-zinc-500 text-label-caps truncate max-w-[150px]">
-                    tabsy.me/bali-retreat
+                    tabsy-coral.vercel.app/bali-retreat
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-[#E3F2FD] text-[#0284C7] font-bold text-label-caps flex items-center gap-1">
                     <span className="material-symbols-outlined text-[12px]">
@@ -133,7 +133,7 @@ export default function Onboarding() {
                   </span>
                 </div>
                 <h2 className="text-base font-bold text-[#B45309] mb-3 leading-snug">
-                  2. Snap receipts or log on the fly ðŸ§¾
+                  2. Snap receipts or log on the fly 🧾
                 </h2>
                 <p className="text-label-caps text-[#B45309]/85 leading-relaxed font-medium">
                   Multi-modal smart OCR instantly parses dishes, tax, and tips.
@@ -215,7 +215,7 @@ export default function Onboarding() {
                   </span>
                 </div>
                 <h2 className="text-base font-bold text-[#4A148C] mb-3 leading-snug">
-                  3. Settle in one tap âš¡
+                  3. Settle in one tap ⚡
                 </h2>
                 <p className="text-label-caps text-[#4A148C]/85 leading-relaxed font-medium">
                   Our bipartite graph engine consolidates tangled multi-person
@@ -230,7 +230,7 @@ export default function Onboarding() {
                       Debt Graph Optimization
                     </span>
                     <span className="font-extrabold text-sm text-[#18181B]">
-                      12 debts â†’ Only 2 payouts
+                      12 debts → Only 2 payouts
                     </span>
                   </div>
                   <div className="w-8 h-8 rounded-full bg-[#E8F5E9] text-[#1B5E20] border border-[#C8E6C9] flex items-center justify-center">
@@ -243,7 +243,7 @@ export default function Onboarding() {
                   <div className="p-2 rounded-xl bg-[#FAF8F5] border border-[#EFECE6] flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 font-medium text-zinc-700">
                       <span className="font-bold text-[#880E4F]">Alex</span>
-                      <span className="text-zinc-400">â†’</span>
+                      <span className="text-zinc-400">→</span>
                       <span className="font-bold text-[#1B5E20]">Sam</span>
                     </div>
                     <span className="font-mono font-bold text-emerald-700 bg-[#E8F5E9] px-2 py-0.5 rounded-full">
@@ -253,7 +253,7 @@ export default function Onboarding() {
                   <div className="p-2 rounded-xl bg-[#FAF8F5] border border-[#EFECE6] flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 font-medium text-zinc-700">
                       <span className="font-bold text-[#B45309]">Maya</span>
-                      <span className="text-zinc-400">â†’</span>
+                      <span className="text-zinc-400">→</span>
                       <span className="font-bold text-[#0D47A1]">Sam</span>
                     </div>
                     <span className="font-mono font-bold text-emerald-700 bg-[#E8F5E9] px-2 py-0.5 rounded-full">

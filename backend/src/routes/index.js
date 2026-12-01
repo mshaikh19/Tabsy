@@ -11,6 +11,8 @@ const settlementRoutes = require("./settlement.routes");
 const activityRoutes = require("./activity.routes");
 const notificationRoutes = require("./notification.routes");
 const dashboardRoutes = require("./dashboard.routes");
+const friendRoutes = require("./friend.routes");
+const contactsRoutes = require("./contacts.routes");
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
@@ -23,5 +25,7 @@ router.use("/settlements", settlementRoutes);
 router.use("/activity", activityRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/dashboard", dashboardRoutes);
+router.use("/friends", friendRoutes);
+router.use("/contacts", contactsRoutes);
 
 module.exports = router;

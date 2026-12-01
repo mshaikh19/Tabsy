@@ -4,7 +4,7 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 
-const RUPEE = "â‚¹";
+const RUPEE = "₹";
 const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const inr0 = (n) => RUPEE + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
@@ -46,9 +46,9 @@ const RECEIVE = [
     handle: "@chloeb",
     group: "dinner",
     groupLabel: "Live Concerts",
-    sub: "Radiohead Tribute VIP pass â€¢ Tier 1",
+    sub: "Radiohead Tribute VIP pass • Tier 1",
     amount: 7802,
-    note: "Expensed 3 days ago â€¢ Venmo linked",
+    note: "Expensed 3 days ago • Venmo linked",
     noteIcon: "calendar_today",
     noteCls: "text-on-surface-variant",
     meta: "Payment in transit",
@@ -64,7 +64,7 @@ const RECEIVE = [
     handle: "@alex_m",
     group: "loft",
     groupLabel: "Loft Food",
-    sub: "Trader Joe's pantry restock run â€¢ Personal Tab",
+    sub: "Trader Joe's pantry restock run • Personal Tab",
     amount: 7470,
     note: "Pending split confirmation",
     noteIcon: "shopping_cart",
@@ -117,9 +117,9 @@ const PAY = [
 ];
 
 const NUDGES = [
-  "Settling tonight after work! ðŸ ",
-  "Coffee on me tomorrow! â˜•",
-  "High five! All sorted on Tabsy ðŸ™Œ",
+  "Settling tonight after work! 🏠",
+  "Coffee on me tomorrow! ☕",
+  "High five! All sorted on Tabsy 🙌",
 ];
 
 function FlowGraph({ netting }) {
@@ -174,7 +174,7 @@ function FlowGraph({ netting }) {
       <div className="mt-2 bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm text-center">
         <span className="material-symbols-outlined text-secondary text-[16px] shrink-0">insights</span>
         <span className="text-xs text-on-surface font-medium break-words">
-          {netting ? `Marcus can directly transfer ${inr0(9462)} to Jason to collapse 2 debts` : "Netting preview is off â€” turn it on to see the optimal shortcut"}
+          {netting ? `Marcus can directly transfer ${inr0(9462)} to Jason to collapse 2 debts` : "Netting preview is off — turn it on to see the optimal shortcut"}
         </span>
       </div>
     </div>
@@ -208,7 +208,7 @@ function SettlementCard({ item, onSettle, onNudge, onPay, onPayDark }) {
             {item.dirIcon === "south_west" ? "Owes you" : "You owe"}
           </span>
           <div className={`text-[22px] font-extrabold font-mono leading-none ${item.dirIcon === "south_west" ? "text-primary" : "text-tertiary"}`}>
-            {item.dirIcon === "south_west" ? "+" : "âˆ’"}{inr(item.amount)}
+            {item.dirIcon === "south_west" ? "+" : "−"}{inr(item.amount)}
           </div>
           {item.metaCls ? (
             <span className={`inline-block font-label-caps text-[10px] px-2 py-0.5 rounded-full font-bold mt-0.5 ${item.metaCls}`}>{item.meta}</span>
@@ -309,7 +309,7 @@ export default function WhoOwesWhom() {
 
   function settleOne(id, name, amount) {
     setSettled((prev) => [...prev, id]);
-    showToast(`Ledger rebalanced â€” ${inr(amount)} settled with ${name}`);
+    showToast(`Ledger rebalanced — ${inr(amount)} settled with ${name}`);
   }
 
   function batchSettle() {
@@ -318,7 +318,7 @@ export default function WhoOwesWhom() {
       return;
     }
     setSettled((prev) => [...new Set([...prev, ...basket])]);
-    showToast(`Batch settled â€” ${inr(basketTotal)} paid via Apple Cash`);
+    showToast(`Batch settled — ${inr(basketTotal)} paid via Apple Cash`);
     setBasket([]);
   }
 
@@ -334,7 +334,7 @@ export default function WhoOwesWhom() {
             status={{ label: "Bilateral Clearing Node #98124", note: "Ledger synchronized" }}
           />
 
-          {/* Page header â€” GroupHeader-style card */}
+          {/* Page header — GroupHeader-style card */}
           <div className="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm shadow-zinc-900/5 border border-outline-variant/60 w-full px-4 py-3.5 sm:px-5 mb-5">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div className="flex flex-col gap-1.5 min-w-0">
@@ -354,7 +354,7 @@ export default function WhoOwesWhom() {
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Who Owes Whom</h1>
                 <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                  A single directional ledger of every bilateral obligation â€” with algorithmic netting to collapse circular debt.
+                  A single directional ledger of every bilateral obligation — with algorithmic netting to collapse circular debt.
                 </p>
               </div>
 
@@ -444,7 +444,7 @@ export default function WhoOwesWhom() {
               </div>
               <div>
                 <div className="text-[26px] font-extrabold tracking-tight text-on-surface">6 Obligations</div>
-                <p className="text-xs text-on-surface-variant mt-1">3 receiving â€¢ 3 pending payout</p>
+                <p className="text-xs text-on-surface-variant mt-1">3 receiving • 3 pending payout</p>
               </div>
             </div>
 
@@ -460,7 +460,7 @@ export default function WhoOwesWhom() {
                   <span className="text-[26px] font-extrabold tracking-tight text-on-surface">2 Netting Loops</span>
                   <span className="bg-secondary-fixed-dim text-secondary font-label-caps text-[10px] px-2 py-0.5 rounded-full font-bold">Saves {inr0(SAVES)}</span>
                 </div>
-                <p className="text-xs text-on-surface-variant mt-1 break-words">Collapses 4 txs: Marcus â†’ Jason â†’ You</p>
+                <p className="text-xs text-on-surface-variant mt-1 break-words">Collapses 4 txs: Marcus → Jason → You</p>
               </div>
             </div>
 
@@ -513,10 +513,10 @@ export default function WhoOwesWhom() {
                     <span className="w-2.5 h-2.5 rounded-full bg-tertiary-container" />
                     <h2 className="font-headline-sm text-lg text-on-surface font-bold">People You Owe</h2>
                   </div>
-                  <span className="text-xs font-bold text-tertiary bg-tertiary-fixed/50 px-3 py-1 rounded-full">âˆ’{inr(payTotal)} Total Outgoing</span>
+                  <span className="text-xs font-bold text-tertiary bg-tertiary-fixed/50 px-3 py-1 rounded-full">−{inr(payTotal)} Total Outgoing</span>
                 </div>
                 {pay.length === 0 && (
-                  <p className="text-xs text-on-surface-variant px-1">Nothing outstanding here â€” you are fully settled.</p>
+                  <p className="text-xs text-on-surface-variant px-1">Nothing outstanding here — you are fully settled.</p>
                 )}
                 {pay.map((item) => (
                   <SettlementCard
@@ -629,7 +629,7 @@ export default function WhoOwesWhom() {
                       <span className="font-label-caps text-[11px] font-bold text-on-surface uppercase">Ledger Seal</span>
                       <span className="font-mono text-[10px] text-on-surface-variant break-all">SHA-256 e8a2...3f1c</span>
                     </div>
-                    <span className="text-[11px] text-on-surface-variant block break-words">FDIC Pass-Through Protected â€¢ Real-time Sync</span>
+                    <span className="text-[11px] text-on-surface-variant block break-words">FDIC Pass-Through Protected • Real-time Sync</span>
                   </div>
                 </div>
                 <span className="material-symbols-outlined text-outline text-[16px] shrink-0">lock_open</span>

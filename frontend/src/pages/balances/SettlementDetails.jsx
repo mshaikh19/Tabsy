@@ -2,8 +2,8 @@ import { useState } from "react";
 import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const TABS = [
   { id: "allocation", label: "Itemized Allocation & Invoices", icon: "receipt_long" },
@@ -12,8 +12,8 @@ const TABS = [
 ];
 
 const ALLOCATIONS = [
-  { icon: "bolt", title: "ConEd Electric & Gas (Sub-Meter Heating #4B)", tag: "OCR VERIFIED 99.4%", tagCls: "bg-primary-fixed/60 text-on-primary-fixed-variant", iconCls: "text-primary", detail: `Alex Chen 50% (${inr(2697.5)}) â€¢ Sarah Lin 50% (${inr(2697.5)}) of total ${inr(5395)} bill`, amount: inr(2697.5) },
-  { icon: "router", title: "Gigabit Fiber Mesh Internet (Unit 4B)", tag: "MONTHLY RECURRING", tagCls: "bg-secondary-fixed text-on-secondary-fixed-variant", iconCls: "text-secondary", detail: `Alex Chen 50% (${inr(1867.5)}) â€¢ Sarah Lin 50% (${inr(1867.5)}) of total ${inr(3735)} bill`, amount: inr(1867.5) },
+  { icon: "bolt", title: "ConEd Electric & Gas (Sub-Meter Heating #4B)", tag: "OCR VERIFIED 99.4%", tagCls: "bg-primary-fixed/60 text-on-primary-fixed-variant", iconCls: "text-primary", detail: `Alex Chen 50% (${inr(2697.5)}) • Sarah Lin 50% (${inr(2697.5)}) of total ${inr(5395)} bill`, amount: inr(2697.5) },
+  { icon: "router", title: "Gigabit Fiber Mesh Internet (Unit 4B)", tag: "MONTHLY RECURRING", tagCls: "bg-secondary-fixed text-on-secondary-fixed-variant", iconCls: "text-secondary", detail: `Alex Chen 50% (${inr(1867.5)}) • Sarah Lin 50% (${inr(1867.5)}) of total ${inr(3735)} bill`, amount: inr(1867.5) },
 ];
 
 const AUDIT = [
@@ -23,7 +23,7 @@ const AUDIT = [
   { time: "4:18 PM", title: "Block Appended", body: "Block committed to Tabsy Merkle Tree #98124.", last: true },
 ];
 
-const REACTIONS = ["ðŸ™Œ High Five! All sorted", "âš¡ Thanks for restocking!", "ðŸ§¾ Receipt saved"];
+const REACTIONS = ["🙌 High Five! All sorted", "⚡ Thanks for restocking!", "🧾 Receipt saved"];
 
 const MERKLE = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 const LEAF = "8f3b92c10a4e76d528b991ef24a08bc3e28491bb7";
@@ -80,12 +80,12 @@ export default function SettlementDetails() {
                       </div>
                       <p className="text-body-sm text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-medium">Cleared in 4 minutes</span>
-                        <span className="text-outline-variant">â€¢</span>
+                        <span className="text-outline-variant">•</span>
                         <span className="inline-flex items-center gap-1 text-primary font-semibold">
                           <span className="material-symbols-outlined text-[15px]">bolt</span>
                           Apple Cash Instant Rail
                         </span>
-                        <span className="text-outline-variant">â€¢</span>
+                        <span className="text-outline-variant">•</span>
                         <span>Feb 24, 2025 at 4:18 PM EST</span>
                       </p>
                     </div>
@@ -113,7 +113,7 @@ export default function SettlementDetails() {
                 </div>
               </div>
 
-              {/* Tab selector â€” icons for all, heading only on the active tab */}
+              {/* Tab selector — icons for all, heading only on the active tab */}
               <div className="bg-surface-container-low p-1.5 rounded-2xl border border-surface-container flex items-center gap-1">
                 {TABS.map((t) => {
                   const active = tab === t.id;
@@ -235,7 +235,7 @@ export default function SettlementDetails() {
                     <span className="material-symbols-outlined text-secondary text-[20px]">swap_horiz</span>
                     Peer Flow Node
                   </h2>
-                  <span className="text-[10px] bg-surface-container-low text-on-surface-variant px-2.5 py-1 rounded-full font-bold font-label-caps">0% Slippage â€¢ Direct Node</span>
+                  <span className="text-[10px] bg-surface-container-low text-on-surface-variant px-2.5 py-1 rounded-full font-bold font-label-caps">0% Slippage • Direct Node</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-11 items-center gap-3">
                   <div className="md:col-span-5 bg-surface-container-low p-4 rounded-2xl border border-surface-container">
@@ -253,7 +253,7 @@ export default function SettlementDetails() {
                     <div className="mt-3 pt-2.5 border-t border-surface-container text-xs text-on-surface-variant flex items-center justify-between gap-2">
                       <span className="flex items-center gap-1 min-w-0">
                         <span className="material-symbols-outlined text-[15px] text-on-surface">account_balance</span>
-                        <span className="break-words">Chase Checking â€¢â€¢â€¢â€¢4019</span>
+                        <span className="break-words">Chase Checking ••••4019</span>
                       </span>
                       <span className="font-semibold text-on-surface shrink-0">Apple Cash</span>
                     </div>

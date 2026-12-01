@@ -4,8 +4,8 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const TABS = BALANCES_TABS;
 
@@ -21,10 +21,10 @@ const LENS = {
     target: "Tahoe Equipment Rental",
     amount: inr(3486),
     hash: "SHA: 0x9f4a...27e1b4",
-    before: "Marcus: +â‚¹10,666.50",
-    after: "Marcus: +â‚¹7,180.50",
-    impactBefore: "+â‚¹10,666.50",
-    impactAfter: "+â‚¹7,180.50",
+    before: "Marcus: +₹10,666.50",
+    after: "Marcus: +₹7,180.50",
+    impactBefore: "+₹10,666.50",
+    impactAfter: "+₹7,180.50",
   },
   chloe: {
     ref: "#CSH-249102-CB",
@@ -33,22 +33,22 @@ const LENS = {
     target: "Dinner & Lyft Split",
     amount: inr(2490),
     hash: "SHA: 0x3d2b...55f89c",
-    before: "Chloe: +â‚¹6,225.00",
-    after: "Chloe: +â‚¹3,735.00",
-    impactBefore: "+â‚¹6,225.00",
-    impactAfter: "+â‚¹3,735.00",
+    before: "Chloe: +₹6,225.00",
+    after: "Chloe: +₹3,735.00",
+    impactBefore: "+₹6,225.00",
+    impactAfter: "+₹3,735.00",
   },
   jason: {
     ref: "#ACH-9031-JW",
     payer: "Alex Chen (You)",
     group: "Mumbai Flat 4B",
     target: "Q1 WiFi & Electricity",
-    amount: `âˆ’${inr(9462)}`,
+    amount: `−${inr(9462)}`,
     hash: "SHA: 0x7c99...e2410a",
-    before: "Jason: âˆ’â‚¹9,462.00",
-    after: "Jason: â‚¹0.00 Balanced",
-    impactBefore: "âˆ’â‚¹9,462.00",
-    impactAfter: "â‚¹0.00 Balanced",
+    before: "Jason: −₹9,462.00",
+    after: "Jason: ₹0.00 Balanced",
+    impactBefore: "−₹9,462.00",
+    impactAfter: "₹0.00 Balanced",
   },
 };
 
@@ -60,8 +60,8 @@ const FILTERS = [
 ];
 
 const PINGS = [
-  { name: "Jason Wu", initials: "JW", sub: `${inr(9462)} â€¢ ACH Clearance`, avatarCls: "bg-surface-variant text-on-surface-variant" },
-  { name: "Sarah Lin", initials: "SL", sub: `${inr(3320)} â€¢ 3-Way Rebalance`, avatarCls: "bg-tertiary-fixed text-on-tertiary-fixed" },
+  { name: "Jason Wu", initials: "JW", sub: `${inr(9462)} • ACH Clearance`, avatarCls: "bg-surface-variant text-on-surface-variant" },
+  { name: "Sarah Lin", initials: "SL", sub: `${inr(3320)} • 3-Way Rebalance`, avatarCls: "bg-tertiary-fixed text-on-tertiary-fixed" },
 ];
 
 const HISTOGRAM = [
@@ -87,17 +87,17 @@ export default function PendingSettlements() {
   function selectLens(id) {
     if (settled.includes(id)) return;
     setLens(id);
-    showToast(`Lens synced â€” inspection focus shifted to ${LENS[id].payer}`);
+    showToast(`Lens synced — inspection focus shifted to ${LENS[id].payer}`);
   }
 
   function settle(id, name, amount) {
     setSettled((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    showToast(`Ledger release authorized â€” ${amount} confirmed from ${name}`);
+    showToast(`Ledger release authorized — ${amount} confirmed from ${name}`);
   }
 
   function confirmAllIncoming() {
     setSettled((prev) => [...new Set([...prev, "marcus", "chloe"])]);
-    showToast(`Batch released â€” confirmed both pending incoming items (${inr(INCOMING)} total)`);
+    showToast(`Batch released — confirmed both pending incoming items (${inr(INCOMING)} total)`);
   }
 
   const active = LENS[lens];
@@ -115,10 +115,10 @@ export default function PendingSettlements() {
             status={{ label: "Clearing Node #98124", note: "Audit validated" }}
           />
 
-          {/* Page header â€” GroupHeader-style card */}
+          {/* Page header — GroupHeader-style card */}
           <div className="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm shadow-zinc-900/5 border border-outline-variant/60 w-full px-4 py-3.5 sm:px-5 mb-5">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-              {/* LEFT â€” eyebrow + title + description */}
+              {/* LEFT — eyebrow + title + description */}
               <div className="flex items-start gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-2xl bg-surface-container flex items-center justify-center text-primary border border-surface-container-highest shadow-sm shrink-0">
                   <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>account_balance_wallet</span>
@@ -135,7 +135,7 @@ export default function PendingSettlements() {
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-pastel-sky-deep text-[11px] font-semibold flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-pastel-sky-deep" />
-                      INR Ledger Active â€¢ Zero Slippage
+                      INR Ledger Active • Zero Slippage
                     </span>
                   </div>
                   <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Pending Settlements &amp; Triage Matrix</h1>
@@ -145,16 +145,16 @@ export default function PendingSettlements() {
                 </div>
               </div>
 
-              {/* RIGHT â€” sync + refresh */}
+              {/* RIGHT — sync + refresh */}
               <div className="flex items-center gap-2 shrink-0">
                 <span className="hidden sm:flex items-center gap-1.5 bg-surface-container-low border border-surface-container px-3 py-1.5 rounded-xl text-[11px] text-on-surface-variant">
                   <span className="material-symbols-outlined text-[15px] text-primary">sync</span>
                   <span className="font-semibold">Auto-Sync</span>
-                  <span className="text-outline">â€¢ 12s ago</span>
+                  <span className="text-outline">• 12s ago</span>
                 </span>
                 <button
                   type="button"
-                  onClick={() => showToast("Desk refreshed â€” synced with FedACH clearing rails")}
+                  onClick={() => showToast("Desk refreshed — synced with FedACH clearing rails")}
                   className="px-3.5 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-xs font-semibold border border-surface-container transition-all flex items-center gap-1.5"
                 >
                   <span className="material-symbols-outlined text-[16px]">refresh</span>
@@ -249,7 +249,7 @@ export default function PendingSettlements() {
                     <span className="text-[28px] font-extrabold font-mono text-on-surface">18m</span>
                     <span className="text-[11px] text-on-surface-variant">median settlement</span>
                   </div>
-                  <span className="text-[11px] text-primary font-bold bg-primary-fixed/40 px-2 py-0.5 rounded-md">âˆ’4m vs group avg</span>
+                  <span className="text-[11px] text-primary font-bold bg-primary-fixed/40 px-2 py-0.5 rounded-md">−4m vs group avg</span>
                 </div>
                 <div className="pt-1">
                   <div className="flex items-end justify-between gap-1.5 h-10 px-1">
@@ -382,7 +382,7 @@ export default function PendingSettlements() {
                           <h3 className="font-title-md text-[15px] text-on-surface font-extrabold">Marcus Vance</h3>
                           <span className="px-2 py-0.5 rounded-full bg-[#EBF5FF] text-[#0066CC] font-label-caps text-[10px] font-bold uppercase tracking-wider">Venmo Direct</span>
                         </div>
-                        <p className="text-xs text-on-surface-variant mt-0.5 break-words">Tahoe Ski Equipment Rental â€¢ Ski Trip 2025</p>
+                        <p className="text-xs text-on-surface-variant mt-0.5 break-words">Tahoe Ski Equipment Rental • Ski Trip 2025</p>
                       </div>
                     </div>
                     <div className="flex sm:flex-col sm:items-end justify-between items-baseline shrink-0">
@@ -393,10 +393,10 @@ export default function PendingSettlements() {
                   <div className="bg-surface-container-low p-3 rounded-2xl border border-surface-container flex items-start gap-2.5">
                     <span className="material-symbols-outlined text-[16px] text-on-surface-variant mt-0.5 shrink-0">format_quote</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-on-surface font-medium break-words">Sent via Venmo just now â€” check your app.</p>
+                      <p className="text-xs text-on-surface font-medium break-words">Sent via Venmo just now — check your app.</p>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <span className="font-label-caps text-[10px] text-on-surface-variant font-semibold">Ref: #VN-882193-MV</span>
-                        <span className="text-outline-variant text-[10px]">â€¢</span>
+                        <span className="text-outline-variant text-[10px]">•</span>
                         <span className="text-primary font-semibold text-[10px] flex items-center gap-0.5">
                           <span className="material-symbols-outlined text-[12px]">verified</span> Direct P2P Match
                         </span>
@@ -448,7 +448,7 @@ export default function PendingSettlements() {
                   <div className="bg-surface-container-low p-3 rounded-2xl border border-surface-container flex items-start gap-2.5">
                     <span className="material-symbols-outlined text-[16px] text-on-surface-variant mt-0.5 shrink-0">handshake</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-on-surface font-medium break-words">Handed {inr0(2490)} cash at dinner yesterday â€” settle when you verify your wallet.</p>
+                      <p className="text-xs text-on-surface font-medium break-words">Handed {inr0(2490)} cash at dinner yesterday — settle when you verify your wallet.</p>
                       <span className="font-label-caps text-[10px] text-on-surface-variant font-semibold mt-1 block">Self-Attested Offline Voucher</span>
                     </div>
                   </div>
@@ -486,11 +486,11 @@ export default function PendingSettlements() {
                           <h3 className="font-title-md text-[15px] text-on-surface font-extrabold">Jason Wu</h3>
                           <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-[10px] font-bold uppercase tracking-wider">Outgoing ACH</span>
                         </div>
-                        <p className="text-xs text-on-surface-variant mt-0.5 break-words">Q1 WiFi &amp; Electricity â€¢ Mumbai Flat 4B Utilities</p>
+                        <p className="text-xs text-on-surface-variant mt-0.5 break-words">Q1 WiFi &amp; Electricity • Mumbai Flat 4B Utilities</p>
                       </div>
                     </div>
                     <div className="flex sm:flex-col sm:items-end justify-between items-baseline shrink-0">
-                      <span className="text-[22px] font-extrabold font-mono text-secondary">âˆ’{inr(9462)}</span>
+                      <span className="text-[22px] font-extrabold font-mono text-secondary">−{inr(9462)}</span>
                       <span className="text-[11px] text-on-surface-variant">Fedwire Ref #ACH-9031</span>
                     </div>
                   </div>
@@ -518,7 +518,7 @@ export default function PendingSettlements() {
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-3 pt-1 flex-wrap">
-                    <button type="button" onClick={(e) => { e.stopPropagation(); showToast("ACH trace #9031 â€” Chase Checking â†’ Jason Wu (Wells Fargo)"); }} className="text-[11px] text-secondary font-bold hover:underline flex items-center gap-1">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); showToast("ACH trace #9031 — Chase Checking → Jason Wu (Wells Fargo)"); }} className="text-[11px] text-secondary font-bold hover:underline flex items-center gap-1">
                       <span className="material-symbols-outlined text-[15px]">receipt_long</span>
                       View Wire Trace
                     </button>

@@ -3,7 +3,7 @@ import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import AnalyticsScopeBar from "../../components/layout/AnalyticsScopeBar";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const FLOW_TOTAL = 2890060;
 const PERSONAL_SHARE = 950350;
@@ -30,16 +30,16 @@ const PERSONAL_PATH = donutSlice(SLICE_GAP / 2, PERSONAL_DEG - SLICE_GAP / 2, 70
 const FRONTED_PATH = donutSlice(PERSONAL_DEG + SLICE_GAP / 2, 360 - SLICE_GAP / 2, 70, 46);
 
 const MONTHS = [
-  { m: "JAN", gross: 315400, personal: 38, peak: { tag: "SKI", total: 315400 }, title: "January Spike: Aspen Mountain Ski Chalet", desc: "Lift tickets, chalet rental & gear pools â€¢ 8 settlers", share: 78020 },
+  { m: "JAN", gross: 315400, personal: 38, peak: { tag: "SKI", total: 315400 }, title: "January Spike: Aspen Mountain Ski Chalet", desc: "Lift tickets, chalet rental & gear pools • 8 settlers", share: 78020 },
   { m: "FEB", gross: 116200, personal: 18 },
   { m: "MAR", gross: 136950, personal: 22 },
   { m: "APR", gross: 157700, personal: 24 },
-  { m: "MAY", gross: 240700, personal: 34, peak: { tag: "JT", total: 240700 }, title: "May Peak: Joshua Tree Revolv Retreat", desc: "Architectural desert dome & carpool split â€¢ 10 settlers", share: 58220 },
+  { m: "MAY", gross: 240700, personal: 34, peak: { tag: "JT", total: 240700 }, title: "May Peak: Joshua Tree Revolv Retreat", desc: "Architectural desert dome & carpool split • 10 settlers", share: 58220 },
   { m: "JUN", gross: 174300, personal: 26 },
   { m: "JUL", gross: 224100, personal: 30 },
-  { m: "AUG", gross: 381800, personal: 48, peak: { tag: "SPIKE", total: 381800 }, title: "August Spike: European Summer Odyssey", desc: "South of France + Lisbon â€¢ 14 ledger entries â€¢ 7 settlers", share: 78020 },
+  { m: "AUG", gross: 381800, personal: 48, peak: { tag: "SPIKE", total: 381800 }, title: "August Spike: European Summer Odyssey", desc: "South of France + Lisbon • 14 ledger entries • 7 settlers", share: 78020 },
   { m: "SEP", gross: 149400, personal: 22 },
-  { m: "OCT", gross: 232400, personal: 32, peak: { tag: "FALL", total: 232400 }, title: "October Retreat: Catskills Harvest Escape", desc: "Farmhouse provisions & woodfire sauna weekend â€¢ 6 settlers", share: 61170 },
+  { m: "OCT", gross: 232400, personal: 32, peak: { tag: "FALL", total: 232400 }, title: "October Retreat: Catskills Harvest Escape", desc: "Farmhouse provisions & woodfire sauna weekend • 6 settlers", share: 61170 },
   { m: "NOV", gross: 128650, personal: 20 },
   { m: "DEC", gross: 205840, personal: 28 },
 ];
@@ -112,7 +112,7 @@ export default function YearlyReport() {
               <div className="min-w-0">
                 <div className="flex items-center flex-wrap gap-1.5 mb-1">
                   <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps font-bold uppercase">Tactile Neo-Bento Studio</span>
-                  <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-label-caps font-semibold">FY 2024 Â· Jan 01 â€“ Dec 31</span>
+                  <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-label-caps font-semibold">FY 2024 · Jan 01 – Dec 31</span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-tight">Yearly Report &amp; Netting Archive</h1>
                 <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl mt-1 leading-snug">
@@ -122,7 +122,7 @@ export default function YearlyReport() {
 
               <div className="flex items-center gap-2 shrink-0">
                 <div className="inline-flex items-center p-1 bg-surface-container-low rounded-2xl">
-                  {["2024", "Q1â€“Q4", "Custom Fiscal"].map((p) => {
+                  {["2024", "Q1–Q4", "Custom Fiscal"].map((p) => {
                     const isActive = period === p;
                     return (
                       <button
@@ -140,7 +140,7 @@ export default function YearlyReport() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => showToast("Exporting the FY2024 summary statementâ€¦", "sim_card_download")}
+                  onClick={() => showToast("Exporting the FY2024 summary statement…", "sim_card_download")}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-lowest border border-outline-variant/60 hover:bg-surface-container-low text-on-surface rounded-xl shadow-sm transition-colors text-xs font-semibold shrink-0"
                 >
                   <span className="material-symbols-outlined text-[16px] text-primary">sim_card_download</span>
@@ -294,7 +294,7 @@ export default function YearlyReport() {
               <div className="bg-surface-container-lowest p-3.5 rounded-3xl shadow-sm border border-outline-variant/60">
                 <button
                   type="button"
-                  onClick={() => showToast("Preparing the FY2024 tax binder (CPA ready)â€¦", "folder_zip")}
+                  onClick={() => showToast("Preparing the FY2024 tax binder (CPA ready)…", "folder_zip")}
                   className="w-full py-2.5 px-3 bg-primary text-on-primary rounded-2xl text-xs font-bold shadow-sm hover:bg-primary-container transition-all flex items-center justify-center gap-1.5 group"
                 >
                   <span className="material-symbols-outlined text-[17px] group-hover:-translate-y-0.5 transition-transform">folder_zip</span>
@@ -563,7 +563,7 @@ export default function YearlyReport() {
                   <p className="font-label-caps text-[10px] text-on-surface-variant font-mono mt-1 break-all">HASH: 0x9f8a32..c4180d</p>
                   <div className="mt-2.5 pt-2 border-t border-surface-container flex items-center justify-between gap-2 text-[11px]">
                     <span className="text-on-surface-variant">Double-entry proof</span>
-                    <span className="font-bold text-primary">Balanced (Î” = 0)</span>
+                    <span className="font-bold text-primary">Balanced (Δ = 0)</span>
                   </div>
                 </div>
 
@@ -577,7 +577,7 @@ export default function YearlyReport() {
                 <span className="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider font-bold mb-0.5">Audit &amp; Social Actions</span>
                 <button
                   type="button"
-                  onClick={() => showToast("Downloading the FY2024 statement (CSV / PDF)â€¦", "download")}
+                  onClick={() => showToast("Downloading the FY2024 statement (CSV / PDF)…", "download")}
                   className="w-full py-2 px-2.5 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-2xl text-xs font-semibold transition-colors flex items-center justify-between gap-2"
                 >
                   <span className="flex items-center gap-1.5 min-w-0">

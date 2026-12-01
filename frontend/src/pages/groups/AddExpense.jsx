@@ -181,7 +181,7 @@ export default function AddExpense() {
   if (loading && !selectedGroup) {
     return (
       <AppLayout>
-        <div className="p-10 text-center text-on-surface-variant">Loadingâ€¦</div>
+        <div className="p-10 text-center text-on-surface-variant">Loading…</div>
       </AppLayout>
     );
   }
@@ -385,7 +385,7 @@ export default function AddExpense() {
                             />
                           )}
                           <span className={`text-sm font-bold font-mono ${p.included ? "text-emerald-700" : "text-outline line-through"}`}>
-                            {p.included && share ? fmt(share.amount, currency) : "â€”"}
+                            {p.included && share ? fmt(share.amount, currency) : "—"}
                           </span>
                         </div>
                       </div>
@@ -404,8 +404,8 @@ export default function AddExpense() {
                   <div className="flex justify-between"><span className="text-on-surface-variant">Title</span><span className="font-semibold text-on-surface">{title || merchant || "Expense"}</span></div>
                   <div className="flex justify-between"><span className="text-on-surface-variant">Amount</span><span className="font-semibold text-on-surface">{fmt(amountMinor, currency)}</span></div>
                   <div className="flex justify-between"><span className="text-on-surface-variant">Category</span><span className="font-semibold text-on-surface">{category}</span></div>
-                  <div className="flex justify-between"><span className="text-on-surface-variant">Paid by</span><span className="font-semibold text-on-surface">{members.find((m) => m.id === paidBy)?.name || "â€”"}</span></div>
-                  <div className="flex justify-between"><span className="text-on-surface-variant">Split</span><span className="font-semibold text-on-surface capitalize">{splitMode} â€¢ {includedMembers.length} people</span></div>
+                  <div className="flex justify-between"><span className="text-on-surface-variant">Paid by</span><span className="font-semibold text-on-surface">{members.find((m) => m.id === paidBy)?.name || "—"}</span></div>
+                  <div className="flex justify-between"><span className="text-on-surface-variant">Split</span><span className="font-semibold text-on-surface capitalize">{splitMode} • {includedMembers.length} people</span></div>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {shares.map((s) => (
@@ -455,7 +455,7 @@ export default function AddExpense() {
                   className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-all shadow-sm inline-flex items-center gap-2 disabled:opacity-60"
                 >
                   <span className="material-symbols-outlined text-[18px]">task_alt</span>
-                  {submitting ? "Publishingâ€¦" : "Publish Expense"}
+                  {submitting ? "Publishing…" : "Publish Expense"}
                 </button>
               )}
             </div>

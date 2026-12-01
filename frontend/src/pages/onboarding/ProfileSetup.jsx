@@ -1,23 +1,44 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { setStoredUser } from "../../services/api";
+import { userService } from "../../services";
+import { avatarUrl } from "../../utils/avatar";
 
-const EMOJIS = ["ðŸ¥‘", "ðŸŒ´", "ðŸŒ¸", "ðŸ±", "âš¡", "ðŸ"];
+const AVATARS = [
+  "https://api.dicebear.com/11.x/glyphs/svg?seed=alpha&backgroundColor=b6e3f4,c0aede,d1d4f9",
+  "https://api.dicebear.com/11.x/glyphs/svg?seed=beta&backgroundColor=ffd5dc,ffdfbf",
+  "https://api.dicebear.com/11.x/glyphs/svg?seed=gamma&backgroundColor=c0aede,d1d4f9",
+  "https://api.dicebear.com/11.x/glyphs/svg?seed=delta&backgroundColor=b6e3f4,ffd5dc",
+  "https://api.dicebear.com/11.x/glyphs/svg?seed=epsilon&backgroundColor=ffdfbf,c0aede",
+  "https://api.dicebear.com/11.x/glyphs/svg?seed=zeta&backgroundColor=d1d4f9,b6e3f4",
+];
 const CURRENCIES = [
-  { code: "INR", flag: "ðŸ‡®ðŸ‡³", label: "INR (â‚¹)" },
-  { code: "EUR", flag: "ðŸ‡ªðŸ‡º", label: "EUR (â‚¬)" },
-  { code: "GBP", flag: "ðŸ‡¬ðŸ‡§", label: "GBP (Â£)" },
-  { code: "CAD", flag: "ðŸ‡¨ðŸ‡¦", label: "CAD ($)" },
-  { code: "JPY", flag: "ðŸ‡¯ðŸ‡µ", label: "JPY (Â¥)" },
+  { code: "INR", flag: "🇮🇳", label: "INR (₹)" },
+  { code: "EUR", flag: "🇪🇺", label: "EUR (€)" },
+  { code: "GBP", flag: "🇬🇧", label: "GBP (£)" },
+  { code: "CAD", flag: "🇨🇦", label: "CAD ($)" },
+  { code: "JPY", flag: "🇯🇵", label: "JPY (¥)" },
 ];
 
 export default function ProfileSetup() {
   const navigate = useNavigate();
-  const [avatarEmoji, setAvatarEmoji] = useState("ðŸ¥‘");
+  const { user, setUser } = useAuth();
+  const [avatarEmoji, setAvatarEmoji] = useState(AVATARS[0]);
   const [avatarImage, setAvatarImage] = useState(null);
-  const [displayName, setDisplayName] = useState("Arjun Sharma");
-  const [handle, setHandle] = useState("arjun");
+  const [displayName, setDisplayName] = useState("");
+  const [handle, setHandle] = useState("");
   const [currency, setCurrency] = useState("INR");
   const fileInput = useRef(null);
+
+  useEffect(() => {
+    if (user) {
+      if (user.name) setDisplayName(user.name);
+      if (user.handle) setHandle(user.handle);
+      else if (user.email) setHandle(user.email.split("@")[0]);
+      if (user.currency) setCurrency(user.currency);
+    }
+  }, [user]);
 
   const openFilePicker = () => fileInput.current?.click();
 
@@ -29,9 +50,31 @@ export default function ProfileSetup() {
     reader.readAsDataURL(file);
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     const draft = { avatarEmoji, avatarImage, displayName, handle, currency };
     localStorage.setItem("tabsyProfileDraft", JSON.stringify(draft));
+    const stored = JSON.parse(localStorage.getItem("tabsy_user") || "null");
+    if (stored) {
+      const avatarToSave = avatarImage || avatarEmoji || avatarUrl(stored.email || stored.name || stored.handle);
+      try {
+        const updated = await userService.updateProfile(stored.id || stored._id, {
+          name: displayName || stored.name,
+          handle: handle || stored.handle,
+          currency: currency || stored.currency,
+          avatarUrl: avatarToSave,
+        });
+        const merged = { ...stored, ...updated, name: updated.name || stored.name, handle: updated.handle || stored.handle, currency: updated.currency || stored.currency, avatarUrl: updated.avatarUrl || avatarToSave };
+        setStoredUser(merged);
+        setUser(merged);
+      } catch {
+        stored.avatarUrl = avatarToSave;
+        if (displayName) stored.name = displayName;
+        if (handle) stored.handle = handle;
+        if (currency) stored.currency = currency;
+        setStoredUser(stored);
+        setUser(stored);
+      }
+    }
     navigate("/profile-setup/preferences");
   };
 
@@ -40,7 +83,7 @@ export default function ProfileSetup() {
       <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#FAF8F5]/85 backdrop-blur-md border-b border-surface-container">
         <div className="max-w-7xl mx-auto px-gutter-desktop h-16 flex items-center justify-between">
           <div className="flex items-center gap-space-sm">
-            <img alt="Tabsy" className="w-8 h-8 rounded-xl" src="./assets/logo.svg" />
+            <img alt="Tabsy" className="w-8 h-8 rounded-xl" src="/assets/logo.svg" />
             <span className="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">
               Tabsy
             </span>
@@ -76,11 +119,11 @@ export default function ProfileSetup() {
 
           <div className="mb-space-lg">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bento-purple border border-bento-purple-border text-purple-900 font-label-caps text-label-caps font-bold mb-2">
-              <span>âœ¨ SETUP IN 60S</span>
+              <span>✨ SETUP IN 60S</span>
             </div>
             <h1 className="font-headline-md text-headline-md sm:text-headline-lg font-bold text-on-surface tracking-tight flex items-center gap-2">
               <span>Set up your profile</span>
-              <span className="inline-block">ðŸ‘¤</span>
+              <span className="inline-block">👤</span>
             </h1>
             <p className="font-body-md text-body-md text-on-surface-variant mt-1">
               Add your photo, name, handle, and currency to get started.
@@ -94,7 +137,7 @@ export default function ProfileSetup() {
                   {avatarImage ? (
                     <img src={avatarImage} alt="Avatar" className="w-full h-full object-cover rounded-3xl" />
                   ) : (
-                    <span>{avatarEmoji}</span>
+                    <img src={avatarEmoji} alt="Avatar" className="w-full h-full object-contain rounded-3xl" />
                   )}
                 </div>
                 <button
@@ -119,21 +162,21 @@ export default function ProfileSetup() {
                   Tap a sticker badge or upload your personal snap.
                 </p>
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
-                  {EMOJIS.map((emoji) => (
+                  {AVATARS.map((avatar) => (
                     <button
-                      key={emoji}
+                      key={avatar}
                       type="button"
                       onClick={() => {
-                        setAvatarEmoji(emoji);
+                        setAvatarEmoji(avatar);
                         setAvatarImage(null);
                       }}
-                      className={`w-10 h-10 rounded-2xl text-xl flex items-center justify-center transition-transform active:scale-95 ${
-                        !avatarImage && avatarEmoji === emoji
+                      className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-transform active:scale-95 ${
+                        !avatarImage && avatarEmoji === avatar
                           ? "bg-surface-container-low border-2 border-primary-container shadow-sm ring-2 ring-primary-container/20"
                           : "bg-surface-container-lowest border border-surface-container hover:bg-surface-container-low"
                       }`}
                     >
-                      {emoji}
+                      <img src={avatar} alt="avatar" className="w-6 h-6" />
                     </button>
                   ))}
                   <button

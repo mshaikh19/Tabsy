@@ -2,8 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 
-const inr = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const inr0 = (n) => `â‚¹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const EVENTS = [
   {
@@ -14,7 +14,7 @@ const EVENTS = [
     title: "Trader Joe's Shared Pantry",
     status: "UNSETTLED",
     statusCls: "bg-error-container text-on-error-container",
-    meta: "Today at 11:30 AM â€¢ Added by Sarah Lin",
+    meta: "Today at 11:30 AM • Added by Sarah Lin",
     amount: `-${inr(4648)}`,
     amountCls: "text-tertiary",
     amountSub: `Total: ${inr(9296)}`,
@@ -40,7 +40,7 @@ const EVENTS = [
     title: "ConEd Electric & Gigabit Fiber",
     status: "SETTLED",
     statusCls: "bg-primary-fixed/50 text-on-primary-fixed-variant",
-    meta: "Yesterday at 4:15 PM â€¢ Mutual Settlement via GPay",
+    meta: "Yesterday at 4:15 PM • Mutual Settlement via GPay",
     amount: `+${inr(4565)}`,
     amountCls: "text-primary",
     amountSub: "You sent to Sarah",
@@ -55,7 +55,7 @@ const EVENTS = [
     title: "Split Proportion Revision mutually signed",
     status: "AMENDMENT",
     statusCls: "bg-surface-container-high text-secondary",
-    meta: "Feb 10, 2:00 PM â€¢ Brooklyn Loft Utility Agreement",
+    meta: "Feb 10, 2:00 PM • Brooklyn Loft Utility Agreement",
     amount: `+${inr0(1179)} credit`,
     amountCls: "text-primary",
     amountSub: "Summer AC usage offset",
@@ -69,7 +69,7 @@ const EVENTS = [
     title: "Sarah Lin reacted to pantry haul",
     status: "REACTION",
     statusCls: "bg-surface-container-high text-on-surface-variant",
-    meta: "Feb 04, 6:22 PM â€¢ Reaction & Social Note",
+    meta: "Feb 04, 6:22 PM • Reaction & Social Note",
     reaction: "favorite",
     quote: "Thanks so much for picking up the cold-pressed olive oil and sourdough! Cooking mushroom risotto tonight if you're home early!",
   },
@@ -81,7 +81,7 @@ const EVENTS = [
     title: "3-Way Loop Netting Cycle Executed",
     status: "AUTO-OFFSET",
     statusCls: "bg-primary-fixed text-on-primary-fixed",
-    meta: "Jan 15, 1:10 PM â€¢ Alex â†” Sarah â†” Marco",
+    meta: "Jan 15, 1:10 PM • Alex ↔ Sarah ↔ Marco",
     amount: `Saved ${inr0(6972)}`,
     amountCls: "text-primary",
     amountSub: "0 friction txns",
@@ -188,7 +188,7 @@ export default function FriendActivity() {
                         <span className="material-symbols-outlined text-[13px]">verified</span> Bilateral Trust: 99.4% Verified
                       </span>
                     </div>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Member since Oct 2023 Â· Co-Host â€¢ Brooklyn Loft Â· 64 interconnected ledger nodes</p>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Member since Oct 2023 · Co-Host • Brooklyn Loft · 64 interconnected ledger nodes</p>
                   </div>
                 </div>
 
@@ -459,7 +459,7 @@ export default function FriendActivity() {
                       <span>{selected.store || "Tabsy Ledger"}</span>
                       {selected.receiptNo && (
                         <>
-                          <span>â€¢</span>
+                          <span>•</span>
                           <span className="font-mono">Receipt {selected.receiptNo}</span>
                         </>
                       )}
@@ -507,7 +507,7 @@ export default function FriendActivity() {
                         </div>
                         <div className="flex justify-between text-on-surface-variant gap-2">
                           <span>Summary</span>
-                          <span className="font-semibold text-on-surface text-right">{selected.amountSub || "â€”"}</span>
+                          <span className="font-semibold text-on-surface text-right">{selected.amountSub || "—"}</span>
                         </div>
                       </>
                     )}

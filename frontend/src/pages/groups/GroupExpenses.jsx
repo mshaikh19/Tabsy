@@ -277,7 +277,7 @@ export default function GroupExpenses() {
                 />
               </div>
               <div className="text-center py-16 text-on-surface-variant">
-                Loading expensesâ€¦
+                Loading expenses…
               </div>
             </div>
           </main>
@@ -727,12 +727,12 @@ export default function GroupExpenses() {
                                         {new Date(
                                           expense.date,
                                         ).toLocaleDateString()}{" "}
-                                        â€¢ Paid by{" "}
+                                        • Paid by{" "}
                                         <strong className="text-on-surface">
                                           {expense.paidByName ||
                                             (isYou ? "You" : "Someone")}
                                         </strong>{" "}
-                                        â€¢ Split {expense.splits?.length || 0}{" "}
+                                        • Split {expense.splits?.length || 0}{" "}
                                         ways
                                       </p>
                                     </div>
@@ -1046,7 +1046,7 @@ export default function GroupExpenses() {
                 </span>
               </div>
               <span className="font-body-sm text-body-sm">
-                Â© 2025 Tabsy. One tab. All sorted. Minimal flat pastel studio
+                © 2025 Tabsy. One tab. All sorted. Minimal flat pastel studio
                 edition.
               </span>
             </div>
