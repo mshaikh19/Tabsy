@@ -1,11 +1,60 @@
-import { useState, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { authService } from "../../services/auth.service";
 
+const OAUTH_ERRORS = {
+  google_failed: "Google sign-in failed. Please try again or use your email and password.",
+  oauth_failed: "Could not complete Google sign-in. Please try again or use your email and password.",
+  access_denied: "Google sign-in was cancelled or denied.",
+  session_expired: "Your session has expired. Please log in again to continue.",
+  invalid_token: "Your session is no longer valid. Please log in again.",
+  user_not_found: "This account no longer exists. Please contact support or create a new account.",
+};
+
+// Map backend failures to messages a user can actually act on.
+function describeAuthError(err, action) {
+  const fallback =
+    action === "login"
+      ? "Login failed. Please try again."
+      : "Sign up failed. Please check your details and try again.";
+
+  // Network / server unreachable — the backend never answered.
+  if (!err?.response) {
+    if (err?.code === "ECONNABORTED" || err?.code === "ERR_NETWORK") {
+      return "Cannot reach the server. Please check your internet connection and try again.";
+    }
+    return fallback;
+  }
+
+  const { error } = err.response.data || {};
+  const status = err.response.status;
+
+  if (error?.code === "RATE_LIMIT_EXCEEDED") {
+    return error.message || "Too many attempts. Please wait a few minutes and try again.";
+  }
+  if (status === 401 && error?.code === "INVALID_CREDENTIALS") {
+    return "Incorrect email or password. If you forgot your password, use “Forgot password?” below.";
+  }
+  if (error?.code === "EMAIL_ALREADY_EXISTS") {
+    return "An account with this email already exists. Try logging in instead.";
+  }
+  if (status >= 500) {
+    return "Something went wrong on our side. Please try again in a moment.";
+  }
+
+  const details = Array.isArray(error?.details) ? error.details : [];
+  const detailMsg = details
+    .map((d) => d?.message || (d?.path ? `${d.path}: ${d.message}` : ""))
+    .filter(Boolean)
+    .join("; ");
+
+  return [error?.message, detailMsg].filter(Boolean).join(" — ") || fallback;
+}
+
 export default function Auth({ initialMode = "signup" }) {
   const [isSignUp, setIsSignUp] = useState(initialMode === "signup");
-  const { login, register, setUser } = useAuth();
+  const { login, register, sessionNotice } = useAuth();
   const navigate = useNavigate();
 
   const [loginEmail, setLoginEmail] = useState("");
@@ -17,9 +66,22 @@ export default function Auth({ initialMode = "signup" }) {
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [googleClientId] = useState(
-    import.meta.env.VITE_GOOGLE_CLIENT_ID || "",
-  );
+
+  // Surface OAuth/session redirect errors (e.g. ?error=session_expired) as a banner
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthError = params.get("error");
+    if (!oauthError) return;
+    setError(OAUTH_ERRORS[oauthError] || "Sign-in failed. Please try again.");
+    params.delete("error");
+    const cleaned = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+    window.history.replaceState({}, "", cleaned);
+  }, []);
+
+  // AuthContext sets this when a stored token turns out to be expired/invalid.
+  useEffect(() => {
+    if (sessionNotice) setError(sessionNotice);
+  }, [sessionNotice]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -29,15 +91,7 @@ export default function Auth({ initialMode = "signup" }) {
       await login(loginEmail, loginPassword);
       navigate("/dashboard");
     } catch (err) {
-      console.error("Login error:", err?.response?.data || err);
-      const details = err?.response?.data?.error?.details;
-      const detailMsg = Array.isArray(details) && details.length
-        ? details.map((d) => d.message || d.path?.join?.(".") || "").filter(Boolean).join("; ")
-        : "";
-      setError(
-        [err?.response?.data?.error?.message, detailMsg].filter(Boolean).join(" — ") ||
-          "Login failed. Please check your email and password.",
-      );
+      setError(describeAuthError(err, "login"));
     } finally {
       setSubmitting(false);
     }
@@ -51,43 +105,11 @@ export default function Auth({ initialMode = "signup" }) {
       await register(signupName, signupEmail, signupPassword);
       navigate("/onboarding");
     } catch (err) {
-      console.error("Signup error:", err?.response?.data || err);
-      const details = err?.response?.data?.error?.details;
-      const detailMsg = Array.isArray(details) && details.length
-        ? details.map((d) => d.message || d.path?.join?.(".") || "").filter(Boolean).join("; ")
-        : "";
-      setError(
-        [err?.response?.data?.error?.message, detailMsg].filter(Boolean).join(" — ") ||
-          "Sign up failed. Please check your details.",
-      );
+      setError(describeAuthError(err, "signup"));
     } finally {
       setSubmitting(false);
     }
   };
-
-  const handleGoogleSuccess = useCallback(
-    async (credentialResponse) => {
-      setError("");
-      setSubmitting(true);
-      try {
-        await authService.loginWithGoogle(credentialResponse.credential);
-        navigate("/dashboard");
-      } catch (err) {
-        setError(
-          err?.response?.data?.error?.message ||
-            "Google sign-in failed. Please try again.",
-        );
-      } finally {
-        setSubmitting(false);
-      }
-    },
-    [navigate],
-  );
-
-  const handleGoogleError = useCallback(() => {
-    setError("Google sign-in was cancelled or failed.");
-    setSubmitting(false);
-  }, []);
 
   const errBanner = error ? (
     <div className="mb-4 px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
@@ -119,7 +141,7 @@ export default function Auth({ initialMode = "signup" }) {
         .form-signup { transform: translateX(-100%); opacity: 0; pointer-events: none; z-index: 1; }
         .form-signin { transform: translateX(0); opacity: 1; pointer-events: auto; z-index: 5; }
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } } .form-panel > div { animation: fadeInUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; } @media (prefers-reduced-motion: reduce) { .auth-container, .form-panel, .overlay-container, .overlay-inner, .overlay-side { transition-duration: 0.01ms !important; } .form-panel > div { animation: none !important; } }
-        @media (max-width: 1023px) { .overlay-container { display: none !important; } .form-signin, .form-signup { position: relative !important; width: 100% !important; transform: none !important; } .sign-up-mode .form-signin { display: none !important; } .sign-up-mode .form-signup { display: flex !important; opacity: 1 !important; } body:not(.sign-up-mode) .form-signup { display: none !important; } body:not(.sign-up-mode) .form-signin { display: flex !important; opacity: 1 !important; } }
+        @media (max-width: 1023px) { .overlay-container { display: none !important; } .form-signin, .form-signup { position: relative !important; width: 100% !important; transform: none !important; } .sign-up-mode .form-signin { display: none !important; } .sign-up-mode .form-signup { display: flex !important; opacity: 1 !important; } #body-root:not(.sign-up-mode) .form-signup { display: none !important; } #body-root:not(.sign-up-mode) .form-signin { display: flex !important; opacity: 1 !important; } }
       `}</style>
       <header className="fixed top-0 w-full z-50 bg-[#faf8ff]/90 backdrop-blur-md border-b border-[#efece6]">
         <div className="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
@@ -173,47 +195,19 @@ export default function Auth({ initialMode = "signup" }) {
                   Enter your credentials to access your shared ledgers.
                 </p>
                 <div className="mb-4">
-                   {!isSignUp && googleClientId ? (
-                    <button
-  type="button"
-  onClick={() => { window.location.href = authService.getGoogleAuthUrl(); }}
-  className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-surface-container-lowest border border-surface-container text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold w-full"
->
-  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
-    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
-  </svg>
-  <span>Continue with Google</span>
-</button>
-                  ) : (
-                    <button
-                      className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-surface-container-lowest border border-surface-container text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold"
-                      type="button"
-                      disabled={submitting}
-                    >
-                      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                        <path
-                          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                          fill="#4285F4"
-                        />
-                        <path
-                          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                          fill="#34A853"
-                        />
-                        <path
-                          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                          fill="#FBBC05"
-                        />
-                        <path
-                          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                          fill="#EA4335"
-                        />
-                      </svg>
-                      <span>Continue with Google</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => { window.location.href = authService.getGoogleAuthUrl(); }}
+                    className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-surface-container-lowest border border-surface-container text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold w-full"
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
+                      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
+                    </svg>
+                    <span>Continue with Google</span>
+                  </button>
                 </div>
                 <div className="relative flex items-center justify-center mb-4">
                   <div className="w-full h-px bg-[#eaedff]"></div>
@@ -336,47 +330,19 @@ export default function Auth({ initialMode = "signup" }) {
                   settlement.
                 </p>
                 <div className="mb-4">
-                   {isSignUp && googleClientId ? (
-                    <button
-  type="button"
-  onClick={() => { window.location.href = authService.getGoogleAuthUrl(); }}
-  className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-surface-container-lowest border border-surface-container text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold w-full"
->
-  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
-    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
-  </svg>
-  <span>Continue with Google</span>
-</button>
-                  ) : (
-                    <button
-                      className="flex items-center justify-center gap-2 py-4 px-4 rounded-2xl bg-surface-container-lowest border border-surface-container text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold"
-                      type="button"
-                      disabled={submitting}
-                    >
-                      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                        <path
-                          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                          fill="#4285F4"
-                        />
-                        <path
-                          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                          fill="#34A853"
-                        />
-                        <path
-                          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                          fill="#FBBC05"
-                        />
-                        <path
-                          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                          fill="#EA4335"
-                        />
-                      </svg>
-                      <span>Continue with Google</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => { window.location.href = authService.getGoogleAuthUrl(); }}
+                    className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-surface-container-lowest border border-surface-container text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold w-full"
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
+                      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
+                    </svg>
+                    <span>Continue with Google</span>
+                  </button>
                 </div>
                 <div className="relative flex items-center justify-center mb-4">
                   <div className="w-full h-px bg-[#eaedff]"></div>

@@ -74,17 +74,35 @@ router.post(
 // Direct OAuth token exchange endpoints (for frontend SDKs)
 router.post("/google", authController.googleLogin);
 
+const frontendUrl =
+  process.env.FRONTEND_URL || process.env.CLIENT_URL || "http://localhost:5173";
+
 // OAuth routes (full redirect flow)
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
   router.get(
     "/google",
-    passport.authenticate("google", { scope: ["profile", "email"], session: false })
+    passport.authenticate("google", { scope: ["profile", "email"], session: false }),
   );
 
-  router.get(
-    "/google/callback",
-    passport.authenticate("google", { session: false, failureRedirect: "/login?error=google_failed" }),
-    authController.googleCallback
+  router.get("/google/callback", (req, res, next) => {
+    // Handle Passport errors (bad code, revoked consent, network failure, ...)
+    // by sending the user back to the app instead of a raw 500 JSON response.
+    passport.authenticate("google", { session: false }, (err, user, info) => {
+      if (err || !user) {
+        console.error(
+          "[google-oauth] callback failed:",
+          err?.message || info?.message || "no user returned",
+        );
+        return res.redirect(`${frontendUrl}/login?error=google_failed`);
+      }
+      req.user = user;
+      return authController.googleCallback(req, res, next);
+    })(req, res, next);
+  });
+} else {
+  // Keep the button harmless when Google OAuth is not configured.
+  router.get("/google", (req, res) =>
+    res.redirect(`${frontendUrl}/login?error=google_failed`),
   );
 }
 

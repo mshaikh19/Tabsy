@@ -54,10 +54,9 @@ const loginWithGoogle = async (credential) => {
   const accessToken = generateAccessToken(user);
   const refreshToken = generateRefreshToken(user);
 
-  if (user.refreshTokens.length >= 5) {
-    user.refreshTokens.shift();
-  }
   user.refreshTokens.push({ token: refreshToken });
+  // Keep only the 5 newest sessions (also trims legacy arrays that grew).
+  user.refreshTokens = user.refreshTokens.slice(-5);
   await user.save();
 
   return {
@@ -88,6 +87,7 @@ const register = async ({ name, email, password, currency }) => {
   const refreshToken = generateRefreshToken(user);
 
   user.refreshTokens.push({ token: refreshToken });
+  user.refreshTokens = user.refreshTokens.slice(-5);
   await user.save();
 
   return {
@@ -112,10 +112,8 @@ const login = async ({ email, password }) => {
   const refreshToken = generateRefreshToken(user);
 
   // Keep up to 5 concurrent sessions per user
-  if (user.refreshTokens.length >= 5) {
-    user.refreshTokens.shift();
-  }
   user.refreshTokens.push({ token: refreshToken });
+  user.refreshTokens = user.refreshTokens.slice(-5);
   await user.save();
 
   return {
@@ -137,6 +135,13 @@ const refresh = async (refreshToken) => {
     throw new AppError("Invalid or expired refresh token", 401, "INVALID_REFRESH_TOKEN");
   }
 
+  // Refresh tokens without an id claim (issued by older builds) must not reach
+  // findById(undefined), which would match an arbitrary user and could revoke
+  // their sessions as "token reuse".
+  if (!decoded.id) {
+    throw new AppError("Invalid or expired refresh token", 401, "INVALID_REFRESH_TOKEN");
+  }
+
   const user = await User.findById(decoded.id);
   if (!user) {
     throw new AppError("User not found", 401, "USER_NOT_FOUND");
@@ -144,9 +149,9 @@ const refresh = async (refreshToken) => {
 
   const tokenExists = user.refreshTokens.some((t) => t.token === refreshToken);
   if (!tokenExists) {
-    // Invalidate all tokens for this user if token reuse/theft detected
-    user.refreshTokens = [];
-    await user.save();
+    // Do NOT wipe every session here: the 5-session cap and stale cookies can
+    // present an unknown token, and nuking all sessions logs the user out of
+    // every device. Just reject this one token.
     throw new AppError("Refresh token revoked or invalid", 401, "TOKEN_REVOKED");
   }
 

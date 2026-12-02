@@ -1,7 +1,6 @@
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const User = require("../models/User");
-const { generateAccessToken, generateRefreshToken } = require("../utils/token");
 
 passport.serializeUser((user, done) => {
   done(null, user.id);
@@ -27,28 +26,34 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
       },
       async (accessToken, refreshToken, profile, done) => {
         try {
+          const email = profile.emails && profile.emails[0] && profile.emails[0].value;
+          if (!email) {
+            return done(new Error("Google account did not share an email address"), null);
+          }
+
           let user = await User.findOne({ "oauth.googleId": profile.id });
 
           if (!user) {
-            user = await User.findOne({ email: profile.emails[0].value });
+            user = await User.findOne({ email });
             if (user) {
               user.oauth.googleId = profile.id;
+              if (profile.photos && profile.photos[0] && !user.avatarUrl) {
+                user.avatarUrl = profile.photos[0].value;
+              }
               await user.save();
             } else {
               user = await User.create({
-                name: profile.displayName,
-                email: profile.emails[0].value,
+                name: profile.displayName || email.split("@")[0],
+                email,
                 "oauth.googleId": profile.id,
+                avatarUrl: profile.photos && profile.photos[0] ? profile.photos[0].value : null,
                 emailVerified: true,
               });
             }
           }
 
-          const tokenPayload = { id: user._id, email: user.email };
-          user.accessToken = generateAccessToken(tokenPayload);
-          user.refreshToken = generateRefreshToken(tokenPayload);
-          await user.save();
-
+          // Tokens are issued in authController.handleOAuthCallback, which has
+          // the full persisted user document.
           return done(null, user);
         } catch (err) {
           return done(err, null);

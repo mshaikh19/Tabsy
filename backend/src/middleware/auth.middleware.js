@@ -24,6 +24,12 @@ const authenticate = async (req, res, next) => {
       return next(new AppError("Invalid access token", 401, "INVALID_TOKEN"));
     }
 
+    // Tokens minted by older builds could lack an id claim; without this guard
+    // findById(undefined) matches an arbitrary user (and "" CastErrors).
+    if (!decoded.id) {
+      return next(new AppError("Invalid access token", 401, "INVALID_TOKEN"));
+    }
+
     const user = await User.findById(decoded.id);
     if (!user) {
       return next(new AppError("User account no longer exists", 401, "USER_NOT_FOUND"));

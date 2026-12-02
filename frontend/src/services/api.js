@@ -4,6 +4,11 @@ const BASE_URL =
   (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_URL) ||
   "http://localhost:5000/api/v1";
 
+// Single source of truth for the API origin. Other services (e.g. the Google
+// OAuth redirect URL) must use this instead of their own hard-coded fallback,
+// otherwise they can point at a different backend than the axios client.
+export const API_BASE_URL = BASE_URL;
+
 const TOKEN_KEY = "tabsy_access_token";
 const USER_KEY = "tabsy_user";
 
@@ -68,16 +73,33 @@ const processQueue = (error, token) => {
   failedQueue = [];
 };
 
+// Endpoints that must never trigger a token refresh (their 401s are real
+// authentication failures, not expired access tokens).
+const NO_REFRESH_ENDPOINTS = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/google",
+  "/auth/refresh",
+  "/auth/logout",
+  "/auth/forgot-password",
+  "/auth/reset-password",
+  "/auth/verify-email",
+];
+
+const shouldAttemptRefresh = (url = "") =>
+  !NO_REFRESH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
+
 API.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
     if (
+      originalRequest &&
       error.response &&
       error.response.status === 401 &&
       !originalRequest._retry &&
-      error.response.data?.error?.code === "TOKEN_EXPIRED"
+      shouldAttemptRefresh(originalRequest.url)
     ) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -107,7 +129,7 @@ API.interceptors.response.use(
         setToken(null);
         setStoredUser(null);
         if (typeof window !== "undefined" && !window.location.pathname.match(/^\/(login|signup)/)) {
-          window.location.href = "/login";
+          window.location.href = "/login?error=session_expired";
         }
         return Promise.reject(refreshError);
       } finally {

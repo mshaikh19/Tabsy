@@ -39,7 +39,10 @@ const setRefreshTokenCookie = (res, token) => {
   res.cookie("refreshToken", token, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? "strict" : "lax",
+    // The frontend and API are often on different sites in production
+    // (e.g. Vercel + Render). "strict" blocks the cookie on those cross-site
+    // XHRs, which breaks silent token refresh and logs users out after 15m.
+    sameSite: isProduction ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
     path: "/api/v1/auth",
   });
@@ -50,7 +53,7 @@ const clearRefreshTokenCookie = (res) => {
   res.clearCookie("refreshToken", {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? "strict" : "lax",
+    sameSite: isProduction ? "none" : "lax",
     path: "/api/v1/auth",
   });
 };

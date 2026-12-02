@@ -21,6 +21,15 @@ const REACTIONS = [
 ];
 const EMOJIS = ["🙏", "🤝", "🪙", "💸", "✅", "👍", "👏", "🙌", "😄", "😅", "🥰", "😎", "🔥", "🎉", "☕", "🍕", "🛒", "🏠", "🚕", "🎟️", "💡", "❤️", "🤞", "😴"];
 const PALETTES = ["bg-matcha-100 text-matcha-800", "bg-buttercup-100 text-buttercup-700", "bg-lilac-100 text-lilac-700", "bg-sky-100 text-sky-700", "bg-peach-100 text-peach-700"];
+const TRACK_METHODS = [
+  { id: "bank", label: "Bank transfer", icon: "account_balance" },
+  { id: "cash", label: "Cash", icon: "payments" },
+  { id: "venmo", label: "Venmo", icon: "send" },
+  { id: "zelle", label: "Zelle", icon: "bolt" },
+  { id: "apple_pay", label: "Apple Pay", icon: "smartphone" },
+  { id: "other", label: "Other", icon: "swap_horiz" },
+];
+const trackMethodMeta = (id) => TRACK_METHODS.find((m) => m.id === id) || TRACK_METHODS[0];
 const getUserId = (value) => String(typeof value === "object" ? value?._id || value?.id || "" : value || "");
 
 export default function SettleUp() {
@@ -31,6 +40,8 @@ export default function SettleUp() {
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [trackMode, setTrackMode] = useState("record");
+  const [extMethod, setExtMethod] = useState("bank");
   const [toast, setToast] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -101,8 +112,8 @@ export default function SettleUp() {
         toUser: recipient.peerId,
         amount: amountMinor,
         currency: recipient.currency,
-        method: "manual",
-        note: memo.trim() || "Recorded as paid outside Tabsy.",
+        method: settlementMethod,
+        note: memo.trim() || (trackMode === "record" ? "Recorded as paid outside Tabsy." : `Paid via ${trackMethodMeta(extMethod).label} outside Tabsy.`),
       });
       showToast("Settlement recorded as paid. Tabsy did not move money.");
       const data = await loadBalanceSnapshot();
@@ -120,14 +131,15 @@ export default function SettleUp() {
 
   const amountMinor = Math.round((Number(amount) || 0) * 100);
   const remainingBalance = recipient ? Math.max(0, recipient.amount - amountMinor) : 0;
-  const presets = recipient
-    ? [
-      { label: "Full Balance", value: recipient.amount },
-      { label: "Half Split", value: Math.round(recipient.amount / 2) },
-      { label: "75%", value: Math.round(recipient.amount * 0.75) },
-      { label: "25%", value: Math.round(recipient.amount * 0.25) },
-    ].map((preset) => ({ ...preset, active: amountMinor === preset.value }))
-    : [];
+  const fallbackCurrency = recipient?.currency || user?.currency || "INR";
+  const settlementMethod = trackMode === "record" ? "manual" : extMethod;
+  const trackLabel = trackMode === "record" ? "Manual ledger entry" : `External · ${trackMethodMeta(extMethod).label}`;
+  const presets = [
+    { label: "Full Balance", value: recipient ? recipient.amount : 0 },
+    { label: "Half Split", value: recipient ? Math.round(recipient.amount / 2) : 0 },
+    { label: "75%", value: recipient ? Math.round(recipient.amount * 0.75) : 0 },
+    { label: "25%", value: recipient ? Math.round(recipient.amount * 0.25) : 0 },
+  ].map((preset) => ({ ...preset, active: Boolean(recipient) && amountMinor === preset.value && preset.value > 0 }));
   const settlements = snapshot.settlements.flatMap((group) => group.records || []);
   const paidSettlements = settlements.filter((item) => item.status === "paid");
   const selectedGroupRecords = recipient
@@ -136,7 +148,7 @@ export default function SettleUp() {
         getUserId(record.fromUser) === userId && getUserId(record.toUser) === recipient.peerId
       )
     : [];
-  const currencyBadge = recipient ? `Currency: ${recipient.currency}` : "Currency: —";
+  const currencyBadge = `Currency: ${fallbackCurrency}`;
   const tabBadge = (tab) => tab.id === "pending"
     ? settlements.filter((item) => ["pending", "requested"].includes(item.status)).length
     : tab.badge;
@@ -205,16 +217,16 @@ export default function SettleUp() {
                 ) : (
                   <div className="bg-surface-container p-6 rounded-2xl text-sm text-on-surface-variant text-center">{isLoading ? "Loading payable balances…" : "You have no outgoing balances to settle."}</div>
                 )}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                  <span className="font-label-caps text-[10px] text-on-surface-variant uppercase shrink-0 mr-1">Other Unsettled:</span>
+                <div className="flex flex-wrap items-center gap-2 pb-1">
+                  <span className="font-label-caps text-[10px] text-on-surface-variant uppercase shrink-0 px-1 py-1.5 leading-none">Other Unsettled:</span>
                   {outgoing.filter((item) => item.id !== recipient?.id).map((item) => (
-                    <button key={item.id} type="button" onClick={() => chooseRecipient(item.id)} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container transition-all shrink-0">
+                    <button key={item.id} type="button" onClick={() => chooseRecipient(item.id)} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container transition-all shrink-0 leading-none">
                       <span className={`w-6 h-6 rounded-full flex items-center justify-center font-label-caps text-[10px] font-bold shrink-0 ${PALETTES[item.name.length % PALETTES.length]}`}>{getBalanceInitials(item.name)}</span>
                       <span className="text-xs font-semibold text-on-surface">{item.name}</span>
                       <span className="font-label-caps text-[10px] text-tertiary font-bold">−{formatBalanceMoney(item.amount, item.currency)}</span>
                     </button>
                   ))}
-                  {outgoing.length === 0 && <span className="text-xs text-on-surface-variant">No other balances</span>}
+                  {outgoing.length === 0 && <span className="px-3 py-1.5 rounded-full bg-surface-container-low text-xs text-on-surface-variant leading-none whitespace-nowrap">No other balances</span>}
                 </div>
               </div>
 
@@ -225,13 +237,13 @@ export default function SettleUp() {
                 </div>
                 <div className="bg-surface-container-low rounded-2xl p-6 flex flex-col items-center justify-center text-center">
                   <div className="flex items-baseline justify-center gap-2">
-                    <span className="text-xs text-primary font-extrabold select-none">{recipient?.currency || "—"}</span>
+                    <span className="text-xs text-primary font-extrabold select-none">{fallbackCurrency}</span>
                     <input className="w-40 sm:w-56 bg-transparent text-center text-[32px] font-extrabold font-mono text-on-surface focus:outline-none tracking-tight" inputMode="decimal" type="number" min="0" max={recipient ? recipient.amount / 100 : undefined} step="0.01" value={amount} disabled={!recipient || isSaving} onChange={(event) => setAmount(event.target.value)} />
                   </div>
                   <div className="flex items-center gap-1.5 mt-2"><span className="w-2 h-2 rounded-full bg-primary-container shrink-0" /><span className="text-xs text-on-surface-variant">{recipient ? `Records up to the open balance in ${recipient.groupName}.` : "Select an outgoing balance to continue."}</span></div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {presets.map((preset) => <button key={preset.label} type="button" onClick={() => choosePreset(preset.value)} disabled={!recipient || isSaving} className={`p-2.5 rounded-xl text-center flex flex-col items-center gap-0.5 transition-all active:scale-95 disabled:opacity-50 ${preset.active ? "bg-primary text-on-primary font-bold shadow-sm" : "bg-surface-container hover:bg-surface-container-high text-on-surface"}`}><span className={`text-xs ${preset.active ? "text-on-primary" : "text-on-surface-variant"}`}>{preset.label}</span><span className="text-xs font-extrabold font-mono">{recipient ? formatBalanceMoney(preset.value, recipient.currency) : "—"}</span></button>)}
+                  {presets.map((preset) => <button key={preset.label} type="button" onClick={() => choosePreset(preset.value)} disabled={!recipient || isSaving} className={`p-2.5 rounded-xl text-center flex flex-col items-center gap-0.5 transition-all active:scale-95 disabled:opacity-50 ${preset.active ? "bg-primary text-on-primary font-bold shadow-sm" : "bg-surface-container hover:bg-surface-container-high text-on-surface"}`}><span className={`text-xs ${preset.active ? "text-on-primary" : "text-on-surface-variant"}`}>{preset.label}</span><span className="text-xs font-extrabold font-mono">{formatBalanceMoney(preset.value, fallbackCurrency)}</span></button>)}
                 </div>
 
                 <div className="flex flex-col gap-2 pt-1">
@@ -252,17 +264,28 @@ export default function SettleUp() {
               </div>
 
               <div className="bg-surface-container-lowest rounded-3xl p-5 border border-surface-container shadow-sm flex flex-col gap-4">
-                <div className="flex items-center justify-between gap-2 flex-wrap"><span className="font-title-md text-[15px] text-on-surface font-semibold flex items-center gap-2"><span className="material-symbols-outlined text-primary text-[20px]">account_balance_wallet</span>Payment Tracking</span><span className="text-xs text-primary font-bold flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">edit_note</span>Manual ledger entry</span></div>
+                <div className="flex items-center justify-between gap-2 flex-wrap"><span className="font-title-md text-[15px] text-on-surface font-semibold flex items-center gap-2"><span className="material-symbols-outlined text-primary text-[20px]">account_balance_wallet</span>Payment Tracking</span><span className="text-xs text-primary font-bold flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">{trackMode === "record" ? "edit_note" : "account_balance"}</span>{trackLabel}</span></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div className="relative flex flex-col justify-between gap-3 p-4 rounded-2xl bg-surface-container ring-1 ring-primary/30 shadow-sm">
-                    <div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2.5 min-w-0"><div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-primary-fixed text-on-primary-fixed"><span className="material-symbols-outlined text-[20px]">receipt_long</span></div><div className="min-w-0"><span className="font-title-md text-[15px] font-bold text-on-surface block">Record as paid</span><span className="font-label-caps text-[10px] uppercase font-bold tracking-wider block text-primary">No payment provider</span></div></div><input type="radio" name="payment_rail" checked readOnly className="w-4 h-4 accent-primary shrink-0" /></div>
+                  <label className={`relative flex flex-col justify-between gap-3 p-4 rounded-2xl cursor-pointer transition-all ${trackMode === "record" ? "bg-surface-container ring-1 ring-primary/30 shadow-sm" : "bg-surface-container-lowest border border-surface-container hover:bg-surface-container"}`}>
+                    <div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2.5 min-w-0"><div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-primary-fixed text-on-primary-fixed"><span className="material-symbols-outlined text-[20px]">receipt_long</span></div><div className="min-w-0"><span className="font-title-md text-[15px] font-bold text-on-surface block">Record as paid</span><span className="font-label-caps text-[10px] uppercase font-bold tracking-wider block text-primary">No payment provider</span></div></div><input type="radio" name="payment_rail" checked={trackMode === "record"} onChange={() => setTrackMode("record")} className="w-4 h-4 accent-primary shrink-0" /></div>
                     <p className="text-xs text-on-surface-variant">Use only after you have completed the transfer outside Tabsy. This action records the settlement; it does not send money.</p>
-                  </div>
-                  <div className="relative flex flex-col justify-between gap-3 p-4 rounded-2xl bg-surface-container-lowest border border-surface-container shadow-sm">
-                    <div className="flex items-start gap-2.5"><div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-secondary-fixed text-on-secondary-fixed"><span className="material-symbols-outlined text-[20px]">account_balance</span></div><div className="min-w-0"><span className="font-title-md text-[15px] font-bold text-on-surface block">External transfer</span><span className="font-label-caps text-[10px] uppercase font-bold tracking-wider block text-on-surface-variant">Handled by you</span></div></div>
+                  </label>
+                  <label className={`relative flex flex-col justify-between gap-3 p-4 rounded-2xl cursor-pointer transition-all ${trackMode === "external" ? "bg-surface-container ring-1 ring-secondary/40 shadow-sm" : "bg-surface-container-lowest border border-surface-container hover:bg-surface-container"}`}>
+                    <div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2.5 min-w-0"><div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-secondary-fixed text-on-secondary-fixed"><span className="material-symbols-outlined text-[20px]">account_balance</span></div><div className="min-w-0"><span className="font-title-md text-[15px] font-bold text-on-surface block">External transfer</span><span className="font-label-caps text-[10px] uppercase font-bold tracking-wider block text-on-surface-variant">Handled by you</span></div></div><input type="radio" name="payment_rail" checked={trackMode === "external"} onChange={() => setTrackMode("external")} className="w-4 h-4 accent-primary shrink-0" /></div>
                     <p className="text-xs text-on-surface-variant">Choose any method outside the app, then return here to record it.</p>
-                  </div>
+                  </label>
                 </div>
+                {trackMode === "external" && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-surface-container">
+                    <span className="font-label-caps text-[10px] text-on-surface-variant uppercase w-full sm:w-auto sm:mr-1">Transfer method:</span>
+                    {TRACK_METHODS.map((m) => (
+                      <button key={m.id} type="button" onClick={() => setExtMethod(m.id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${extMethod === m.id ? "bg-secondary text-white shadow-sm" : "bg-surface-container hover:bg-surface-container-high text-on-surface"}`}>
+                        <span className="material-symbols-outlined text-[15px]">{m.icon}</span>
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="bg-surface-container-lowest rounded-3xl p-5 border border-surface-container shadow-sm flex flex-col gap-2">
@@ -288,8 +311,8 @@ export default function SettleUp() {
               <div className="bg-surface-container-lowest rounded-3xl p-5 border border-surface-container shadow-sm flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap"><span className="font-title-md text-[15px] text-on-surface font-bold flex items-center gap-2"><span className="material-symbols-outlined text-primary text-[20px]">balance</span>Ledger Preview</span><span className="font-label-caps text-[10px] bg-primary-fixed text-on-primary-fixed px-2.5 py-1 rounded-full font-bold shrink-0">Calculated from selection</span></div>
                 <div className="grid grid-cols-2 gap-3 bg-surface-container-low p-3.5 rounded-2xl">
-                  <div className="flex flex-col p-2.5 rounded-xl bg-surface-container-lowest min-w-0"><span className="font-label-caps text-[10px] text-on-surface-variant uppercase font-semibold">Prior Balance</span><span className="text-base font-extrabold font-mono text-tertiary mt-1 break-words">{recipient ? `−${formatBalanceMoney(recipient.amount, recipient.currency)}` : "—"}</span><span className="text-xs text-on-surface-variant mt-0.5">Open amount</span></div>
-                  <div className="flex flex-col p-2.5 rounded-xl bg-primary-fixed/40 min-w-0"><span className="font-label-caps text-[10px] text-on-primary-fixed-variant uppercase font-semibold">After this record</span><span className="text-base font-extrabold font-mono text-primary mt-1 break-words">{recipient ? formatBalanceMoney(remainingBalance, recipient.currency) : "—"}</span><span className="text-xs text-on-primary-fixed font-medium mt-0.5">Estimated remaining</span></div>
+                  <div className="flex flex-col p-2.5 rounded-xl bg-surface-container-lowest min-w-0"><span className="font-label-caps text-[10px] text-on-surface-variant uppercase font-semibold">Prior Balance</span><span className="text-base font-extrabold font-mono text-tertiary mt-1 break-words">{recipient ? `−${formatBalanceMoney(recipient.amount, recipient.currency)}` : formatBalanceMoney(0, fallbackCurrency)}</span><span className="text-xs text-on-surface-variant mt-0.5">{recipient ? "Open amount" : "No balance selected yet"}</span></div>
+                  <div className="flex flex-col p-2.5 rounded-xl bg-primary-fixed/40 min-w-0"><span className="font-label-caps text-[10px] text-on-primary-fixed-variant uppercase font-semibold">After this record</span><span className="text-base font-extrabold font-mono text-primary mt-1 break-words">{recipient ? formatBalanceMoney(remainingBalance, recipient.currency) : formatBalanceMoney(0, fallbackCurrency)}</span><span className="text-xs text-on-primary-fixed font-medium mt-0.5">{recipient ? "Estimated remaining" : "Updates when a balance is selected"}</span></div>
                 </div>
                 <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface-container"><div className="flex items-center gap-2.5 min-w-0"><div className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[18px]">receipt_long</span></div><div className="min-w-0"><span className="text-sm font-bold text-on-surface block">Settlement history</span><span className="text-xs text-on-surface-variant block">{paidSettlements.length} paid records in your groups</span></div></div><Link to="/settlement-history" className="text-sm font-bold text-primary shrink-0">View</Link></div>
                 <div className="flex flex-col gap-1.5 pt-1"><div className="flex items-center justify-between gap-2 font-label-caps text-[10px] uppercase text-on-surface-variant"><span className="break-words">Recorded status</span><span className="text-primary font-bold shrink-0">{recipient ? "Ready to record" : "No balance selected"}</span></div><div className="w-full h-10 rounded-lg bg-surface-container-low flex items-center px-3"><span className="text-xs text-on-surface-variant">{recipient ? `${recipient.groupName} · ${recipient.currency}` : "Choose an outgoing group balance to preview."}</span></div></div>
@@ -301,10 +324,10 @@ export default function SettleUp() {
                 <div className="flex items-center justify-between gap-2 flex-wrap"><div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-primary-container" /><span className="font-title-md text-[15px] font-bold text-on-surface">Settlement Record Preview</span></div><span className="font-mono text-xs text-on-surface-variant shrink-0">{recipient ? recipient.groupName : "No selection"}</span></div>
                 <div className="flex flex-col gap-2.5 py-2">
                   <PreviewRow label="Payer" value={user?.name || "You"} />
-                  <PreviewRow label="Recipient" value={recipient?.name || "—"} />
-                  <PreviewRow label="Group" value={recipient?.groupName || "—"} />
-                  <PreviewRow label="Amount" value={formatBalanceMoney(amountMinor, recipient?.currency || "INR")} />
-                  <PreviewRow label="Record type" value="Manual · already paid outside Tabsy" />
+                  <PreviewRow label="Recipient" value={recipient?.name || "Not selected"} />
+                  <PreviewRow label="Group" value={recipient?.groupName || "Not selected"} />
+                  <PreviewRow label="Amount" value={formatBalanceMoney(amountMinor, fallbackCurrency)} />
+                  <PreviewRow label="Record type" value={trackMode === "record" ? "Manual · already paid outside Tabsy" : `${trackMethodMeta(extMethod).label} · external transfer`} />
                   <PreviewRow label="Prepared at" value={new Date().toLocaleString()} />
                 </div>
                 <div className="pt-3 flex flex-col items-center gap-2 bg-surface-container-low p-4 rounded-2xl text-center">
