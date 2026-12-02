@@ -7,7 +7,7 @@ Tabsy is a collaborative expense-splitting and settlement platform. It helps gro
 - **Frontend**: React 19, Vite 8, Tailwind CSS 4, React Router 7
 - **Backend**: Node.js (Express) — see `backend/`
 - **Icons**: Material Symbols Outlined
-- **Fonts**: Plus Jakarta Sans, Inter
+- **Fonts**: Plus Jakarta Sans,  Inter
 
 ## Project Structure
 
