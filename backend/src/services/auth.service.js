@@ -11,6 +11,7 @@ const {
   verifyRefreshToken,
 } = require("../utils/token");
 const { OAuth2Client } = require("google-auth-library");
+const { generateDiceBearAvatar } = require("../utils/avatar");
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -39,13 +40,15 @@ const loginWithGoogle = async (credential) => {
     if (user) {
       user.oauth.googleId = googleId;
       if (picture && !user.avatarUrl) user.avatarUrl = picture;
+      else if (!user.avatarUrl) user.avatarUrl = generateDiceBearAvatar(email);
       await user.save();
     } else {
+      const avatarUrl = picture || generateDiceBearAvatar(email);
       user = await User.create({
         name,
         email,
         "oauth.googleId": googleId,
-        avatarUrl: picture,
+        avatarUrl,
         emailVerified: true,
       });
     }
@@ -75,11 +78,15 @@ const register = async ({ name, email, password, currency }) => {
   const salt = await bcrypt.genSalt(10);
   const passwordHash = await bcrypt.hash(password, salt);
 
+  // Generate DiceBear avatar for new users
+  const avatarUrl = generateDiceBearAvatar(email);
+
   const user = new User({
     name,
     email,
     passwordHash,
     currency: currency ? currency.toUpperCase() : "INR",
+    avatarUrl,
     refreshTokens: [],
   });
 
