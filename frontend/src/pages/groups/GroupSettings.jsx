@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import GroupHeader from "../../components/layout/GroupHeader";
+import { groupService } from "../../services";
 
 const SPLIT_POLICIES = [
   {
@@ -59,6 +60,8 @@ const SIM_MEMBERS = [
 
 export default function GroupSettings() {
   const navigate = useNavigate();
+  const locationState = useLocation();
+  const groupId = locationState.state?.groupId;
   const [activePolicy, setActivePolicy] = useState("equal");
   const [simMode, setSimMode] = useState("equal");
   const [simAmount, setSimAmount] = useState(360);
@@ -68,15 +71,44 @@ export default function GroupSettings() {
   const [approvalToggle, setApprovalToggle] = useState(true);
   const [lockToggle, setLockToggle] = useState(true);
   const [toast, setToast] = useState(null);
+  const [savingPolicy, setSavingPolicy] = useState(false);
+
+  useEffect(() => {
+    if (!groupId) return;
+    groupService
+      .get(groupId)
+      .then((group) => {
+        if (group?.splitModel) setActivePolicy(group.splitModel === "equal" ? "equal" : group.splitModel);
+        if (group?.receiptMandatory !== undefined) setReceiptToggle(Boolean(group.receiptMandatory));
+        if (group?.requireApproval !== undefined) setApprovalToggle(Boolean(group.requireApproval));
+        if (group?.freezeLedger !== undefined) setLockToggle(!Boolean(group.freezeLedger));
+      })
+      .catch(() => {});
+  }, [groupId]);
 
   function showToast(title, body) {
     setToast({ title, body });
     setTimeout(() => setToast(null), 3000);
   }
 
-  function handlePolicySelect(id) {
+  async function handlePolicySelect(id) {
+    if (!groupId) {
+      setActivePolicy(id);
+      showToast("Default Split Updated", `Local preview changed to ${id.toUpperCase()}`);
+      return;
+    }
+    setSavingPolicy(true);
     setActivePolicy(id);
-    showToast("Default Split Updated", `Group default policy changed to: ${id.toUpperCase()}`);
+    try {
+      await groupService.update(groupId, {
+        splitModel: id === "percent" ? "percentage" : id === "weighted" ? "weighted" : "equal",
+      });
+      showToast("Default Split Updated", `Group default policy changed to: ${id.toUpperCase()}`);
+    } catch (error) {
+      showToast("Could not save policy", error?.response?.data?.message || "Try again.");
+    } finally {
+      setSavingPolicy(false);
+    }
   }
 
   function calculateShares() {

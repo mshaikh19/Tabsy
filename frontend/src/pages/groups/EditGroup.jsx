@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import GroupHeader from "../../components/layout/GroupHeader";
 import GroupMap from "../../components/GroupMap";
 import EmojiPicker from "../../components/EmojiPicker";
+import { groupService } from "../../services";
 
 const ICONS = [
   { icon: "❄️", name: "Snowflake", tint: "Mint" },
@@ -129,6 +130,8 @@ function QrGlyph({ className, plain = false }) {
 
 export default function EditGroup() {
   const navigate = useNavigate();
+  const locationState = useLocation();
+  const groupId = locationState.state?.groupId;
   const [groupName, setGroupName] = useState("Tahoe Ski Weekend");
   const [selectedIcon, setSelectedIcon] = useState(ICONS[0]);
   const [customOpen, setCustomOpen] = useState(false);
@@ -155,6 +158,42 @@ export default function EditGroup() {
   const [passcode, setPasscode] = useState("8492");
   const [coords, setCoords] = useState({ lat: 39.148, lon: -120.236 });
   const [toast, setToast] = useState(null);
+  const [loading, setLoading] = useState(Boolean(groupId));
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!groupId) {
+      setLoading(false);
+      return;
+    }
+    let mounted = true;
+    groupService
+      .get(groupId)
+      .then((group) => {
+        if (!mounted || !group) return;
+        setGroupName(group.name || "Untitled Group");
+        setSelectedIcon(ICONS.find((item) => item.icon === group.icon) || ICONS[0]);
+        setCategory(group.category || CATEGORIES[0]);
+        setLocation(group.location || "");
+        setNotes(group.description || "");
+        setCurrency(group.currency || "INR");
+        setPrivacy(group.privacy === "admin-only" ? "private" : "public");
+        setTags(Array.isArray(group.tags) ? group.tags : []);
+        setCoords(group.coords || { lat: null, lon: null });
+        setPasscode(group.passcode || "");
+        if (group.startDate) setStartDate(new Date(group.startDate).toISOString().slice(0, 10));
+        if (group.endDate) setEndDate(new Date(group.endDate).toISOString().slice(0, 10));
+      })
+      .catch((error) => {
+        if (mounted) showToast("Could not load group", error?.response?.data?.message || "Try again.");
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [groupId]);
 
   function showToast(title, body) {
     setToast({ title, body });
@@ -239,10 +278,36 @@ export default function EditGroup() {
               <button
                 className="px-5 py-2 rounded-full bg-primary hover:bg-primary-container text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition-all"
                 type="button"
-                onClick={() => {
-                  showToast("Changes Published Successfully", `${previewName} updated and synced across all 6 members.`);
-                  navigate("/group-details");
-                  window.scrollTo({ top: 0, behavior: "instant" });
+                disabled={saving || loading}
+                onClick={async () => {
+                  if (!groupId) {
+                    showToast("Changes cannot be published", "Open this page from a live group.");
+                    return;
+                  }
+                  setSaving(true);
+                  try {
+                    await groupService.update(groupId, {
+                      name: previewName,
+                      icon: selectedIcon.icon,
+                      category,
+                      description: notes,
+                      location,
+                      coords,
+                      currency,
+                      tags,
+                      privacy: privacy === "private" ? "admin-only" : "public",
+                      passcode,
+                      startDate: /^\d{4}-\d{2}-\d{2}$/.test(startDate) ? startDate : undefined,
+                      endDate: /^\d{4}-\d{2}-\d{2}$/.test(endDate) ? endDate : undefined,
+                    });
+                    showToast("Changes Published Successfully", `${previewName} updated and synced.`);
+                    navigate("/group-details", { state: { groupId } });
+                    window.scrollTo({ top: 0, behavior: "instant" });
+                  } catch (error) {
+                    showToast("Could not publish changes", error?.response?.data?.message || "Try again.");
+                  } finally {
+                    setSaving(false);
+                  }
                 }}
               >
                 <span className="material-symbols-outlined text-[18px]">bolt</span>
