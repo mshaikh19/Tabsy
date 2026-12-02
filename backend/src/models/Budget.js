@@ -18,6 +18,15 @@ const budgetSchema = new mongoose.Schema(
       required: [true, "Month in YYYY-MM format is required"],
       match: [/^\d{4}-(0[1-9]|1[0-2])$/, "Month must be in YYYY-MM format"],
     },
+    currency: {
+      type: String,
+      required: true,
+      uppercase: true,
+      trim: true,
+      minlength: 3,
+      maxlength: 3,
+      default: "INR",
+    },
     limit: {
       type: Number,
       required: [true, "Budget limit is required"],

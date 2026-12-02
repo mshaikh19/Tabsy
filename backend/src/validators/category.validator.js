@@ -20,7 +20,64 @@ const updateCategorySchema = {
   }),
 };
 
+const categorySettingsQuerySchema = {
+  query: z.object({
+    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Month must be in YYYY-MM format"),
+    currency: z.string().length(3).transform((value) => value.toUpperCase()),
+  }),
+};
+
+const categoryIdParamsSchema = {
+  params: z.object({
+    categoryId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid Category ID format"),
+  }),
+};
+
+const upsertCategoryBudgetSchema = {
+  ...categoryIdParamsSchema,
+  body: z.object({
+    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Month must be in YYYY-MM format"),
+    currency: z.string().length(3).transform((value) => value.toUpperCase()),
+    limit: z.number().int().positive("Budget must be greater than zero"),
+  }),
+};
+
+const deleteCategoryBudgetSchema = {
+  ...categoryIdParamsSchema,
+  query: z.object({
+    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Month must be in YYYY-MM format"),
+    currency: z.string().length(3).transform((value) => value.toUpperCase()),
+  }),
+};
+
+const upsertCategorySplitRuleSchema = {
+  ...categoryIdParamsSchema,
+  body: z.object({
+    splitMode: z.enum(["equal", "weighted", "itemized", "percentage"]),
+    allowOptOut: z.boolean(),
+  }),
+};
+
+const createMerchantCategoryRuleSchema = {
+  body: z.object({
+    keyword: z.string().trim().min(1).max(100),
+    categoryId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid Category ID format"),
+  }),
+};
+
+const merchantRuleIdParamsSchema = {
+  params: z.object({
+    ruleId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid rule ID format"),
+  }),
+};
+
 module.exports = {
   createCategorySchema,
   updateCategorySchema,
+  categorySettingsQuerySchema,
+  upsertCategoryBudgetSchema,
+  deleteCategoryBudgetSchema,
+  upsertCategorySplitRuleSchema,
+  createMerchantCategoryRuleSchema,
+  merchantRuleIdParamsSchema,
 };
