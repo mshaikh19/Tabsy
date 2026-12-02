@@ -67,6 +67,16 @@ export const authService = {
     return data.data;
   },
 
+  async resendVerification() {
+    const { data } = await API.post("/auth/resend-verification");
+    return data.data;
+  },
+
+  async deleteAccount() {
+    const { data } = await API.delete("/auth/me");
+    return data.data;
+  },
+
   current() {
     return getStoredUser();
   },

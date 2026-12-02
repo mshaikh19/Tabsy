@@ -44,6 +44,12 @@ const updatePreferences = async (userId, prefs) => {
       ...prefs.notificationPreferences,
     };
   }
+  if (prefs.privacySettings) {
+    user.privacySettings = {
+      ...user.privacySettings,
+      ...prefs.privacySettings,
+    };
+  }
   await user.save();
   return user.toJSON();
 };

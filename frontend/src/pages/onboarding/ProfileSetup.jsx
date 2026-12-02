@@ -52,22 +52,31 @@ export default function ProfileSetup() {
 
   const handleNext = async () => {
     const draft = { avatarEmoji, avatarImage, displayName, handle, currency };
+    const previousDraft = JSON.parse(localStorage.getItem("tabsyProfileDraft") || "{}");
+    Object.assign(draft, previousDraft);
+    draft.avatarEmoji = avatarEmoji;
+    draft.avatarImage = avatarImage;
+    draft.displayName = displayName;
+    draft.handle = handle;
+    draft.currency = currency;
+    draft.avatarUrl = avatarImage ? null : avatarEmoji;
+    draft.avatarEmoji = avatarImage ? "🥑" : "dicebear";
     localStorage.setItem("tabsyProfileDraft", JSON.stringify(draft));
     const stored = JSON.parse(localStorage.getItem("tabsy_user") || "null");
     if (stored) {
-      const avatarToSave = avatarImage || avatarEmoji || avatarUrl(stored.email || stored.name || stored.handle);
       try {
-        const updated = await userService.updateProfile(stored.id || stored._id, {
+        const updated = await userService.updateProfile({
           name: displayName || stored.name,
           handle: handle || stored.handle,
           currency: currency || stored.currency,
-          avatarUrl: avatarToSave,
+          avatarEmoji: avatarImage ? stored.avatarEmoji || "🥑" : "dicebear",
+          avatarUrl: avatarImage ? undefined : avatarEmoji,
         });
-        const merged = { ...stored, ...updated, name: updated.name || stored.name, handle: updated.handle || stored.handle, currency: updated.currency || stored.currency, avatarUrl: updated.avatarUrl || avatarToSave };
+        const merged = { ...stored, ...updated, name: updated.name || stored.name, handle: updated.handle || stored.handle, currency: updated.currency || stored.currency };
         setStoredUser(merged);
         setUser(merged);
       } catch {
-        stored.avatarUrl = avatarToSave;
+        stored.avatarEmoji = avatarEmoji;
         if (displayName) stored.name = displayName;
         if (handle) stored.handle = handle;
         if (currency) stored.currency = currency;

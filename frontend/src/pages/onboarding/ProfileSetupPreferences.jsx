@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { setStoredUser } from "../../services/api";
+import { userService } from "../../services";
 
 const SPLIT_MODES = [
   { key: "equal", emoji: "⚖️", title: "Split Equally (1/N)", text: "Quick & democratic. Everyone covers identical portions." },
@@ -9,6 +12,7 @@ const SPLIT_MODES = [
 
 export default function ProfileSetupPreferences() {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
   const [splitMode, setSplitMode] = useState("equal");
   const [notifications, setNotifications] = useState({
     expense: true,
@@ -16,14 +20,42 @@ export default function ProfileSetupPreferences() {
     recap: false,
   });
   const [launching, setLaunching] = useState(false);
+  const [error, setError] = useState("");
 
   const toggleNotification = (key) => {
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
+    if (launching) return;
     setLaunching(true);
-    setTimeout(() => navigate("/dashboard"), 600);
+    setError("");
+
+    try {
+      const draft = JSON.parse(localStorage.getItem("tabsyProfileDraft") || "{}");
+      const stored = JSON.parse(localStorage.getItem("tabsy_user") || "null");
+      const updated = await userService.completeOnboarding({
+        useCases: draft.useCases || [],
+        avatarEmoji: draft.avatarEmoji || "🥑",
+        avatarUrl: draft.avatarImage ? undefined : draft.avatarUrl || undefined,
+        displayName: draft.displayName || stored?.name,
+        handle: draft.handle || stored?.handle,
+        currency: draft.currency || stored?.currency || "INR",
+        defaultSplitMode: splitMode,
+        notificationPreferences: notifications,
+      });
+      const merged = { ...stored, ...updated };
+      setStoredUser(merged);
+      setUser(merged);
+      localStorage.removeItem("tabsyProfileDraft");
+      navigate("/dashboard");
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+        "Could not save your preferences. Please try again.",
+      );
+      setLaunching(false);
+    }
   };
 
   return (
@@ -198,6 +230,12 @@ export default function ProfileSetupPreferences() {
                 </span>
               </button>
             </div>
+
+            {error && (
+              <p role="alert" className="text-sm text-red-600 text-center">
+                {error}
+              </p>
+            )}
           </div>
 
           <div className="mt-space-sm flex items-center justify-center gap-2 text-center text-on-surface-variant font-body-sm text-body-sm">
