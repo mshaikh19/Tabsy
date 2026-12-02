@@ -1,284 +1,556 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import GroupHeader from "../../components/layout/GroupHeader";
+import { useAuth } from "../../context/AuthContext";
+import { groupService } from "../../services";
 
-const CATEGORIES = [
-  {
-    id: "lodging",
-    label: "Lodging & Chalet",
-    pct: 49.4,
-    amount: 135290,
-    slips: 2,
-    color: "bg-secondary-fixed",
-    icon: "cabin",
-    bar: "bg-secondary-container",
-  },
-  {
-    id: "lift",
-    label: "Lift Passes & Gear",
-    pct: 29.7,
-    amount: 81340,
-    slips: 2,
-    color: "bg-primary-fixed",
-    icon: "downhill_skiing",
-    bar: "bg-primary-container",
-  },
-  {
-    id: "dining",
-    label: "Food & Hot Drinks",
-    pct: 18.2,
-    amount: 49800,
-    slips: 3,
-    color: "bg-tertiary-fixed",
-    icon: "restaurant",
-    bar: "bg-tertiary-container",
-  },
-  {
-    id: "transit",
-    label: "Highway Transit & Fuel",
-    pct: 8.2,
-    amount: 22410,
-    slips: 1,
-    color: "bg-surface-container-high",
-    icon: "directions_car",
-    bar: "bg-surface-container-highest",
-  },
+const HIGH_AMOUNT = 830000;
+const CATEGORY_STYLES = [
+  { color: "bg-secondary-fixed", bar: "bg-secondary-container" },
+  { color: "bg-primary-fixed", bar: "bg-primary-container" },
+  { color: "bg-tertiary-fixed", bar: "bg-tertiary-container" },
+  { color: "bg-surface-container-high", bar: "bg-surface-container-highest" },
+];
+const PARTICIPANT_STYLES = [
+  "bg-primary-container text-on-primary-container",
+  "bg-secondary-fixed text-on-secondary-fixed",
+  "bg-tertiary-fixed text-on-tertiary-fixed",
+  "bg-surface-container-high text-on-surface",
 ];
 
-const MILESTONES = [
-  {
-    id: 1,
-    date: "FEB 18 • 11:20 AM",
-    title: "Chalet cleaning fee confirmed",
-    desc: "6-member split finalized at ₹2,490/person",
-    color: "bg-primary-container",
-  },
-  {
-    id: 2,
-    date: "FEB 17 • 08:45 PM",
-    title: "Rental tune-up pair settled",
-    desc: "2 members opt-in: Marco R. & Leo K.",
-    color: "bg-secondary-container",
-  },
-  {
-    id: 3,
-    date: "FEB 15 • 07:10 AM",
-    title: "Heavenly Lift tickets locked",
-    desc: "Alex Morgan fronted full group pass",
-    color: "bg-primary",
-  },
-  {
-    id: 4,
-    date: "FEB 14 • 03:00 PM",
-    title: "Genesis Group Initialized",
-    desc: "6 members joined, rules set to zero-fee instant",
-    color: "bg-outline-variant",
-  },
-];
+const getId = (value) => String(value?._id || value?.id || value || "");
+const getCurrency = (value) => String(value || "INR").toUpperCase();
 
-const PARTICIPANTS = [
-  {
-    initials: "AM",
-    name: "Alex Morgan (You)",
-    actions: 5,
-    fronted: 85075,
-    highlight: true,
-    avatar: "bg-primary-container text-on-primary-container",
-  },
-  {
-    initials: "MR",
-    name: "Marco Rossi",
-    actions: 4,
-    fronted: 120350,
-    highlight: false,
-    avatar: "bg-secondary-fixed text-on-secondary-fixed",
-  },
-  {
-    initials: "LK",
-    name: "Leo Kim",
-    actions: 3,
-    fronted: 30710,
-    highlight: false,
-    avatar: "bg-tertiary-fixed text-on-tertiary-fixed",
-  },
-  {
-    initials: "SZ",
-    name: "Sarah Zhang",
-    actions: 2,
-    fronted: 17845,
-    highlight: false,
-    avatar: "bg-surface-container-high text-on-surface",
-  },
-];
+const formatMoney = (amount, currency = "INR") => {
+  const major = (Number(amount) || 0) / 100;
+  try {
+    return major.toLocaleString("en-IN", {
+      style: "currency",
+      currency: getCurrency(currency),
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  } catch {
+    return `${getCurrency(currency)} ${major.toFixed(2)}`;
+  }
+};
 
-const ACTIVITY_ITEMS = [
-  {
-    id: 1,
-    dateGroup: "today",
-    dateLabel: "Today • Tuesday, Feb 18",
-    subLabel: "Checkout Day",
-    items: [
-      {
-        id: 1,
-        title: "Chalet Deep Clean & Linen Fee",
-        desc: "Paid by Marco Rossi • Split equally 6 ways",
-        amount: 14940,
-        yourShare: -2490,
-        category: "Lodging",
-        icon: "cleaning_services",
-        iconColor: "bg-secondary-fixed text-on-secondary-fixed",
-        slip: "Slip #TH-08",
-        ocrVerified: true,
-        members: ["AM", "MR", "SZ", "+3"],
-        audited: true,
-      },
-    ],
-  },
-  {
-    id: 2,
-    dateGroup: "yesterday",
-    dateLabel: "Yesterday • Monday, Feb 17",
-    subLabel: "Slopes & Evening",
-    items: [
-      {
-        id: 3,
-        title: "Fireside Artisan Hot Cocoa & Pastries",
-        desc: "Paid by Alex Morgan (You) • Split 6 ways",
-        amount: 3735,
-        yourShare: 3112.5,
-        category: "Dining",
-        icon: "coffee",
-        iconColor: "bg-tertiary-fixed text-on-tertiary-fixed",
-        missingReceipt: true,
-      },
-      {
-        id: 4,
-        title: "Board Wax & Edge Tune-Up",
-        desc: "Paid by Leo Kim • Custom 2-way split",
-        amount: 13280,
-        yourShare: 0,
-        category: "Lift Passes",
-        icon: "snowboarding",
-        iconColor: "bg-primary-fixed text-on-primary-fixed-variant",
-        customShares: true,
-        splitDesc: "Leo Kim (₹6,640) & Marco Rossi (₹6,640)",
-      },
-    ],
-  },
-  {
-    id: 3,
-    dateGroup: "sunday",
-    dateLabel: "Sunday • Feb 16",
-    subLabel: "Mountain Storm Day",
-    items: [
-      {
-        id: 5,
-        title: "Basecamp Woodfired Pizza & Drinks",
-        desc: "Paid by Sarah Zhang • Split equally 6 ways",
-        amount: 17845,
-        yourShare: -2973.89,
-        category: "Dining",
-        icon: "local_pizza",
-        iconColor: "bg-tertiary-fixed text-on-tertiary-fixed",
-        slipAttached: true,
-        slipMerchant: "Lake Tahoe Basecamp Co.",
-        audited: true,
-      },
-      {
-        id: 6,
-        title: "Hwy 50 Emergency Snow Chains",
-        desc: "Paid by Leo Kim • Split carpool 3 ways",
-        amount: 9130,
-        yourShare: -3043.61,
-        category: "Transit",
-        icon: "tire_repair",
-        iconColor: "bg-surface-container-high text-on-surface",
-      },
-    ],
-  },
-  {
-    id: 4,
-    dateGroup: "saturday",
-    dateLabel: "Saturday • Feb 15",
-    subLabel: "Peak Ride Day",
-    items: [
-      {
-        id: 7,
-        title: "Heavenly 2-Day Mountain Passes",
-        desc: "Paid by Alex Morgan (You) • 5 Skiers opt-in",
-        amount: 81340,
-        yourShare: 65072,
-        category: "Lift Passes",
-        icon: "confirmation_number",
-        iconColor: "bg-primary-container text-on-primary-container",
-        major: true,
-        splitNote: "Sarah opted out (snowshoed). Split across 5 riders (₹16,268/ea).",
-      },
-    ],
-  },
-  {
-    id: 5,
-    dateGroup: "friday",
-    dateLabel: "Friday • Feb 14",
-    subLabel: "Arrival & Cabin Lock",
-    items: [
-      {
-        id: 8,
-        title: "VRBO Pinecrest Ski Lodge Deposit",
-        desc: "Paid by Marco Rossi • Equal 6 ways",
-        amount: 120350,
-        yourShare: -20058.41,
-        category: "Lodging",
-        icon: "villa",
-        iconColor: "bg-secondary-fixed text-on-secondary-fixed",
-      },
-    ],
-  },
-];
+const sumByCurrency = (entries, getAmount) => {
+  const totals = new Map();
+  entries.forEach((entry) => {
+    const currency = getCurrency(entry.currency);
+    const amount = Number(getAmount(entry)) || 0;
+    totals.set(currency, (totals.get(currency) || 0) + amount);
+  });
+  return [...totals.entries()]
+    .map(([currency, amount]) => ({ currency, amount }))
+    .sort((a, b) => a.currency.localeCompare(b.currency));
+};
 
-const RECEIPTS = [
-  { id: 1, merchant: "Grocery Mart", amount: 17845, alt: "Paper receipt from Lake Tahoe Mountain Supermarket" },
-  { id: 2, merchant: "Heavenly Ski", amount: 81340, alt: "Digital lift pass invoice for Heavenly Mountain Resort" },
-  { id: 3, merchant: "Shell Gas", amount: 9130, alt: "Gas station receipt from Shell Truck Stop" },
-  { id: 4, merchant: "VRBO Lodge", amount: 120350, alt: "Booking confirmation for luxury pine chalet vacation rental" },
-];
+const formatCurrencyTotals = (totals, fallbackCurrency = "INR", signed = false) => {
+  if (!totals.length) return formatMoney(0, fallbackCurrency);
+  return totals
+    .map(({ currency, amount }) => {
+      const sign = signed && amount > 0 ? "+" : signed && amount < 0 ? "−" : "";
+      return `${sign}${formatMoney(Math.abs(amount), currency)}`;
+    })
+    .join(" · ");
+};
+
+const getCategoryStyle = (category) => {
+  const value = String(category || "").toLowerCase();
+  if (value.includes("lodg")) return { ...CATEGORY_STYLES[0], icon: "villa" };
+  if (value.includes("transit") || value.includes("travel")) {
+    return { ...CATEGORY_STYLES[3], icon: "directions_car" };
+  }
+  if (value.includes("dining") || value.includes("food")) {
+    return { ...CATEGORY_STYLES[2], icon: "restaurant" };
+  }
+  if (value.includes("activity") || value.includes("entertain")) {
+    return { ...CATEGORY_STYLES[1], icon: "sports_esports" };
+  }
+  return { ...CATEGORY_STYLES[1], icon: "receipt_long" };
+};
+
+const getInitials = (name = "") =>
+  String(name || "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] || "")
+    .join("")
+    .toUpperCase() || "?";
+
+const formatDateTime = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Date unavailable"
+    : date.toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+};
+
+const formatDay = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return "Today";
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return date.toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
+};
+
+const loadAllExpenses = async (groupId) => {
+  const expenses = [];
+  let page = 1;
+  let totalPages = 1;
+
+  while (page <= totalPages) {
+    const result = await groupService.expenses(groupId, { page, limit: 100 });
+    expenses.push(...(result?.expenses || []));
+    totalPages = result?.pagination?.totalPages || 1;
+    page += 1;
+  }
+
+  return expenses;
+};
+
+const downloadFile = (filename, contents, type) => {
+  const url = URL.createObjectURL(new Blob([contents], { type }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+};
+
+const escapeCsv = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
 
 export default function GroupActivity() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const groupId = location.state?.groupId;
+  const [group, setGroup] = useState(null);
+  const [members, setMembers] = useState([]);
+  const [activities, setActivities] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [toast, setToast] = useState(null);
   const [selectedReceipt, setSelectedReceipt] = useState(null);
   const [feedFilter, setFeedFilter] = useState("expenses");
 
-  function showToast(msg, icon = "check_circle") {
-    setToast({ msg, icon });
-    setTimeout(() => setToast(null), 3000);
-  }
+  useEffect(() => {
+    if (!groupId) {
+      navigate("/groups");
+      return undefined;
+    }
 
+    let active = true;
+    const load = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const [loadedGroup, loadedMembers, activityData, loadedExpenses] =
+          await Promise.all([
+            groupService.get(groupId),
+            groupService.members(groupId),
+            groupService.activity(groupId),
+            loadAllExpenses(groupId),
+          ]);
+        if (!active) return;
+        setGroup(loadedGroup);
+        setMembers(loadedMembers || []);
+        setActivities(activityData?.items || []);
+        setExpenses(loadedExpenses);
+      } catch (loadError) {
+        if (active) {
+          setError(
+            loadError?.response?.data?.error?.message ||
+              "Failed to load group activity",
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, [groupId, navigate]);
+
+  const currency = getCurrency(group?.currency);
+  const isHighAmount = (item) =>
+    item.currency === currency && item.amount >= HIGH_AMOUNT;
+  const currentUserId = getId(user?._id || user?.id);
+  const expensesById = useMemo(
+    () => new Map(expenses.map((expense) => [getId(expense._id), expense])),
+    [expenses],
+  );
+
+  const timelineItems = useMemo(() => {
+    const linkedExpenseIds = new Set();
+    const items = activities.map((activity) => {
+      const expenseId = getId(activity.meta?.expenseId);
+      const expense = expenseId ? expensesById.get(expenseId) : null;
+      if (expenseId && expense) linkedExpenseIds.add(expenseId);
+      const isExpense = activity.type?.startsWith("expense_");
+      const payerName = expense?.paidBy?.name || "Group member";
+      const share = expense?.participants?.find(
+        (participant) => getId(participant.userId) === currentUserId,
+      );
+      const isPayer = getId(expense?.paidBy) === currentUserId;
+      const isInSplit = !!share || isPayer;
+      const impact = expense
+        ? isPayer
+          ? expense.amount - (share?.amount || 0)
+          : -(share?.amount || 0)
+        : null;
+      const categoryStyle = getCategoryStyle(expense?.category);
+      const notes = expense?.notes || "";
+      const description = expense
+        ? `${payerName} paid • ${expense.splitMode || "equal"} split${notes ? ` • ${notes}` : ""}`
+        : activity.description || activity.userId?.name || "Group activity";
+      const hasReceipt = !!(expense?.receipt?.url || expense?.receipt?.filename);
+
+      return {
+        id: getId(activity._id),
+        type: activity.type || "group_updated",
+        title: expense?.title || activity.title,
+        desc: description,
+        searchText: `${activity.title || ""} ${activity.description || ""} ${notes} ${expense?.category || ""}`,
+        amount: Number(activity.amount ?? expense?.amount) || 0,
+        currency: getCurrency(activity.currency || expense?.currency || group?.currency),
+        createdAt: activity.createdAt,
+        actorName: activity.userId?.name || payerName,
+        category: expense?.category || "",
+        splitMode: expense?.splitMode || "",
+        icon: categoryStyle.icon,
+        iconColor: `${categoryStyle.color} text-on-surface`,
+        impact,
+        isInSplit,
+        hasReceipt,
+        missingReceipt: !!expense && !hasReceipt,
+        receipt: expense?.receipt || null,
+        expenseId: expense ? getId(expense._id) : "",
+        members: (expense?.participants || [])
+          .map((participant) => {
+            const member = members.find(
+              (candidate) => candidate.id === getId(participant.userId),
+            );
+            return member?.name ? getInitials(member.name) : null;
+          })
+          .filter(Boolean)
+          .slice(0, 4),
+        feedType: isExpense
+          ? "expenses"
+          : activity.type?.startsWith("settlement")
+            ? "settles"
+            : "audit",
+      };
+    });
+
+    expenses.forEach((expense) => {
+      const id = getId(expense._id);
+      if (linkedExpenseIds.has(id)) return;
+      const paidById = getId(expense.paidBy);
+      const paidBy = members.find((member) => member.id === paidById);
+      const share = expense.participants?.find(
+        (participant) => getId(participant.userId) === currentUserId,
+      );
+      const isPayer = paidById === currentUserId;
+      const categoryStyle = getCategoryStyle(expense.category);
+      const hasReceipt = !!(expense.receipt?.url || expense.receipt?.filename);
+      items.push({
+        id: `expense-${id}`,
+        type: "expense_added",
+        title: expense.title,
+        desc: `${paidBy?.name || expense.paidBy?.name || "Group member"} paid • ${expense.splitMode || "equal"} split${expense.notes ? ` • ${expense.notes}` : ""}`,
+        searchText: `${expense.title || ""} ${expense.notes || ""} ${expense.category || ""} ${paidBy?.name || ""}`,
+        amount: Number(expense.amount) || 0,
+        currency: getCurrency(expense.currency || group?.currency),
+        createdAt: expense.createdAt || expense.expenseDate,
+        actorName: paidBy?.name || expense.paidBy?.name || "Group member",
+        category: expense.category || "",
+        splitMode: expense.splitMode || "",
+        icon: categoryStyle.icon,
+        iconColor: `${categoryStyle.color} text-on-surface`,
+        impact: isPayer
+          ? expense.amount - (share?.amount || 0)
+          : -(share?.amount || 0),
+        isInSplit: !!share || isPayer,
+        hasReceipt,
+        missingReceipt: !hasReceipt,
+        receipt: expense.receipt || null,
+        expenseId: id,
+        members: (expense.participants || [])
+          .map((participant) => {
+            const member = members.find(
+              (candidate) => candidate.id === getId(participant.userId),
+            );
+            return member?.name ? getInitials(member.name) : null;
+          })
+          .filter(Boolean)
+          .slice(0, 4),
+        feedType: "expenses",
+      });
+    });
+
+    return items.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+  }, [activities, currentUserId, expenses, expensesById, group?.currency, members]);
+
+  const totalByCurrency = useMemo(
+    () => sumByCurrency(expenses, (expense) => expense.amount),
+    [expenses],
+  );
+  const paidByCurrency = useMemo(
+    () =>
+      sumByCurrency(
+        expenses.filter((expense) => getId(expense.paidBy) === currentUserId),
+        (expense) => expense.amount,
+      ),
+    [currentUserId, expenses],
+  );
+  const consumedByCurrency = useMemo(() => {
+    const shares = [];
+    expenses.forEach((expense) => {
+      expense.participants?.forEach((participant) => {
+        if (getId(participant.userId) === currentUserId) {
+          shares.push({ currency: expense.currency, amount: participant.amount });
+        }
+      });
+    });
+    return sumByCurrency(shares, (share) => share.amount);
+  }, [currentUserId, expenses]);
+  const netByCurrency = useMemo(() => {
+    const net = new Map();
+    paidByCurrency.forEach(({ currency: code, amount }) => net.set(code, amount));
+    consumedByCurrency.forEach(({ currency: code, amount }) => {
+      net.set(code, (net.get(code) || 0) - amount);
+    });
+    return [...net.entries()]
+      .map(([code, amount]) => ({ currency: code, amount }))
+      .filter(({ amount }) => amount !== 0)
+      .sort((a, b) => a.currency.localeCompare(b.currency));
+  }, [consumedByCurrency, paidByCurrency]);
+
+  const categoryGroups = useMemo(() => {
+    const grouped = new Map();
+    expenses.forEach((expense) => {
+      const code = getCurrency(expense.currency || group?.currency);
+      const label = String(expense.category || "Other").trim() || "Other";
+      const key = `${code}:${label}`;
+      const category = grouped.get(key) || {
+        id: key,
+        currency: code,
+        label,
+        amount: 0,
+        count: 0,
+      };
+      category.amount += Number(expense.amount) || 0;
+      category.count += 1;
+      grouped.set(key, category);
+    });
+    const categories = [...grouped.values()];
+    const totals = new Map();
+    categories.forEach(({ currency: code, amount }) => {
+      totals.set(code, (totals.get(code) || 0) + amount);
+    });
+    const byCurrency = new Map();
+    categories.forEach((category) => {
+      const style = getCategoryStyle(category.label);
+      const rows = byCurrency.get(category.currency) || [];
+      rows.push({
+        ...category,
+        ...style,
+        pct: totals.get(category.currency)
+          ? (category.amount / totals.get(category.currency)) * 100
+          : 0,
+      });
+      byCurrency.set(category.currency, rows);
+    });
+    return [...byCurrency.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([code, rows]) => ({
+        currency: code,
+        rows: rows.sort((a, b) => b.amount - a.amount),
+      }));
+  }, [expenses, group?.currency]);
+
+  const participantStats = useMemo(
+    () =>
+      members.map((member, index) => {
+        const memberId = member.id;
+        const actions = activities.filter(
+          (activity) => getId(activity.userId) === memberId,
+        ).length;
+        const fronted = sumByCurrency(
+          expenses.filter((expense) => getId(expense.paidBy) === memberId),
+          (expense) => expense.amount,
+        );
+        return {
+          ...member,
+          actions,
+          fronted,
+          highlight: memberId === currentUserId,
+          avatar: PARTICIPANT_STYLES[index % PARTICIPANT_STYLES.length],
+        };
+      }),
+    [activities, currentUserId, expenses, members],
+  );
+
+  const receiptExpenses = useMemo(
+    () =>
+      expenses
+        .filter((expense) => expense.receipt?.url || expense.receipt?.filename)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt || b.expenseDate).getTime() -
+            new Date(a.createdAt || a.expenseDate).getTime(),
+        ),
+    [expenses],
+  );
+  const missingReceiptExpenses = useMemo(
+    () => expenses.filter((expense) => !expense.receipt?.url && !expense.receipt?.filename),
+    [expenses],
+  );
+  const receiptCoverage = expenses.length
+    ? Math.round((receiptExpenses.length / expenses.length) * 100)
+    : 0;
+  const activeDays = new Set(
+    expenses.map((expense) => {
+      const date = new Date(expense.expenseDate || expense.createdAt);
+      return Number.isNaN(date.getTime()) ? null : date.toDateString();
+    }).filter(Boolean),
+  ).size;
   function handleFilterClick(f) {
     setFilter(f);
-    showToast(`Filter applied: ${f}`, "tune");
+    if (f === "all") setFeedFilter("all");
   }
 
   function handleFeedFilterClick(f) {
     setFeedFilter(f);
-    showToast(`Feed filter: ${f}`, "tune");
   }
 
-  const filteredItems = ACTIVITY_ITEMS.flatMap((g) => g.items).filter((item) => {
-    const matchesSearch =
-      !searchQuery ||
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.desc.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase());
-    if (!matchesSearch) return false;
-    if (filter === "all") return true;
-    if (filter === "high") return item.amount >= 100;
+  const filteredItems = timelineItems.filter((item) => {
+    const needle = searchQuery.trim().toLowerCase();
+    if (
+      needle &&
+      !`${item.title} ${item.desc} ${item.searchText} ${item.actorName}`
+        .toLowerCase()
+        .includes(needle)
+    ) {
+      return false;
+    }
+    if (feedFilter !== "all" && item.feedType !== feedFilter) return false;
+    if (filter === "high") return isHighAmount(item);
     if (filter === "review") return item.missingReceipt;
-    if (filter === "resolved") return item.audited;
+    if (filter === "withReceipt") return item.hasReceipt;
     return true;
   });
+
+  const groupedItems = useMemo(() => {
+    const groups = new Map();
+    filteredItems.forEach((item) => {
+      const date = new Date(item.createdAt);
+      const key = Number.isNaN(date.getTime()) ? "unknown-date" : date.toDateString();
+      const groupItems = groups.get(key) || {
+        id: key,
+        dateLabel: formatDay(item.createdAt),
+        subLabel: "",
+        items: [],
+      };
+      groupItems.items.push(item);
+      groups.set(key, groupItems);
+    });
+    return [...groups.values()].map((itemGroup) => ({
+      ...itemGroup,
+      subLabel: `${itemGroup.items.length} ${itemGroup.items.length === 1 ? "event" : "events"}`,
+    }));
+  }, [filteredItems]);
+
+  const feedCounts = {
+    expenses: timelineItems.filter((item) => item.feedType === "expenses").length,
+    settles: timelineItems.filter((item) => item.feedType === "settles").length,
+    audit: timelineItems.filter((item) => item.feedType === "audit").length,
+  };
+  const highCount = timelineItems.filter(isHighAmount).length;
+  const latestActivity = timelineItems[0]?.createdAt;
+  const primaryTotal = totalByCurrency.find((entry) => entry.currency === currency)?.amount || 0;
+  const primaryConsumed =
+    consumedByCurrency.find((entry) => entry.currency === currency)?.amount || 0;
+  const consumedPercent = primaryTotal
+    ? Math.min(100, Math.round((primaryConsumed / primaryTotal) * 100))
+    : 0;
+
+  function exportActivity(format) {
+    if (format === "JSON") {
+      downloadFile(
+        "group-activity.json",
+        JSON.stringify({ group, activities: timelineItems }, null, 2),
+        "application/json",
+      );
+      return;
+    }
+    const rows = [
+      ["Date", "Type", "Activity", "Person", "Amount", "Currency", "Details"],
+      ...timelineItems.map((item) => [
+        item.createdAt || "",
+        item.type,
+        item.title,
+        item.actorName,
+        item.amount,
+        item.currency,
+        item.desc,
+      ]),
+    ];
+    downloadFile(
+      "group-activity.csv",
+      rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n"),
+      "text/csv;charset=utf-8",
+    );
+  }
+
+  if (!groupId) return null;
+  if (loading) {
+    return (
+      <AppLayout>
+        <main className="w-full pt-4 bg-[#FAF8F5] min-h-screen">
+          <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-on-surface-variant">
+            Loading group activity…
+          </div>
+        </main>
+      </AppLayout>
+    );
+  }
+  if (error) {
+    return (
+      <AppLayout>
+        <main className="w-full pt-4 bg-[#FAF8F5] min-h-screen">
+          <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+              {error}
+            </div>
+          </div>
+        </main>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>
@@ -287,13 +559,33 @@ export default function GroupActivity() {
           <div className="max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
             {/* Header */}
             <GroupHeader
-              title="Tahoe Ski Weekend 2025"
-              subtitle="Immutable double-entry log of expenses, settlement transfers, and verified proof-of-purchase slips across 6 group members."
-              currentLabel="Group Activity & Audit Log"
-              meta="Ledger #TAB-8492-TH"
+              title={group?.name || "Group activity"}
+              subtitle={group?.description || `${members.length} members • ${timelineItems.length} activity records`}
+              icon="groups"
+              iconLabel={group?.category || "Group"}
+              dateLabel={
+                group?.startDate || group?.endDate
+                  ? [group.startDate, group.endDate]
+                      .filter(Boolean)
+                      .map((date) =>
+                        new Date(date).toLocaleDateString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        }),
+                      )
+                      .join(" – ")
+                  : null
+              }
+              locationLabel={group?.location || null}
+              breadcrumbs={[
+                { label: "Groups", to: "/groups", icon: "grid_view" },
+                { label: group?.name || "Group", to: "#" },
+              ]}
+              currentLabel="Group Activity"
               actions={
                 <>
-                  <Link className="group/btn relative inline-flex items-center gap-0 px-2.5 py-2 text-on-surface font-title-md text-title-md hover:bg-surface-container-lowest rounded-lg transition-all duration-300 ease-out overflow-hidden" to="/group-expenses">
+                  <Link className="group/btn relative inline-flex items-center gap-0 px-2.5 py-2 text-on-surface font-title-md text-title-md hover:bg-surface-container-lowest rounded-lg transition-all duration-300 ease-out overflow-hidden" to="/group-expenses" state={{ groupId }}>
                     <span className="material-symbols-outlined text-[18px] text-on-surface-variant group-hover/btn:text-secondary transition-colors shrink-0">
                       receipt_long
                     </span>
@@ -302,17 +594,18 @@ export default function GroupActivity() {
                     </span>
                   </Link>
                   <div className="w-px h-5 bg-outline-variant/40 shrink-0 transition-all duration-300 group-hover/actions:bg-transparent" />
-                  <Link
+                  <button
                     className="group/btn inline-flex items-center gap-0 px-2.5 py-2 bg-primary-container text-on-primary-container font-title-md text-title-md hover:opacity-95 rounded-lg transition-all duration-300 ease-out overflow-hidden"
-                    to="/group-expenses"
+                    onClick={() => exportActivity("CSV")}
+                    type="button"
                   >
                     <span className="material-symbols-outlined text-[18px] shrink-0">
                       ios_share
                     </span>
                     <span className="max-w-0 group-hover/btn:max-w-[140px] group-hover/btn:ml-2 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out opacity-0 group-hover/btn:opacity-100">
-                      Export Proof
+                      Export Activity
                     </span>
-                  </Link>
+                  </button>
                 </>
               }
             />
@@ -330,14 +623,18 @@ export default function GroupActivity() {
                   </div>
                 </div>
                 <div className="my-space-sm">
-                  <div className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface tracking-tight">₹2,73,900.00</div>
+                  <div className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface tracking-tight">
+                    {formatCurrencyTotals(totalByCurrency, currency)}
+                  </div>
                   <div className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                    8 receipts logged across 5 days
+                    {expenses.length} active expenses across {activeDays} {activeDays === 1 ? "day" : "days"}
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 pt-space-xs">
                   <span className="w-2 h-2 rounded-full bg-primary-container" />
-                  <span className="font-body-sm text-body-sm text-primary font-medium">100% categorised & tagged</span>
+                  <span className="font-body-sm text-body-sm text-primary font-medium">
+                    {categoryGroups.reduce((count, item) => count + item.rows.length, 0)} categories recorded
+                  </span>
                 </div>
               </div>
 
@@ -348,19 +645,21 @@ export default function GroupActivity() {
                     Your Personal Impact
                   </span>
                   <span className="px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-label-caps">
-                    NET SURPLUS
+                    NET POSITION
                   </span>
                 </div>
                 <div className="my-space-sm">
-                  <div className="font-numeric-balance-lg text-numeric-balance-lg text-primary tracking-tight">+₹53,176.44</div>
+                  <div className="font-numeric-balance-lg text-numeric-balance-lg text-primary tracking-tight">
+                    {formatCurrencyTotals(netByCurrency, currency, true)}
+                  </div>
                   <div className="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                    <span>Fronted: ₹85,075.00</span>
+                    <span>Fronted: {formatCurrencyTotals(paidByCurrency, currency)}</span>
                     <span className="text-outline-variant">•</span>
-                    <span>Consumed: ₹31,898.56</span>
+                    <span>Consumed: {formatCurrencyTotals(consumedByCurrency, currency)}</span>
                   </div>
                 </div>
                 <div className="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
-                  <div className="bg-primary-container h-full rounded-full" style={{ width: "72%" }} />
+                  <div className="bg-primary-container h-full rounded-full" style={{ width: `${consumedPercent}%` }} />
                 </div>
               </div>
 
@@ -368,24 +667,24 @@ export default function GroupActivity() {
               <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow border border-outline-variant/40">
                 <div className="flex items-center justify-between">
                   <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-                    Audit Chain Status
+                    Activity Records
                   </span>
                   <div className="w-7 h-7 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[16px]">verified</span>
+                    <span className="material-symbols-outlined text-[16px]">history</span>
                   </div>
                 </div>
                 <div className="my-space-sm">
                   <div className="flex items-baseline gap-space-xs">
-                    <span className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface">18/18</span>
-                    <span className="font-body-md text-body-md text-primary font-medium">Valid</span>
+                    <span className="font-numeric-balance-lg text-numeric-balance-lg text-on-surface">{timelineItems.length}</span>
+                    <span className="font-body-md text-body-md text-primary font-medium">events</span>
                   </div>
                   <div className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                    Zero hash mismatches • Merkle verified
+                    Activity recorded for this group
                   </div>
                 </div>
                 <div className="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[14px] text-primary">lock</span>
-                  <span>Block Height #429</span>
+                  <span className="material-symbols-outlined text-[14px] text-primary">schedule</span>
+                  <span>{latestActivity ? `Latest: ${formatDateTime(latestActivity)}` : "No activity recorded yet"}</span>
                 </div>
               </div>
 
@@ -399,10 +698,10 @@ export default function GroupActivity() {
                 </div>
                 <div className="flex flex-wrap gap-1.5 my-space-sm">
                   {[
-                    { key: "all", label: "ALL (18)" },
-                    { key: "high", label: ">₹8,300 HIGH" },
-                    { key: "review", label: "REVIEW (1)" },
-                    { key: "resolved", label: "SETTLED (3)" },
+                    { key: "all", label: `ALL (${timelineItems.length})` },
+                    { key: "high", label: `>${formatMoney(HIGH_AMOUNT, currency)} HIGH (${highCount})` },
+                    { key: "review", label: `NO RECEIPT (${missingReceiptExpenses.length})` },
+                    { key: "withReceipt", label: `WITH RECEIPT (${receiptExpenses.length})` },
                   ].map((f) => (
                     <button
                       key={f.key}
@@ -419,8 +718,8 @@ export default function GroupActivity() {
                   ))}
                 </div>
                 <div className="font-body-sm text-body-sm text-on-surface-variant flex items-center justify-between">
-                  <span>Active View: Real-time</span>
-                  <span className="text-primary font-medium">6 participants</span>
+                  <span>Showing latest records</span>
+                  <span className="text-primary font-medium">{members.length} participants</span>
                 </div>
               </div>
             </section>
@@ -433,41 +732,52 @@ export default function GroupActivity() {
                 <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-md border border-outline-variant/40">
                   <div className="flex items-center justify-between">
                     <h2 className="font-title-md text-title-md text-on-surface">Category Streams</h2>
-                    <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">Split by %</span>
+                    <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">By currency</span>
                   </div>
-                  <div className="w-full h-3 rounded-full bg-surface-container-low overflow-hidden flex gap-0.5">
-                    {CATEGORIES.map((c) => (
-                      <div
-                        key={c.id}
-                        className={`h-full ${c.bar}`}
-                        style={{ width: `${c.pct}%` }}
-                        title={`${c.label} ${c.pct}%`}
-                      />
-                    ))}
-                  </div>
-                  <div className="space-y-space-xs">
-                    {CATEGORIES.map((c) => (
-                      <div
-                        key={c.id}
-                        className="flex items-center justify-between p-space-xs rounded-lg hover:bg-surface-container-low transition-colors"
-                      >
-                        <div className="flex items-center gap-space-sm">
-                          <div className={`w-8 h-8 rounded-lg ${c.color} flex items-center justify-center`}>
-                            <span className="material-symbols-outlined text-[18px]">{c.icon}</span>
-                          </div>
-                          <div>
-                            <div className="font-body-md text-body-md font-medium text-on-surface">{c.label}</div>
-                            <div className="font-body-sm text-body-sm text-on-surface-variant">
-                              {c.slips} slips • {c.pct}%
-                            </div>
-                          </div>
+                  {categoryGroups.length ? (
+                    categoryGroups.map((categoryGroup) => (
+                      <div key={categoryGroup.currency} className="space-y-space-xs">
+                        <div className="font-label-caps text-label-caps text-on-surface-variant">
+                          {categoryGroup.currency}
                         </div>
-                        <div className="font-numeric-balance-md text-numeric-balance-md text-on-surface">
-                          ₹{c.amount.toFixed(2)}
+                        <div className="w-full h-3 rounded-full bg-surface-container-low overflow-hidden flex gap-0.5">
+                          {categoryGroup.rows.map((category) => (
+                            <div
+                              key={category.id}
+                              className={`h-full ${category.bar}`}
+                              style={{ width: `${category.pct}%` }}
+                              title={`${category.label} ${category.pct.toFixed(1)}%`}
+                            />
+                          ))}
+                        </div>
+                        <div className="space-y-space-xs">
+                          {categoryGroup.rows.map((category) => (
+                            <div
+                              key={category.id}
+                              className="flex items-center justify-between p-space-xs rounded-lg hover:bg-surface-container-low transition-colors"
+                            >
+                              <div className="flex items-center gap-space-sm">
+                                <div className={`w-8 h-8 rounded-lg ${category.color} flex items-center justify-center`}>
+                                  <span className="material-symbols-outlined text-[18px]">{category.icon}</span>
+                                </div>
+                                <div>
+                                  <div className="font-body-md text-body-md font-medium text-on-surface">{category.label}</div>
+                                  <div className="font-body-sm text-body-sm text-on-surface-variant">
+                                    {category.count} {category.count === 1 ? "expense" : "expenses"} • {category.pct.toFixed(1)}%
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="font-numeric-balance-md text-numeric-balance-md text-on-surface">
+                                {formatMoney(category.amount, category.currency)}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    ))
+                  ) : (
+                    <p className="font-body-sm text-body-sm text-on-surface-variant">No expenses recorded yet.</p>
+                  )}
                 </div>
 
                 {/* Ledger Milestones */}
@@ -477,16 +787,19 @@ export default function GroupActivity() {
                     <span className="material-symbols-outlined text-[18px] text-outline">timeline</span>
                   </div>
                   <div className="space-y-space-sm relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container-high">
-                    {MILESTONES.map((m) => (
-                      <div key={m.id} className="relative flex items-start gap-space-sm pl-6">
-                        <span className={`absolute left-1.5 top-1 w-3 h-3 rounded-full ${m.color} ring-4 ring-surface-container-lowest`} />
+                    {timelineItems.slice(0, 4).map((item, index) => (
+                      <div key={item.id} className="relative flex items-start gap-space-sm pl-6">
+                        <span className={`absolute left-1.5 top-1 w-3 h-3 rounded-full ${CATEGORY_STYLES[index % CATEGORY_STYLES.length].bar} ring-4 ring-surface-container-lowest`} />
                         <div>
-                          <span className="font-label-caps text-label-caps text-on-surface-variant">{m.date}</span>
-                          <p className="font-body-md text-body-md text-on-surface font-medium">{m.title}</p>
-                          <p className="font-body-sm text-body-sm text-on-surface-variant">{m.desc}</p>
+                          <span className="font-label-caps text-label-caps text-on-surface-variant">{formatDateTime(item.createdAt)}</span>
+                          <p className="font-body-md text-body-md text-on-surface font-medium">{item.title}</p>
+                          <p className="font-body-sm text-body-sm text-on-surface-variant">{item.actorName}</p>
                         </div>
                       </div>
                     ))}
+                    {!timelineItems.length && (
+                      <p className="pl-6 font-body-sm text-body-sm text-on-surface-variant">No group activity recorded yet.</p>
+                    )}
                   </div>
                 </div>
 
@@ -494,49 +807,54 @@ export default function GroupActivity() {
                 <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-md border border-outline-variant/40">
                   <div className="flex items-center justify-between">
                     <h2 className="font-title-md text-title-md text-on-surface">Participant Ledger Activity</h2>
-                    <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">6 Contribs</span>
+                    <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">{participantStats.length} members</span>
                   </div>
                   <div className="space-y-space-xs">
-                    {PARTICIPANTS.map((p) => (
+                    {participantStats.map((p) => (
                       <div
-                        key={p.initials}
+                        key={p.id}
                         className={`flex items-center justify-between p-space-xs rounded-lg ${
                           p.highlight ? "bg-surface-container-low" : "hover:bg-surface-container-low transition-colors"
                         }`}
                       >
                         <div className="flex items-center gap-space-sm">
                           <div className={`w-8 h-8 rounded-full ${p.avatar} font-headline-sm text-body-sm flex items-center justify-center font-bold`}>
-                            {p.initials}
+                            {getInitials(p.name)}
                           </div>
                           <div>
-                            <div className="font-body-md text-body-md font-medium text-on-surface">{p.name}</div>
+                            <div className="font-body-md text-body-md font-medium text-on-surface">
+                              {p.name}{p.highlight ? " (You)" : ""}
+                            </div>
                             <div className="font-body-sm text-body-sm text-on-surface-variant">
-                              {p.actions} actions • Fronted ₹{p.fronted.toFixed(2)}
+                              {p.actions} actions • Fronted {formatCurrencyTotals(p.fronted, currency)}
                             </div>
                           </div>
                         </div>
                         {p.highlight ? (
                           <span className="px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-label-caps">
-                            +{p.actions} ACTIONS
+                            {p.actions} ACTIONS
                           </span>
                         ) : (
                           <span className="font-body-sm text-body-sm text-on-surface-variant">{p.actions} actions</span>
                         )}
                       </div>
                     ))}
+                    {!participantStats.length && (
+                      <p className="font-body-sm text-body-sm text-on-surface-variant">No active members.</p>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* Column 2: Master Chronological Feed */}
-              <div className="lg:col-span-5 space-y-space-md">
+              <div id="group-activity-feed" className="lg:col-span-5 space-y-space-md">
                 {/* Feed Filter & Search */}
                 <div className="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-space-sm border border-outline-variant/40">
                   <div className="flex items-center gap-space-xs w-full sm:w-auto flex-1 bg-surface-container-low px-space-sm py-1.5 rounded-full">
                     <span className="material-symbols-outlined text-[18px] text-outline">search</span>
                     <input
                       className="bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none w-full"
-                      placeholder="Filter merchant, member, or notes..."
+                      placeholder="Filter expenses, members, or notes..."
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -544,9 +862,9 @@ export default function GroupActivity() {
                   </div>
                   <div className="flex items-center gap-1 shrink-0 overflow-x-auto w-full sm:w-auto">
                     {[
-                      { key: "expenses", label: "Expenses (8)" },
-                      { key: "settles", label: "Settles (3)" },
-                      { key: "audit", label: "Audit (7)" },
+                      { key: "expenses", label: `Expenses (${feedCounts.expenses})` },
+                      { key: "settles", label: `Settles (${feedCounts.settles})` },
+                      { key: "audit", label: `Group updates (${feedCounts.audit})` },
                     ].map((f) => (
                       <button
                         key={f.key}
@@ -566,11 +884,7 @@ export default function GroupActivity() {
 
                 {/* Feed Items */}
                 <div className="space-y-space-md">
-                  {ACTIVITY_ITEMS.map((group) => {
-                    const items = filteredItems.filter((i) =>
-                      group.items.some((gi) => gi.id === i.id)
-                    );
-                    if (items.length === 0) return null;
+                  {groupedItems.map((group) => {
                     return (
                       <div key={group.id} className="space-y-space-xs">
                         <div className="flex items-center justify-between px-space-xs">
@@ -579,7 +893,7 @@ export default function GroupActivity() {
                           </span>
                           <span className="font-body-sm text-body-sm text-on-surface-variant">{group.subLabel}</span>
                         </div>
-                        {items.map((item) => (
+                        {group.items.map((item) => (
                           <div
                             key={item.id}
                             className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow space-y-space-sm border border-outline-variant/40"
@@ -592,7 +906,7 @@ export default function GroupActivity() {
                                 <div>
                                   <div className="flex items-center gap-space-xs">
                                     <h3 className="font-title-md text-title-md text-on-surface">{item.title}</h3>
-                                    {item.major && (
+                                    {isHighAmount(item) && item.feedType === "expenses" && (
                                       <span className="px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps">
                                         MAJOR
                                       </span>
@@ -603,81 +917,67 @@ export default function GroupActivity() {
                               </div>
                               <div className="text-right shrink-0">
                                 <div className="font-numeric-balance-md text-numeric-balance-md text-on-surface">
-                                  ₹{item.amount.toFixed(2)}
+                                  {formatMoney(item.amount, item.currency)}
                                 </div>
-                                <span
-                                  className={`font-body-sm text-body-sm ${
-                                    item.yourShare < 0
-                                      ? "text-tertiary"
-                                      : item.yourShare > 0
-                                        ? "text-primary font-medium"
-                                        : "text-on-surface-variant"
-                                  }`}
-                                >
-                                  {item.yourShare < 0
-? `You owe ₹${Math.abs(item.yourShare).toFixed(2)}`
-                                      : item.yourShare > 0
-                                        ? `You are owed +₹${item.yourShare.toFixed(2)}`
-                                        : `Not in this split (₹0.00)`}
-                                </span>
+                                {item.impact !== null && (
+                                  <span
+                                    className={`font-body-sm text-body-sm ${
+                                      item.impact < 0
+                                        ? "text-tertiary"
+                                        : item.impact > 0
+                                          ? "text-primary font-medium"
+                                          : "text-on-surface-variant"
+                                    }`}
+                                  >
+                                    {!item.isInSplit
+                                      ? "Not in this split"
+                                      : item.impact < 0
+                                        ? `You owe ${formatMoney(Math.abs(item.impact), item.currency)}`
+                                        : item.impact > 0
+                                          ? `You are owed ${formatMoney(item.impact, item.currency)}`
+                                          : "No balance impact"}
+                                  </span>
+                                )}
                               </div>
                             </div>
 
                             {/* Metadata */}
                             <div className="flex items-center justify-between pt-space-xs flex-wrap gap-space-xs">
                               <div className="flex items-center gap-space-xs flex-wrap">
-                                {item.slip && (
-                                  <span className="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-surface-container-low text-on-surface font-body-sm text-body-sm">
+                                {item.hasReceipt && (
+                                  <button
+                                    className="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-surface-container-low text-on-surface font-body-sm text-body-sm"
+                                    type="button"
+                                    onClick={() => {
+                                      const expense = expensesById.get(item.expenseId);
+                                      if (expense) setSelectedReceipt(expense);
+                                    }}
+                                  >
                                     <span className="material-symbols-outlined text-[14px] text-primary">receipt</span>
-                                    {item.slip}
-                                  </span>
+                                    {item.receipt?.filename || "Receipt on file"}
+                                  </button>
                                 )}
-                                {item.ocrVerified && (
-                                  <span className="px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-label-caps">
-                                    OCR VERIFIED
-                                  </span>
-                                )}
-                                {item.customShares && (
+                                {item.splitMode && item.splitMode !== "equal" && (
                                   <span className="px-space-xs py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-caps text-label-caps">
-                                    CUSTOM SHARES
+                                    {item.splitMode.toUpperCase()} SPLIT
                                   </span>
                                 )}
-                                {item.audited && (
-                                  <span className="px-space-xs py-0.5 rounded-full bg-surface-container text-on-surface font-label-caps text-label-caps">
-                                    AUDITED
-                                  </span>
-                                )}
+                                <span className="px-space-xs py-0.5 rounded-full bg-surface-container text-on-surface font-label-caps text-label-caps">
+                                  {item.type.replaceAll("_", " ").toUpperCase()}
+                                </span>
                               </div>
-                              {item.members && (
+                              {!!item.members.length && (
                                 <div className="flex items-center gap-1">
                                   <div className="flex -space-x-1.5 overflow-hidden">
                                     {item.members.map((m, idx) => (
                                       <span
-                                        key={idx}
-                                        className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                                          idx === 0
-                                            ? "bg-primary-container text-on-primary-container"
-                                            : idx === 1
-                                              ? "bg-secondary-container text-on-secondary-container"
-                                              : idx === 2
-                                                ? "bg-tertiary-container text-on-tertiary-container"
-                                                : "bg-surface-container-high text-on-surface"
-                                        }`}
+                                        key={`${item.id}-${m}-${idx}`}
+                                        className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${PARTICIPANT_STYLES[idx % PARTICIPANT_STYLES.length]}`}
                                       >
                                         {m}
                                       </span>
                                     ))}
                                   </div>
-                                  {item.audited && (
-                                    <button
-                                      className="ml-space-xs text-primary hover:text-on-primary-container text-[12px] font-semibold flex items-center gap-0.5"
-                                      type="button"
-                                      onClick={() => showToast("Verification status refreshed", "verified")}
-                                    >
-                                      <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                                      Audited
-                                    </button>
-                                  )}
                                 </div>
                               )}
                             </div>
@@ -689,29 +989,13 @@ export default function GroupActivity() {
                                   <span className="material-symbols-outlined text-[16px]">warning</span>
                                   <span>Missing receipt slip attachment</span>
                                 </div>
-                                <button
+                                <Link
                                   className="text-label-caps font-label-caps underline hover:opacity-80"
-                                  type="button"
-                                  onClick={() => showToast("Receipt upload prompt sent to Alex", "upload")}
+                                  to="/group-expenses"
+                                  state={{ groupId }}
                                 >
-                                  Upload Photo
-                                </button>
-                              </div>
-                            )}
-
-                            {item.slipAttached && (
-                              <div className="flex items-center justify-between pt-space-xs">
-                                <span className="inline-flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant">
-                                  <span className="material-symbols-outlined text-[14px]">attachment</span>
-                                  Receipt Slip Attached • {item.slipMerchant}
-                                </span>
-                              </div>
-                            )}
-
-                            {item.splitNote && (
-                              <div className="p-space-xs rounded-lg bg-surface-container-low flex items-center justify-between">
-                                <span className="font-body-sm text-body-sm text-on-surface-variant">{item.splitNote}</span>
-                                <span className="material-symbols-outlined text-[16px] text-primary">task_alt</span>
+                                  View expense
+                                </Link>
                               </div>
                             )}
                           </div>
@@ -719,6 +1003,11 @@ export default function GroupActivity() {
                       </div>
                     );
                   })}
+                  {!groupedItems.length && (
+                    <div className="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/40 text-center font-body-sm text-body-sm text-on-surface-variant">
+                      No activity matches these filters.
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -729,82 +1018,102 @@ export default function GroupActivity() {
                   <div className="flex items-center justify-between">
                     <div>
                       <h2 className="font-title-md text-title-md text-on-surface">Receipts Gallery</h2>
-                      <div className="font-body-sm text-body-sm text-on-surface-variant">7 Scanned Proof Slips</div>
+                      <div className="font-body-sm text-body-sm text-on-surface-variant">
+                        {receiptExpenses.length} receipts on file
+                      </div>
                     </div>
                     <button
                       className="font-body-sm text-body-sm text-primary hover:underline font-semibold"
                       type="button"
-                      onClick={() => showToast("Viewing all receipts", "receipt_long")}
+                      onClick={() => {
+                        handleFeedFilterClick("expenses");
+                        handleFilterClick("withReceipt");
+                        document.getElementById("group-activity-feed")?.scrollIntoView({ behavior: "smooth" });
+                      }}
                     >
                       View All
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-space-xs">
-                    {RECEIPTS.map((r) => (
+                    {receiptExpenses.slice(0, 8).map((receipt) => (
                       <div
-                        key={r.id}
+                        key={getId(receipt._id)}
                         className="group relative rounded-lg overflow-hidden bg-surface-container aspect-square cursor-pointer shadow-sm hover:shadow-md transition-all"
-                        onClick={() => setSelectedReceipt(r)}
+                        onClick={() => setSelectedReceipt(receipt)}
                       >
                         <div
                           className="w-full h-full bg-surface-container-high flex items-center justify-center text-on-surface-variant"
-                          title={r.alt}
+                          title={receipt.receipt?.filename || receipt.title}
                         >
                           <span className="material-symbols-outlined text-[32px] opacity-30">receipt_long</span>
                         </div>
                         <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex flex-col justify-end p-space-xs text-inverse-on-surface">
-                          <span className="font-label-caps text-[10px] leading-tight font-bold">{r.merchant}</span>
-                          <span className="font-numeric-balance-md text-[11px] leading-tight">₹{r.amount.toFixed(2)}</span>
+                          <span className="font-label-caps text-[10px] leading-tight font-bold">
+                            {receipt.merchant || receipt.title}
+                          </span>
+                          <span className="font-numeric-balance-md text-[11px] leading-tight">
+                            {formatMoney(receipt.amount, receipt.currency || currency)}
+                          </span>
                         </div>
                         <span className="absolute top-1.5 right-1.5 px-1 py-0.5 rounded bg-primary text-on-primary font-label-caps text-[9px]">
-                          OCR OK
+                          RECEIPT
                         </span>
                       </div>
                     ))}
+                    {!receiptExpenses.length && (
+                      <p className="col-span-2 py-4 text-center font-body-sm text-body-sm text-on-surface-variant">
+                        No receipts have been added yet.
+                      </p>
+                    )}
                   </div>
 
                   {/* Missing Slip Alert */}
-                  <div className="p-space-sm rounded-xl bg-error-container/40 space-y-space-xs">
-                    <div className="flex items-center gap-space-xs text-on-error-container font-label-caps text-label-caps font-bold">
-                      <span className="material-symbols-outlined text-[16px]">priority_high</span>
-                      <span>1 Flagged Expense Missing Slip</span>
+                  {missingReceiptExpenses.length > 0 ? (
+                    <div className="p-space-sm rounded-xl bg-error-container/40 space-y-space-xs">
+                      <div className="flex items-center gap-space-xs text-on-error-container font-label-caps text-label-caps font-bold">
+                        <span className="material-symbols-outlined text-[16px]">priority_high</span>
+                        <span>{missingReceiptExpenses.length} expenses missing a receipt</span>
+                      </div>
+                      <p className="font-body-sm text-body-sm text-on-surface-variant">
+                        {missingReceiptExpenses[0].title} • {formatMoney(
+                          missingReceiptExpenses[0].amount,
+                          missingReceiptExpenses[0].currency || currency,
+                        )}
+                      </p>
+                      <Link
+                        className="w-full py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-low transition-colors shadow-sm text-center block"
+                        to="/group-expenses"
+                        state={{ groupId }}
+                      >
+                        View expenses
+                      </Link>
                     </div>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">
-                      Hot Cocoa & Pastries (₹3,735.00) requires a photo proof before final settlement lock.
-                    </p>
-                    <button
-                      className="w-full py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-low transition-colors shadow-sm text-center"
-                      type="button"
-                      onClick={() => showToast("SMS Nudge sent to Alex!", "sms")}
-                    >
-                      Request Slip from Alex
-                    </button>
-                  </div>
+                  ) : (
+                    <div className="p-space-sm rounded-xl bg-primary-fixed/40 text-on-primary-fixed-variant font-body-sm text-body-sm">
+                      All active expenses have a receipt on file.
+                    </div>
+                  )}
                 </div>
 
-                {/* Cryptographic Vault */}
+                {/* Activity Snapshot */}
                 <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-md border border-outline-variant/40">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-title-md text-title-md text-on-surface">Cryptographic Vault</h2>
-                    <div className="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse" />
+                    <h2 className="font-title-md text-title-md text-on-surface">Activity Snapshot</h2>
+                    <div className="w-2.5 h-2.5 rounded-full bg-primary-container" />
                   </div>
 
                   <div className="space-y-space-xs bg-surface-container-low p-space-sm rounded-lg font-mono text-[11px] leading-relaxed text-on-surface-variant">
                     <div className="flex justify-between">
-                      <span className="text-outline">Algorithm:</span>
-                      <span className="text-on-surface font-medium">SHA-256 Merkle</span>
+                      <span className="text-outline">Activity events:</span>
+                      <span className="text-on-surface font-medium">{timelineItems.length}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-outline">Root Hash:</span>
-                      <span className="text-primary truncate max-w-[140px]" title="0x7f9a883b2e001cda">0x7f9a883b2e001cda</span>
+                      <span className="text-outline">Active expenses:</span>
+                      <span className="text-on-surface font-medium">{expenses.length}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-outline">Signatures:</span>
-                      <span className="text-on-surface font-medium">6/6 Validated</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-outline">Replay Protection:</span>
-                      <span className="text-primary font-medium">Active (EIP-712)</span>
+                      <span className="text-outline">Receipts:</span>
+                      <span className="text-on-surface font-medium">{receiptExpenses.length}</span>
                     </div>
                   </div>
 
@@ -812,15 +1121,17 @@ export default function GroupActivity() {
                     <div className="relative w-12 h-12 shrink-0">
                       <svg className="w-12 h-12 transform -rotate-90" viewBox="0 0 36 36">
                         <path className="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3.5" />
-                        <path className="text-primary-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeDasharray="100, 100" strokeLinecap="round" strokeWidth="3.5" />
+                        <path className="text-primary-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeDasharray={`${receiptCoverage}, 100`} strokeLinecap="round" strokeWidth="3.5" />
                       </svg>
                       <div className="absolute inset-0 flex items-center justify-center font-numeric-balance-md text-[11px] font-bold text-on-surface">
-                        100%
+                        {receiptCoverage}%
                       </div>
                     </div>
                     <div>
-                      <div className="font-body-md text-body-md font-semibold text-on-surface">Zero Variance</div>
-                      <div className="font-body-sm text-body-sm text-on-surface-variant">All balances mathematically balance to ₹0.00.</div>
+                      <div className="font-body-md text-body-md font-semibold text-on-surface">Receipt coverage</div>
+                      <div className="font-body-sm text-body-sm text-on-surface-variant">
+                        {receiptExpenses.length} of {expenses.length} active expenses have a receipt.
+                      </div>
                     </div>
                   </div>
 
@@ -828,13 +1139,16 @@ export default function GroupActivity() {
                     {[
                       { icon: "data_object", label: "JSON" },
                       { icon: "table_chart", label: "CSV" },
-                      { icon: "picture_as_pdf", label: "PDF AUDIT" },
+                      { icon: "print", label: "PRINT" },
                     ].map((btn) => (
                       <button
                         key={btn.label}
                         className="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors"
                         type="button"
-                        onClick={() => showToast(`${btn.label} export signed`, "verified")}
+                        onClick={() => {
+                          if (btn.label === "PRINT") window.print();
+                          else exportActivity(btn.label);
+                        }}
                       >
                         <span className="material-symbols-outlined text-[18px]">{btn.icon}</span>
                         <span className="font-label-caps text-[10px] mt-1">{btn.label}</span>
@@ -860,9 +1174,9 @@ export default function GroupActivity() {
           >
             <div className="flex items-center justify-between">
               <div>
-                <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">Audit Inspection</span>
+                <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">Receipt details</span>
                 <h3 className="font-title-md text-title-md text-on-surface">
-                  {selectedReceipt.merchant} Receipt
+                  {selectedReceipt.merchant || selectedReceipt.title}
                 </h3>
               </div>
               <button
@@ -875,21 +1189,35 @@ export default function GroupActivity() {
             </div>
 
             <div className="w-full h-64 rounded-lg bg-surface-container overflow-hidden relative flex items-center justify-center">
-              <span className="material-symbols-outlined text-[64px] text-on-surface-variant opacity-20">
-                receipt_long
-              </span>
+              {selectedReceipt.receipt?.url ? (
+                <a
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-lowest text-primary font-body-md text-body-md hover:underline"
+                  href={selectedReceipt.receipt.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="material-symbols-outlined">open_in_new</span>
+                  Open receipt file
+                </a>
+              ) : (
+                <span className="material-symbols-outlined text-[64px] text-on-surface-variant opacity-20">
+                  receipt_long
+                </span>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-space-sm bg-surface-container-low p-space-sm rounded-lg text-on-surface font-body-sm text-body-sm">
               <div>
-                <span className="text-outline font-label-caps text-[10px] uppercase">Verified Amount</span>
+                <span className="text-outline font-label-caps text-[10px] uppercase">Expense amount</span>
                 <div className="font-numeric-balance-md text-numeric-balance-md font-bold text-on-surface">
-                  ₹{selectedReceipt.amount.toFixed(2)} INR
+                  {formatMoney(selectedReceipt.amount, selectedReceipt.currency || currency)}
                 </div>
               </div>
               <div>
-                <span className="text-outline font-label-caps text-[10px] uppercase">OCR Confidence</span>
-                <div className="font-numeric-balance-md text-numeric-balance-md font-bold text-primary">99.8% Match</div>
+                <span className="text-outline font-label-caps text-[10px] uppercase">File</span>
+                <div className="font-body-sm text-body-sm font-bold text-on-surface">
+                  {selectedReceipt.receipt?.filename || "Receipt attached"}
+                </div>
               </div>
             </div>
 
@@ -897,23 +1225,12 @@ export default function GroupActivity() {
               <button
                 className="px-space-md py-space-xs rounded-full bg-primary text-on-primary font-body-md text-body-md hover:bg-on-primary-container transition-colors"
                 type="button"
-                onClick={() => {
-                  setSelectedReceipt(null);
-                  showToast("Audit record confirmed", "verified");
-                }}
+                onClick={() => setSelectedReceipt(null)}
               >
-                Confirm Audit Record
+                Close
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Toast */}
-      {toast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-inverse-surface text-inverse-on-surface px-space-md py-space-sm rounded-xl shadow-lg flex items-center gap-space-sm animate-in slide-in-from-bottom duration-300">
-          <span className="material-symbols-outlined text-[20px] text-primary-fixed">{toast.icon}</span>
-          <span className="font-body-md text-body-md">{toast.msg}</span>
         </div>
       )}
     </AppLayout>

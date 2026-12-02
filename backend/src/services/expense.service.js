@@ -191,8 +191,13 @@ const createExpense = async (userId, groupId, data) => {
     title: `${data.title} added`,
     description: `${amount} split ${data.splitMode || "equal"}`,
     amount,
+    currency: expense.currency,
     yourShare: (participants.find((p) => p.userId === userId.toString()) || {}).amount || null,
-    meta: { expenseId: expense._id.toString(), category: expense.category },
+    meta: {
+      expenseId: expense._id.toString(),
+      category: expense.category,
+      notes: expense.notes,
+    },
   });
 
   // Notify other participants
@@ -255,6 +260,12 @@ const updateExpense = async (userId, expenseId, data) => {
     title: `${expense.title} updated`,
     description: "",
     amount: expense.amount,
+    currency: expense.currency,
+    meta: {
+      expenseId: expense._id.toString(),
+      category: expense.category,
+      notes: expense.notes,
+    },
   });
 
   return expense.populate("paidBy", "name avatarEmoji");
@@ -286,6 +297,12 @@ const deleteExpense = async (userId, expenseId) => {
     title: `${expense.title} deleted`,
     description: "",
     amount: expense.amount,
+    currency: expense.currency,
+    meta: {
+      expenseId: expense._id.toString(),
+      category: expense.category,
+      notes: expense.notes,
+    },
   });
 
   return { message: "Expense deleted successfully" };

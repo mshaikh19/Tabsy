@@ -4,6 +4,8 @@ import AppLayout from "../../components/layout/AppLayout";
 import { dashboardService } from "../../services";
 import { useAuth } from "../../context/AuthContext";
 
+const REFRESH_INTERVAL_MS = 30_000;
+
 const formatMoney = (amount, currency = "INR") => {
   const major = (amount || 0) / 100;
   try {
@@ -18,12 +20,36 @@ const formatMoney = (amount, currency = "INR") => {
   }
 };
 
+const formatTotals = (totals = []) =>
+  totals.length
+    ? totals.map(({ currency, amount }) => formatMoney(amount, currency)).join(" · ")
+    : formatMoney(0);
+
+const formatPositionTotals = (positions, field, signed = false) =>
+  positions.length
+    ? positions
+        .map((position) => {
+          const amount = Number(position[field]) || 0;
+          const formatted = formatMoney(amount, position.currency);
+          return signed && amount > 0 ? `+${formatted}` : formatted;
+        })
+        .join(" · ")
+    : formatMoney(0);
+
+const getFeedErrorMessage = (error) =>
+  error?.response?.data?.error?.message ||
+  error?.response?.data?.message ||
+  error?.message ||
+  "Activity feed could not be refreshed.";
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [overview, setOverview] = useState(null);
   const [tabs, setTabs] = useState([]);
   const [plan, setPlan] = useState({ transfers: [] });
   const [feed, setFeed] = useState([]);
+  const [feedLoading, setFeedLoading] = useState(true);
+  const [feedError, setFeedError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -33,17 +59,15 @@ export default function Dashboard() {
       setLoading(true);
       setError("");
       try {
-        const [ov, tb, gp, lf] = await Promise.all([
+        const [ov, tb, gp] = await Promise.all([
           dashboardService.overview(),
           dashboardService.tabs(),
           dashboardService.graphPlan(),
-          dashboardService.liveFeed(),
         ]);
         if (!active) return;
         setOverview(ov);
         setTabs(tb);
         setPlan(gp);
-        setFeed(lf);
       } catch (err) {
         if (active) setError(err?.response?.data?.error?.message || "Failed to load dashboard");
       } finally {
@@ -56,8 +80,47 @@ export default function Dashboard() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    let requestPending = false;
+
+    const loadFeed = async () => {
+      if (requestPending) return;
+      requestPending = true;
+      try {
+        const nextFeed = await dashboardService.liveFeed();
+        if (active) {
+          setFeed(nextFeed);
+          setFeedError("");
+        }
+      } catch (feedLoadError) {
+        if (active) setFeedError(getFeedErrorMessage(feedLoadError));
+      } finally {
+        requestPending = false;
+        if (active) setFeedLoading(false);
+      }
+    };
+
+    loadFeed();
+    const intervalId = window.setInterval(loadFeed, REFRESH_INTERVAL_MS);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
   const firstName = user?.name ? user.name.split(" ")[0] : "there";
-  const currency = tabs[0]?.currency || overview?.currency || "INR";
+  const positionsByCurrency = overview?.positionsByCurrency || [];
+  const currencies = [
+    ...new Set([
+      ...tabs.map((tab) => tab.currency),
+      ...positionsByCurrency.map((position) => position.currency),
+    ].filter(Boolean)),
+  ];
+  const currencyLabel =
+    currencies.length > 1 ? "Multi-currency" : currencies[0] || "INR";
+  const hasNetSurplus = positionsByCurrency.some((position) => position.net > 0);
+  const hasNetDeficit = positionsByCurrency.some((position) => position.net < 0);
 
   return (
     <AppLayout>
@@ -79,7 +142,7 @@ export default function Dashboard() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center p-1 rounded-2xl bg-[#F4EFEA] border border-[#EFECE6] text-xs font-bold px-3 py-1.5">
-              {currency}
+              {currencyLabel}
             </span>
             <Link
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-zinc-900 text-white font-semibold text-body-sm hover:bg-zinc-800 transition-all shadow-sm active:scale-95"
@@ -116,21 +179,21 @@ export default function Dashboard() {
             <div className="flex items-start justify-between">
               <span className="text-label-caps font-mono uppercase tracking-wider font-bold text-zinc-500">Net Position</span>
               <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-label-caps font-bold border border-emerald-200/50">
-                {overview && overview.netPosition >= 0 ? "Surplus" : "Deficit"}
+                By currency
               </span>
             </div>
             <div className="my-4">
-              <div className={`text-3xl font-extrabold tracking-tight font-mono ${overview && overview.netPosition >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                {overview && overview.netPosition > 0 ? "+" : ""}{formatMoney(overview?.netPosition || 0, currency)}
+              <div className={`break-words text-xl font-extrabold tracking-tight font-mono ${hasNetSurplus && hasNetDeficit ? "text-zinc-800" : hasNetDeficit ? "text-rose-600" : "text-emerald-600"}`}>
+                {formatPositionTotals(positionsByCurrency, "net", true)}
               </div>
               <p className="text-[12px] text-zinc-500 mt-1 flex items-center gap-1.5 font-medium">
                 <span className="material-symbols-outlined text-body-md text-emerald-600">auto_graph</span>
-                Optimized by Tabsy Graph
+                Net balances by currency
               </p>
             </div>
             <div className="pt-3 border-t border-zinc-100 flex items-center justify-between text-[11.5px] text-zinc-500">
-              <span>Overall Ledger status</span>
-              <span className="font-bold text-zinc-800">{overview && overview.netPosition >= 0 ? "Healthy ?" : "Review"}</span>
+              <span>Ledger totals</span>
+              <Link className="font-bold text-zinc-800 hover:underline" to="/balances">View balances</Link>
             </div>
           </div>
 
@@ -142,7 +205,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="my-4">
-              <div className="text-3xl font-extrabold text-rose-950 tracking-tight font-mono">{formatMoney(overview?.youOwe || 0, currency)}</div>
+              <div className="break-words text-xl font-extrabold text-rose-950 tracking-tight font-mono">{formatPositionTotals(positionsByCurrency, "youOwe")}</div>
               <p className="text-[12px] text-rose-800/80 mt-1 font-medium">Across your active groups</p>
             </div>
             <Link to="/balances" className="w-full py-2.5 px-3 rounded-2xl bg-white text-rose-900 font-bold text-[12.5px] border border-rose-200/70 hover:bg-rose-50 transition-all shadow-sm flex items-center justify-center gap-1.5">
@@ -159,7 +222,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="my-4">
-              <div className="text-3xl font-extrabold text-emerald-950 tracking-tight font-mono">{formatMoney(overview?.owedToYou || 0, currency)}</div>
+              <div className="break-words text-xl font-extrabold text-emerald-950 tracking-tight font-mono">{formatPositionTotals(positionsByCurrency, "owedToYou")}</div>
               <p className="text-[12px] text-emerald-800/80 mt-1 font-medium">From your friends across groups</p>
             </div>
             <Link to="/balances" className="w-full py-2.5 px-3 rounded-2xl bg-white text-emerald-900 font-bold text-[12.5px] border border-emerald-200/70 hover:bg-emerald-50 transition-all shadow-sm flex items-center justify-center gap-1.5">
@@ -176,7 +239,7 @@ export default function Dashboard() {
               </span>
             </div>
             <div className="my-4">
-              <div className="text-3xl font-extrabold text-amber-950 tracking-tight font-mono">{formatMoney(overview?.activePoolSpend || 0, currency)}</div>
+              <div className="text-3xl font-extrabold text-amber-950 tracking-tight font-mono">{formatTotals(overview?.activePoolSpendByCurrency || [])}</div>
               <p className="text-[12px] text-amber-900/80 mt-1 font-medium">Across all shared tabs</p>
             </div>
             <div className="pt-2 flex items-center justify-between text-[11.5px] text-amber-900/80 font-medium">
@@ -309,42 +372,53 @@ export default function Dashboard() {
           <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-[#EFECE6] shadow-sm">
             <div className="flex items-center justify-between mb-5">
               <div>
-                <span className="text-label-caps font-mono uppercase tracking-wider font-bold text-zinc-400 block">Realtime Stream</span>
+                <span className="text-label-caps font-mono uppercase tracking-wider font-bold text-zinc-400 block">Activity Stream</span>
                 <h3 className="text-lg font-extrabold text-zinc-900 tracking-tight">Live Ledger Feed</h3>
               </div>
               <div className="flex items-center gap-1 text-xs text-zinc-400 font-mono">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Live updates
+                Refreshes every 30 sec
               </div>
             </div>
             <div className="space-y-3">
-              {feed.length === 0 ? (
+              {feedLoading ? (
+                <p className="text-sm text-zinc-500">Loading recent activity…</p>
+              ) : feedError && feed.length === 0 ? (
+                <p className="text-sm text-rose-700" role="alert">{feedError}</p>
+              ) : feed.length === 0 ? (
                 <p className="text-sm text-zinc-500">No activity yet.</p>
               ) : (
-                feed.slice(0, 4).map((f) => (
-                  <div key={f.id} className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EFECE6] hover:bg-white transition-all flex items-start justify-between gap-3 group">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[20px]">receipt_long</span>
-                      </div>
-                      <div>
-                        <span className="font-bold text-[13.5px] text-zinc-900 group-hover:text-emerald-700 transition-colors">{f.title}</span>
-                        <p className="text-xs text-zinc-500 mt-0.5">{f.paidBy} • {f.group}</p>
-                        <div className="flex items-center gap-2 mt-1.5">
-                          <span className="text-label-caps font-mono text-zinc-400">
-                            {f.createdAt ? new Date(f.createdAt).toLocaleDateString() : ""}
-                          </span>
+                <>
+                  {feedError && (
+                    <p className="text-xs text-rose-700" role="alert">
+                      Could not refresh the feed. Showing the last loaded activity.
+                    </p>
+                  )}
+                  {feed.slice(0, 4).map((f) => (
+                    <div key={f.id} className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EFECE6] hover:bg-white transition-all flex items-start justify-between gap-3 group">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+                        </div>
+                        <div>
+                          <span className="font-bold text-[13.5px] text-zinc-900 group-hover:text-emerald-700 transition-colors">{f.title}</span>
+                          <p className="text-xs text-zinc-500 mt-0.5">{f.paidBy} • {f.group}</p>
+                          <div className="flex items-center gap-2 mt-1.5">
+                            <span className="text-label-caps font-mono text-zinc-400">
+                              {f.createdAt ? new Date(f.createdAt).toLocaleDateString() : ""}
+                            </span>
+                          </div>
                         </div>
                       </div>
+                      <div className="text-right shrink-0">
+                        <span className={`text-sm font-extrabold font-mono block ${f.impact > 0 ? "text-emerald-700" : f.impact < 0 ? "text-rose-600" : "text-zinc-600"}`}>
+                          {f.impact > 0 ? "+" : ""}{formatMoney(f.impact, f.currency || "INR")}
+                        </span>
+                        <span className="text-label-caps font-mono text-zinc-400">{f.impactLabel}</span>
+                      </div>
                     </div>
-                    <div className="text-right shrink-0">
-                      <span className={`text-sm font-extrabold font-mono block ${f.impact > 0 ? "text-emerald-700" : f.impact < 0 ? "text-rose-600" : "text-zinc-600"}`}>
-                        {f.impact > 0 ? "+" : ""}{formatMoney(f.impact, currency)}
-                      </span>
-                      <span className="text-label-caps font-mono text-zinc-400">{f.impactLabel}</span>
-                    </div>
-                  </div>
-                ))
+                  ))}
+                </>
               )}
             </div>
             <div className="mt-4 pt-3 border-t border-zinc-100 text-center">
