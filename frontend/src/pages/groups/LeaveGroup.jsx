@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import GroupHeader from "../../components/layout/GroupHeader";
+import { groupService } from "../../services";
 
 const STEPS = [
   {
@@ -98,6 +99,9 @@ const TRANSFERRED_PERMISSIONS = [
 ];
 
 export default function LeaveGroup() {
+  const locationState = useLocation();
+  const navigate = useNavigate();
+  const groupId = locationState.state?.groupId;
   const [activeStep, setActiveStep] = useState(1);
   const [reconciliation, setReconciliation] = useState("request");
   const [successor, setSuccessor] = useState(SUCCESSORS[0]);
@@ -148,10 +152,22 @@ export default function LeaveGroup() {
     forgive: "Forgiven (₹0.00)",
   }[reconciliation];
 
-  function confirmExit() {
+  async function confirmExit() {
     setExitModalOpen(false);
-    showToast("Group departure finalized! Redirecting to Groups list...");
-    setTimeout(() => setExited(true), 1000);
+    if (!groupId) {
+      showToast("Could not leave group: no group was selected.");
+      return;
+    }
+    try {
+      await groupService.leave(groupId);
+      showToast("Group departure finalized! Redirecting to Groups list...");
+      setTimeout(() => {
+        setExited(true);
+        navigate("/groups", { replace: true });
+      }, 700);
+    } catch (error) {
+      showToast(error?.response?.data?.message || "Could not leave group.");
+    }
   }
 
   return (
