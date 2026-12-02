@@ -1,6 +1,7 @@
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const User = require("../models/User");
+const { generateDiceBearAvatar } = require("../utils/avatar");
 
 passport.serializeUser((user, done) => {
   done(null, user.id);
@@ -31,22 +32,23 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
             return done(new Error("Google account did not share an email address"), null);
           }
 
+          const googlePhoto = profile.photos && profile.photos[0] ? profile.photos[0].value : null;
+
           let user = await User.findOne({ "oauth.googleId": profile.id });
 
           if (!user) {
             user = await User.findOne({ email });
             if (user) {
               user.oauth.googleId = profile.id;
-              if (profile.photos && profile.photos[0] && !user.avatarUrl) {
-                user.avatarUrl = profile.photos[0].value;
-              }
+              if (googlePhoto && !user.avatarUrl) user.avatarUrl = googlePhoto;
+              else if (!user.avatarUrl) user.avatarUrl = generateDiceBearAvatar(email);
               await user.save();
             } else {
               user = await User.create({
                 name: profile.displayName || email.split("@")[0],
                 email,
                 "oauth.googleId": profile.id,
-                avatarUrl: profile.photos && profile.photos[0] ? profile.photos[0].value : null,
+                avatarUrl: googlePhoto || generateDiceBearAvatar(email),
                 emailVerified: true,
               });
             }

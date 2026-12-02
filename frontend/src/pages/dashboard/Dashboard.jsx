@@ -134,7 +134,7 @@ export default function Dashboard() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">
-              Good to see you, {firstName} ??
+              Good to see you, {firstName}!
             </h1>
             <p className="text-[13.5px] text-zinc-500 mt-0.5 font-medium">
               {overview ? `${overview.groupsCount || 0} tabs active • ${overview.pendingNotifications || 0} unread updates` : "Loading your overview…"}
