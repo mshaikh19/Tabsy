@@ -17,7 +17,15 @@ services:
         value: https://tabsy-coral.vercel.app
       - key: API_BASE_URL
         value: https://tabsy-i1qo.onrender.com
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
       - key: JWT_ACCESS_EXPIRES_IN
         value: 15m
       - key: JWT_REFRESH_EXPIRES_IN
         value: 7d
+      - key: SESSION_SECRET
+        generateValue: true
