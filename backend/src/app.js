@@ -9,14 +9,19 @@ const { errorHandler, AppError } = require("./middleware/error.middleware");
 
 const app = express();
 
+// Trust proxy (required for secure cookies on Render/Heroku/etc.)
+app.set("trust proxy", 1);
+
 // Security HTTP headers
 app.use(helmet());
 
 // CORS configuration supporting credentials for httpOnly refresh cookies
 const allowedOrigins = [
-  process.env.CLIENT_URL || "http://localhost:5173",
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
   "http://localhost:3000",
-];
+].filter(Boolean);
 
 app.use(
   cors({
@@ -37,11 +42,12 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Session middleware (needed for OAuth state)
+const isProduction = process.env.NODE_ENV === "production";
 app.use(session({
   secret: process.env.SESSION_SECRET || "tabsy-secret",
   resave: false,
   saveUninitialized: false,
-  cookie: { secure: false },
+  cookie: { secure: isProduction, sameSite: isProduction ? "none" : "lax" },
 }));
 
 // Passport initialization

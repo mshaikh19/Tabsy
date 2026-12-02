@@ -92,7 +92,9 @@ const login = async (req, res, next) => {
 const refresh = async (req, res, next) => {
   try {
     // Refresh token comes from httpOnly cookie or fallback from body
-    const token = req.cookies.refreshToken || req.body.refreshToken;
+    // req.cookies may be undefined if cookie-parser didn't run or no cookies sent
+    const cookies = req.cookies || {};
+    const token = cookies.refreshToken || req.body.refreshToken;
     const { accessToken, user } = await authService.refresh(token);
 
     res.status(200).json({
@@ -109,7 +111,8 @@ const refresh = async (req, res, next) => {
 
 const logout = async (req, res, next) => {
   try {
-    const token = req.cookies.refreshToken || req.body.refreshToken;
+    const cookies = req.cookies || {};
+    const token = cookies.refreshToken || req.body.refreshToken;
     if (req.user) {
       await authService.logout(req.user._id, token);
     }
