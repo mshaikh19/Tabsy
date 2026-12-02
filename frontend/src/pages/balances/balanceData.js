@@ -7,10 +7,14 @@ export async function loadBalanceSnapshot() {
     dashboardService.graphPlan(),
   ]);
   const settlements = await Promise.all(
-    groups.map(async (group) => ({
-      groupId: group.id,
-      records: await groupService.settlements(group.id),
-    }))
+    groups.map(async (group) => {
+      try {
+        return { groupId: group.id, records: await groupService.settlements(group.id) };
+      } catch {
+        // One failing group must not blank the whole balances page.
+        return { groupId: group.id, records: [] };
+      }
+    })
   );
   return { overview, groups, transfers: graphPlan.transfers || [], settlements };
 }
@@ -62,7 +66,7 @@ export const formatBalanceTotals = (totals) =>
   totals
     .filter((item) => item.amount > 0)
     .map((item) => `${item.currency} ${formatBalanceMoney(item.amount, item.currency)}`)
-    .join(" · ") || "—";
+    .join(" · ") || formatBalanceMoney(0, "INR");
 
 export const getBalanceInitials = (name = "") =>
   name

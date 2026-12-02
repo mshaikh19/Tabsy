@@ -321,8 +321,8 @@
   .form-signin, .form-signup { position: relative !important; width: 100% !important; transform: none !important; }
   .sign-up-mode .form-signin { display: none !important; }
   .sign-up-mode .form-signup { display: flex !important; opacity: 1 !important; }
-  body:not(.sign-up-mode) .form-signup { display: none !important; }
-  body:not(.sign-up-mode) .form-signin { display: flex !important; opacity: 1 !important; }
+  #body-root:not(.sign-up-mode) .form-signup { display: none !important; }
+  #body-root:not(.sign-up-mode) .form-signin { display: flex !important; opacity: 1 !important; }
 }
 
 /* Minimal slider styling */

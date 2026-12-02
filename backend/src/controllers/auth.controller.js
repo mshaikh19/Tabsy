@@ -2,23 +2,34 @@ const authService = require("../services/auth.service");
 const { setRefreshTokenCookie, clearRefreshTokenCookie, generateAccessToken, generateRefreshToken } = require("../utils/token");
 const User = require("../models/User");
 
+const getFrontendUrl = () =>
+  process.env.FRONTEND_URL || process.env.CLIENT_URL || "http://localhost:5173";
+
 const handleOAuthCallback = async (req, res, next) => {
   try {
     const user = req.user;
     if (!user) {
-      return res.redirect(`${process.env.FRONTEND_URL}/login?error=oauth_failed`);
+      return res.redirect(`${getFrontendUrl()}/login?error=oauth_failed`);
     }
 
-    const tokenPayload = { id: user._id, email: user.email };
-    const accessToken = generateAccessToken(tokenPayload);
-    const refreshToken = generateRefreshToken(tokenPayload);
+    // Sign the token from the full user document so it carries the same claims
+    // as a normal login (name, currency) and verifies with /auth/me.
+    const accessToken = generateAccessToken(user);
+    const refreshToken = generateRefreshToken(user);
 
+    // Keep up to 5 concurrent sessions per user, same as email login.
     user.refreshTokens.push({ token: refreshToken });
+    user.refreshTokens = user.refreshTokens.slice(-5);
     await user.save();
 
     setRefreshTokenCookie(res, refreshToken);
 
-    res.redirect(`${process.env.FRONTEND_URL}/onboarding?accessToken=${accessToken}`);
+    // New users finish onboarding; returning users go straight to the app.
+    const destination = user.onboardingComplete ? "dashboard" : "onboarding";
+    console.log(`[google-oauth] signed in ${user.email} -> /${destination}`);
+    return res.redirect(
+      `${getFrontendUrl()}/${destination}?accessToken=${encodeURIComponent(accessToken)}`,
+    );
   } catch (error) {
     next(error);
   }
