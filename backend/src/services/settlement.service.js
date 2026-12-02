@@ -1,6 +1,7 @@
 const Settlement = require("../models/Settlement");
 const GroupMember = require("../models/GroupMember");
 const Activity = require("../models/Activity");
+const Notification = require("../models/Notification");
 const balanceService = require("./balance.service");
 const { AppError } = require("../middleware/error.middleware");
 
@@ -51,7 +52,34 @@ const createSettlement = async (userId, groupId, data) => {
     meta: { settlementId: settlement._id.toString() },
   });
 
+  if (settlement.status === "requested" && data.toUser.toString() !== userId.toString()) {
+    await Notification.create({
+      userId: data.toUser,
+      groupId,
+      type: "settlement_request",
+      title: "Settlement request",
+      message: "A settlement has been requested",
+      amount: data.amount,
+      actionUrl: "/pending-settlements",
+      meta: { settlementId: settlement._id.toString(), currency: settlement.currency },
+    });
+  }
+
   if (settlement.status === "paid") {
+    const recipientId =
+      data.toUser.toString() === userId.toString()
+        ? data.fromUser
+        : data.toUser;
+    await Notification.create({
+      userId: recipientId,
+      groupId,
+      type: "settlement_received",
+      title: "Settlement completed",
+      message: "A debt settlement was marked paid",
+      amount: data.amount,
+      actionUrl: "/settlement-history",
+      meta: { settlementId: settlement._id.toString(), currency: settlement.currency },
+    });
     await balanceService.recomputeGroupBalances(groupId);
   }
 
@@ -89,6 +117,22 @@ const updateSettlement = async (userId, settlementId, data) => {
 
   await settlement.save();
 
+  if (data.status === "paid") {
+    await Notification.create({
+      userId:
+        settlement.fromUser.toString() === userId.toString()
+          ? settlement.toUser
+          : settlement.fromUser,
+      groupId: settlement.groupId,
+      type: "settlement_received",
+      title: "Settlement confirmed",
+      message: "A pending settlement was confirmed as paid",
+      amount: settlement.amount,
+      actionUrl: "/settlement-history",
+      meta: { settlementId: settlement._id.toString(), currency: settlement.currency },
+    });
+  }
+
   await Activity.create({
     groupId: settlement.groupId,
     userId,
@@ -102,6 +146,23 @@ const updateSettlement = async (userId, settlementId, data) => {
     currency: settlement.currency,
     meta: { settlementId: settlement._id.toString() },
   });
+
+  if (settlement.status === "paid") {
+    const recipientId =
+      settlement.toUser.toString() === userId.toString()
+        ? settlement.fromUser
+        : settlement.toUser;
+    await Notification.create({
+      userId: recipientId,
+      groupId: settlement.groupId,
+      type: "settlement_received",
+      title: "Settlement completed",
+      message: "A debt settlement was marked paid",
+      amount: settlement.amount,
+      actionUrl: "/settlement-history",
+      meta: { settlementId: settlement._id.toString(), currency: settlement.currency },
+    });
+  }
 
   await balanceService.recomputeGroupBalances(settlement.groupId);
 
@@ -147,6 +208,20 @@ const settleDebt = async (userId, groupId, data) => {
     amount: data.amount,
     currency: settlement.currency,
     meta: { settlementId: settlement._id.toString() },
+  });
+  const recipientId =
+    data.toUser.toString() === userId.toString()
+      ? data.fromUser
+      : data.toUser;
+  await Notification.create({
+    userId: recipientId,
+    groupId,
+    type: "settlement_received",
+    title: "Settlement completed",
+    message: "A debt settlement was marked paid",
+    amount: data.amount,
+    actionUrl: "/settlement-history",
+    meta: { settlementId: settlement._id.toString(), currency: settlement.currency },
   });
   await balanceService.recomputeGroupBalances(groupId);
 

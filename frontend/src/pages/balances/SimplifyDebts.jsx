@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
+import { useAuth } from "../../context/AuthContext";
+import { dashboardService, groupService } from "../../services";
 
 const RUPEE = "₹";
 const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -101,18 +103,74 @@ function DebtWeb() {
 }
 
 export default function SimplifyDebts() {
+  const { user } = useAuth();
+  const userId = String(user?._id || user?.id || "");
   const [auto, setAuto] = useState(true);
   const [scopes, setScopes] = useState({ tahoe: true, loft: true });
   const [compression, setCompression] = useState(5);
   const [phase, setPhase] = useState("idle");
   const [copied, setCopied] = useState(false);
+  const [liveTransfers, setLiveTransfers] = useState([]);
+  const [loadingTransfers, setLoadingTransfers] = useState(true);
+  const [error, setError] = useState("");
 
-  const totalOptimized = TRANSFERS.reduce((s, t) => s + t.amount, 0);
+  useEffect(() => {
+    let mounted = true;
+    dashboardService
+      .graphPlan()
+      .then((plan) => {
+        if (!mounted) return;
+        setLiveTransfers(plan?.transfers || []);
+      })
+      .catch((err) => {
+        if (mounted) setError(err?.response?.data?.message || "Could not load debt plan.");
+      })
+      .finally(() => {
+        if (mounted) setLoadingTransfers(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
-  function execute() {
+  const outgoingLiveTransfers = useMemo(
+    () => liveTransfers.filter((transfer) => String(transfer.from?.id) === userId),
+    [liveTransfers, userId],
+  );
+
+  const totalOptimized = outgoingLiveTransfers.reduce((sum, transfer) => sum + Number(transfer.amount || 0), 0);
+
+  async function execute() {
     if (phase !== "idle") return;
+    if (!outgoingLiveTransfers.length) {
+      setError("There are no outgoing simplified transfers for this account.");
+      return;
+    }
     setPhase("working");
-    setTimeout(() => setPhase("done"), 1000);
+    setError("");
+    let completed = 0;
+    try {
+      for (const transfer of outgoingLiveTransfers) {
+        await groupService.createSettlement(transfer.groupId, {
+          fromUser: transfer.from.id,
+          toUser: transfer.to.id,
+          amount: transfer.amount,
+          currency: transfer.currency || "INR",
+          method: "manual",
+          status: "requested",
+          note: "Created from simplified debt plan.",
+        });
+        completed += 1;
+      }
+      setPhase("done");
+    } catch (err) {
+      setPhase("idle");
+      setError(
+        completed
+          ? `${completed} transfer${completed === 1 ? "" : "s"} recorded before the operation stopped.`
+          : err?.response?.data?.message || "Could not record simplified settlements.",
+      );
+    }
   }
 
   function copyHash() {
@@ -176,6 +234,11 @@ export default function SimplifyDebts() {
           </div>
 
           {/* KPI strip */}
+          {(loadingTransfers || error) && (
+            <div className={`mb-5 rounded-2xl border px-4 py-3 text-sm ${error ? "border-red-200 bg-red-50 text-red-700" : "border-surface-container bg-surface-container-lowest text-on-surface-variant"}`}>
+              {loadingTransfers ? "Loading live debt plan..." : error}
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
             {KPIS.map((k) => (
               <div key={k.label} className={`bg-surface-container-lowest rounded-3xl p-5 shadow-sm border ${k.highlight ? "border-primary-fixed" : "border-surface-container"}`}>
@@ -417,7 +480,11 @@ export default function SimplifyDebts() {
                       {phase === "working" ? "sync" : phase === "done" ? "check_circle" : "bolt"}
                     </span>
                     <span className="break-words text-center">
-                      {phase === "working" ? "Netting & executing transfers…" : phase === "done" ? `2 transfers dispatched (${inr0(totalOptimized)})` : `Execute 1-Tap Algorithmic Settlement (${inr0(totalOptimized)})`}
+                      {phase === "working"
+                        ? "Netting & recording transfers…"
+                        : phase === "done"
+                          ? `${outgoingLiveTransfers.length} transfer${outgoingLiveTransfers.length === 1 ? "" : "s"} recorded (${inr0(totalOptimized)})`
+                          : `Execute 1-Tap Settlement (${outgoingLiveTransfers.length} transfer${outgoingLiveTransfers.length === 1 ? "" : "s"}, ${inr0(totalOptimized)})`}
                     </span>
                     {phase === "idle" && <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold ml-1 shrink-0">BIOMETRIC</span>}
                   </button>
