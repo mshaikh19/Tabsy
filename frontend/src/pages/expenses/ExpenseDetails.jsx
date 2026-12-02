@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
+import { expenseService } from "../../services";
 
 const inr = (n) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -49,10 +50,38 @@ const DECK_TABS = [
 
 export default function ExpenseDetails() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const expenseId = location.state?.expenseId;
+  const [expense, setExpense] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [deckTab, setDeckTab] = useState("audit");
   const [openEvents, setOpenEvents] = useState({});
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    if (!expenseId) {
+      setLoading(false);
+      setError("No expense was selected.");
+      return;
+    }
+    let mounted = true;
+    expenseService
+      .get(expenseId)
+      .then((record) => {
+        if (mounted) setExpense(record);
+      })
+      .catch((err) => {
+        if (mounted) setError(err?.response?.data?.message || "Failed to load expense");
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [expenseId]);
 
   function showToast(message) {
     setToast(message);
@@ -175,7 +204,7 @@ export default function ExpenseDetails() {
                     <button
                       className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-xs font-semibold transition-all border border-surface-container"
                       type="button"
-                      onClick={() => navigate("/split-expense")}
+                      onClick={() => navigate("/split-expense", { state: { expenseId } })}
                       title="Adjust split weights"
                     >
                       <span className="material-symbols-outlined text-[17px] text-primary">pie_chart</span>
@@ -184,7 +213,7 @@ export default function ExpenseDetails() {
                     <button
                       className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-secondary-fixed hover:bg-secondary-fixed-dim text-on-secondary-fixed-variant font-title-md text-xs font-bold transition-all"
                       type="button"
-                      onClick={() => navigate("/expense-edit")}
+                      onClick={() => navigate("/expense-edit", { state: { expenseId } })}
                     >
                       <span className="material-symbols-outlined text-[17px]">edit</span>
                       <span>Edit</span>
@@ -207,7 +236,7 @@ export default function ExpenseDetails() {
                               className="w-full text-left px-3.5 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-low flex items-center gap-2"
                               type="button"
                               onClick={() => {
-                                 copyText("https://tabsy-coral.vercel.app/expense/TH-EXP-402", "Unique URL copied!");
+                                 copyText(`${window.location.origin}/expense-details`, "Unique URL copied!");
                                 setMenuOpen(false);
                               }}
                             >
@@ -229,7 +258,7 @@ export default function ExpenseDetails() {
                               type="button"
                               onClick={() => {
                                 setMenuOpen(false);
-                                navigate("/expense-delete");
+                                navigate("/expense-delete", { state: { expenseId } });
                               }}
                             >
                               <span className="material-symbols-outlined text-[16px] text-error">delete</span> Delete Expense

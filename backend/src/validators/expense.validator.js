@@ -68,6 +68,7 @@ const updateParticipantsSchema = {
   params: z.object({ expenseId: objectId }),
   body: z.object({
     participants: z.array(participantInput).min(1),
+    splitMode: z.enum(["equal", "weighted", "itemized", "percentage"]).optional(),
   }),
 };
 

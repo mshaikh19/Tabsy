@@ -230,9 +230,10 @@ const createExpense = async (userId, groupId, data) => {
         groupId,
         type: "expense_added",
         title: `New expense: ${data.title}`,
-        message: `Added by you in ${group.name}`,
+        message: `Added to ${group.name}`,
         amount,
         actionUrl: `/expense-details?id=${expense._id}`,
+        meta: { expenseId: expense._id.toString(), currency: expense.currency },
       })),
     );
   }
@@ -256,6 +257,7 @@ const updateExpense = async (userId, expenseId, data) => {
   }
 
   if (data.amount !== undefined) expense.amount = roundAmount(data.amount);
+  if (data.currency !== undefined) expense.currency = String(data.currency).toUpperCase();
   if (data.title !== undefined) expense.title = data.title;
   if (data.merchant !== undefined) expense.merchant = data.merchant;
   if (data.category !== undefined) expense.category = data.category;
@@ -349,9 +351,10 @@ const listAllUserExpenses = async (userId, query = {}) => {
   return expenses;
 };
 
-const updateExpenseParticipants = async (userId, expenseId, participants) => {
+const updateExpenseParticipants = async (userId, expenseId, participants, splitMode) => {
   const expense = await Expense.findOne({ _id: expenseId, status: "active" });
   if (!expense) throw new AppError("Expense not found", 404, "EXPENSE_NOT_FOUND");
+  if (splitMode) expense.splitMode = splitMode;
   expense.participants = computeShares(expense.amount, expense.splitMode, participants);
   await expense.save();
   await balanceService.recomputeGroupBalances(expense.groupId);
