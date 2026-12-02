@@ -41,7 +41,7 @@ export default function Navbar() {
             <span className="font-label-caps text-label-caps uppercase text-primary font-bold">You Owe</span>
             <span className="font-numeric-balance-md text-numeric-balance-md text-primary font-bold">₹42.50</span>
           </div>
-          <Link className="relative w-9 h-9 rounded-full bg-surface-container-lowest border border-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors shadow-sm" to="/activity">
+          <Link className="relative w-9 h-9 rounded-full bg-surface-container-lowest border border-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors shadow-sm" to="/notifications">
             <span className="material-symbols-outlined text-[20px]">notifications</span>
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-tertiary ring-2 ring-surface-container-lowest" />
           </Link>

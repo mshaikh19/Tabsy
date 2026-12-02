@@ -1,536 +1,312 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
+import { notificationService, userService } from "../../services";
+import { useAuth } from "../../context/AuthContext";
+import { setStoredUser } from "../../services/api";
+
+const TYPE_STYLES = {
+  invite: { icon: "group_add", label: "Invitation", color: "bg-sky-100 text-sky-700" },
+  expense_added: { icon: "shopping_cart", label: "Expense added", color: "bg-buttercup-100 text-buttercup-700" },
+  settlement_request: { icon: "waving_hand", label: "Settlement request", color: "bg-peach-100 text-peach-700" },
+  settlement_received: { icon: "payments", label: "Settlement received", color: "bg-matcha-100 text-matcha-700" },
+  reminder: { icon: "notifications_active", label: "Reminder", color: "bg-lilac-100 text-lilac-700" },
+  group_update: { icon: "groups", label: "Group update", color: "bg-sky-100 text-sky-700" },
+  system: { icon: "verified", label: "System", color: "bg-slate-100 text-slate-700" },
+};
+
+const formatAmount = (amount, currency = "INR") => {
+  if (amount == null) return null;
+  const number = Number(amount);
+  if (!Number.isFinite(number)) return null;
+  try {
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(number / 100);
+  } catch {
+    return `${currency} ${(number / 100).toFixed(2)}`;
+  }
+};
+
+const formatTime = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const elapsed = Date.now() - date.getTime();
+  const minute = 60 * 1000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  if (elapsed < hour) return `${Math.max(1, Math.floor(elapsed / minute))}m ago`;
+  if (elapsed < day) return `${Math.floor(elapsed / hour)}h ago`;
+  return date.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+};
 
 export default function Notifications() {
+  const navigate = useNavigate();
+  const { user, setUser } = useAuth();
+  const [items, setItems] = useState([]);
+  const [unread, setUnread] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [savingPreference, setSavingPreference] = useState("");
+
+  const notificationPreferences = user?.notificationPreferences || {
+    expense: true,
+    settlement: true,
+    recap: true,
+  };
+
+  const loadNotifications = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await notificationService.list();
+      setItems(result.items || []);
+      setUnread(result.unread || 0);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not load notifications.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadNotifications();
+  }, []);
+
+  const filteredItems = useMemo(() => {
+    if (filter === "action") {
+      return items.filter((item) => ["invite", "settlement_request", "reminder"].includes(item.type));
+    }
+    if (filter === "bills") {
+      return items.filter((item) => item.type === "expense_added");
+    }
+    if (filter === "read") return items.filter((item) => item.read);
+    return items;
+  }, [filter, items]);
+
+  const actionCount = items.filter(
+    (item) => !item.read && ["invite", "settlement_request", "reminder"].includes(item.type),
+  ).length;
+
+  const markAllRead = async () => {
+    try {
+      await notificationService.markAllRead();
+      setItems((current) => current.map((item) => ({ ...item, read: true })));
+      setUnread(0);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not mark notifications as read.");
+    }
+  };
+
+  const markRead = async (item) => {
+    if (item.read) return;
+    try {
+      await notificationService.markRead(item._id);
+      setItems((current) =>
+        current.map((currentItem) =>
+          currentItem._id === item._id ? { ...currentItem, read: true } : currentItem,
+        ),
+      );
+      setUnread((count) => Math.max(0, count - 1));
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not update notification.");
+    }
+  };
+
+  const openNotification = async (item) => {
+    await markRead(item);
+    if (item.actionUrl) navigate(item.actionUrl);
+  };
+
+  const togglePreference = async (key) => {
+    if (savingPreference) return;
+    const nextValue = !notificationPreferences[key];
+    setSavingPreference(key);
+    setError("");
+    try {
+      const updated = await userService.updatePreferences({
+        notificationPreferences: { [key]: nextValue },
+      });
+      setStoredUser(updated);
+      setUser(updated);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not save notification preference.");
+    } finally {
+      setSavingPreference("");
+    }
+  };
+
+  const filters = [
+    { key: "all", label: "All", count: items.length },
+    { key: "action", label: "Action Required", count: actionCount },
+    { key: "bills", label: "Bill Updates", count: items.filter((item) => item.type === "expense_added").length },
+    { key: "read", label: "Read", count: items.filter((item) => item.read).length },
+  ];
+
   return (
     <AppLayout>
-      <main className="w-full pt-4 bg-[#f8fafc]">
-        <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-4 mb-6">
+      <main className="w-full min-h-screen pt-4 bg-[#f8fafc]">
+        <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6 pb-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-4">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="px-2.5 py-0.5 rounded-full text-label-caps font-bold tracking-wider uppercase bg-lilac-100 text-lilac-700">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-lilac-100 text-lilac-700">
                   Inbox &amp; Activity
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                <span className="text-xs font-medium text-slate-500">5 unread updates across 3 circles</span>
+                {unread > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />}
+                <span className="text-xs font-medium text-slate-500">
+                  {unread} unread update{unread === 1 ? "" : "s"}
+                </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Tactile Priority Inbox
+                Notifications
               </h1>
-              <p className="text-sm text-slate-500 mt-1">
-                Review instant settlement pings, new trip splits, and pending confirmations.
-              </p>
             </div>
-            <div className="flex items-center gap-2.5">
-              <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition shadow-sm" type="button">
-                <span className="material-symbols-outlined text-[17px] text-emerald-600">done_all</span>
-                <span>Mark all read</span>
-              </button>
-              <button className="w-10 h-10 rounded-2xl bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center justify-center transition shadow-sm" type="button">
-                <span className="material-symbols-outlined text-[19px]">tune</span>
-              </button>
-            </div>
+            <button
+              onClick={markAllRead}
+              disabled={loading || unread === 0}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition shadow-sm disabled:opacity-50"
+              type="button"
+            >
+              <span className="material-symbols-outlined text-[17px] text-emerald-600">done_all</span>
+              Mark all read
+            </button>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div className="bg-peach-100 border border-peach-200 rounded-3xl p-5 flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-white/90 text-peach-600 flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[22px]">notification_important</span>
-                </div>
-                <span className="px-2.5 py-0.5 rounded-full text-label-caps font-bold bg-white text-peach-700 shadow-2xs uppercase tracking-wider font-mono">
-                  Urgent
-                </span>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-black text-slate-900">2 Actions</div>
-                <div className="text-xs text-slate-600 font-medium">Pending approvals &amp; settles</div>
-              </div>
-              <button className="mt-3.5 w-full py-2 px-3 rounded-2xl bg-peach-600 hover:bg-peach-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-xs" type="button">
-                <span>Clear Urgent</span>
-                <span className="material-symbols-outlined text-body-md">arrow_forward</span>
-              </button>
+          {error && (
+            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
             </div>
+          )}
 
-            <div className="bg-sky-100 border border-sky-200 rounded-3xl p-5 flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-white/90 text-sky-600 flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[22px]">group_add</span>
-                </div>
-                <span className="px-2.5 py-0.5 rounded-full text-label-caps font-bold bg-white text-sky-700 shadow-2xs font-mono">
-                  1 New
-                </span>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-black text-slate-900">1 Trip Invite</div>
-                <div className="text-xs text-slate-600 font-medium">Tahoe Ski Weekend ❄️</div>
-              </div>
-              <div className="mt-3.5 flex items-center gap-1.5 py-1.5 px-3 rounded-2xl bg-white/70 text-sky-800 text-xs font-semibold">
-                <span className="material-symbols-outlined text-body-md">timer</span>
-                <span>Awaiting RSVP</span>
-              </div>
-            </div>
-
-            <div className="bg-matcha-100 border border-matcha-200 rounded-3xl p-5 flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-white/90 text-matcha-700 flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[22px]">sync_alt</span>
-                </div>
-                <span className="px-2.5 py-0.5 rounded-full text-label-caps font-bold bg-white text-matcha-800 shadow-2xs font-mono">
-                  Synced
-                </span>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-black text-slate-900">2 Syncs</div>
-                <div className="text-xs text-slate-600 font-medium">Supermarket &amp; Omakase</div>
-              </div>
-              <div className="mt-3.5 flex items-center gap-1.5 py-1.5 px-3 rounded-2xl bg-white/70 text-matcha-800 text-xs font-semibold">
-                <span className="material-symbols-outlined text-body-md">check</span>
-                <span>Auto-balanced</span>
-              </div>
-            </div>
-
-            <div className="bg-lilac-100 border border-lilac-200 rounded-3xl p-5 flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-white/90 text-lilac-600 flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[22px]">bedtime</span>
-                </div>
-                <span className="px-2.5 py-0.5 rounded-full text-label-caps font-bold bg-white text-lilac-700 shadow-2xs uppercase tracking-wider font-mono">
-                  Active
-                </span>
-              </div>
-              <div className="mt-4">
-                <div className="text-2xl font-black text-slate-900">DND Quiet Mode</div>
-                <div className="text-xs text-slate-600 font-medium">Muted until 8:00 AM</div>
-              </div>
-              <div className="mt-3.5 flex items-center justify-between bg-white/80 p-2 rounded-2xl">
-                <span className="text-xs font-bold text-slate-700">Night Mute</span>
-                <button aria-checked="true" className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-lilac-600 transition-colors focus:outline-none" role="switch" type="button">
-                  <span className="inline-block h-4 w-4 transform translate-x-4 rounded-full bg-white shadow-xs transition-transform mt-0.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-8 space-y-6">
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                {[
-                  { key: "all", label: "All", count: 5 },
-                  { key: "action", label: "Action Required", count: 2 },
-                  { key: "invitations", label: "Invitations", count: 1 },
-                  { key: "bills", label: "Bill Updates", count: 2 },
-                  { key: "archive", label: "Archive", count: null },
-                ].map((p) => (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 space-y-5">
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                {filters.map((item) => (
                   <button
-                    key={p.key}
+                    key={item.key}
                     type="button"
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl font-bold text-xs transition ${
-                      p.key === "all"
-                        ? "bg-slate-900 text-white shadow-xs"
+                    onClick={() => setFilter(item.key)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl font-bold text-xs transition whitespace-nowrap ${
+                      filter === item.key
+                        ? "bg-slate-900 text-white"
                         : "bg-white border border-slate-200 text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    {p.key !== "all" && p.key !== "archive" && (
-                      <span
-                        className={`w-2 h-2 rounded-full ${
-                          p.key === "action"
-                            ? "bg-rose-500"
-                            : p.key === "invitations"
-                            ? "bg-sky-500"
-                            : "bg-emerald-500"
-                        }`}
-                      />
-                    )}
-                    {p.key === "archive" && (
-                      <span className="material-symbols-outlined text-body-md text-slate-400">archive</span>
-                    )}
-                    <span>{p.label}</span>
-                    {p.count !== null && (
-                      <span
-                        className={`px-1.5 py-0.2 rounded-full font-mono text-label-caps ${
-                          p.key === "all"
-                            ? "bg-white/20 text-white"
-                            : p.key === "action"
-                            ? "bg-peach-100 text-peach-700"
-                            : p.key === "invitations"
-                            ? "bg-sky-100 text-sky-700"
-                            : "bg-matcha-100 text-matcha-700"
-                        }`}
-                      >
-                        {p.count}
-                      </span>
-                    )}
+                    <span>{item.label}</span>
+                    <span className="font-mono">{item.count}</span>
                   </button>
                 ))}
               </div>
 
-              <div className="space-y-4">
-                <div className="flex items-center justify-between px-1">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[19px] text-peach-600">bolt</span>
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 font-mono">
-                      Urgent &amp; Direct Actions
-                    </h2>
-                  </div>
-                  <span className="text-xs font-bold text-peach-600 font-mono">2 needs response</span>
+              {loading ? (
+                <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                  Loading notifications...
                 </div>
-
-                <div className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-xs hover:border-slate-300 transition">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[24px]">downhill_skiing</span>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-label-caps font-bold font-mono tracking-wider uppercase">
-                            TRIP INVITATION
-                          </span>
-                          <span className="text-xs text-slate-400 font-medium">12m ago</span>
-                        </div>
-                        <h3 className="text-base font-bold text-slate-900">
-                          Marco invited you to join "Tahoe Ski Weekend ❄️"
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-500">
-                          6 friends already joined • Estimated shared tab is ₹480/person covering chalet rental &amp; lift tickets.
-                        </p>
-                      </div>
-                    </div>
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0 mt-1" />
-                  </div>
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50/80 p-4 rounded-2xl">
-                    <div className="flex items-center gap-3 w-full sm:w-auto">
-                      <div className="flex -space-x-2 overflow-hidden">
-                        <div className="w-8 h-8 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs font-bold ring-2 ring-white">
-                          M
-                        </div>
-                        <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold ring-2 ring-white">
-                          K
-                        </div>
-                        <div className="w-8 h-8 rounded-full bg-lilac-200 text-lilac-700 flex items-center justify-center text-xs font-bold ring-2 ring-white">
-                          +4
-                        </div>
-                      </div>
-                      <span className="text-xs font-medium text-slate-600">Includes Tahoe Chalet rental tab</span>
-                    </div>
-                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                      <button className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-xs transition" type="button">
-                        Decline
-                      </button>
-                      <button className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs" type="button">
-                        <span className="material-symbols-outlined text-[16px] text-emerald-400">check</span>
-                        <span>Accept Invite</span>
-                      </button>
-                    </div>
-                  </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center">
+                  <span className="material-symbols-outlined text-4xl text-slate-300">notifications_none</span>
+                  <h2 className="mt-3 font-bold text-slate-900">No notifications here</h2>
+                  <p className="mt-1 text-sm text-slate-500">New ledger updates will appear here.</p>
                 </div>
-
-                <div className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-xs hover:border-slate-300 transition">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-peach-100 text-peach-600 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[24px]">waving_hand</span>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-peach-100 text-peach-700 text-label-caps font-bold font-mono tracking-wider uppercase">
-                            PAYMENT NUDGE
-                          </span>
-                          <span className="text-xs text-slate-400 font-medium">45m ago</span>
-                        </div>
-                        <h3 className="text-base font-bold text-slate-900">
-                          Gentle Nudge: Sarah requested settlement for ₹60.00
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-500">
-                          Tab: <strong className="text-slate-700 font-semibold">Seafood Dinner at Pier 39</strong> • Total was ₹240.00 split equally among 4.
-                        </p>
-                      </div>
-                    </div>
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0 mt-1" />
-                  </div>
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-peach-50/70 border border-peach-100 p-4 rounded-2xl">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-2xl bg-white text-peach-600 flex items-center justify-center font-bold text-xs shadow-2xs">
-                        <span className="material-symbols-outlined text-[19px]">restaurant</span>
-                      </div>
-                      <div>
-                        <span className="text-label-caps font-bold text-slate-500 uppercase tracking-wider font-mono">
-                          Due to Sarah Lin
-                        </span>
-                        <div className="text-base font-extrabold text-peach-600 font-mono">₹60.00</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                      <button className="px-4 py-2 rounded-xl bg-white border border-peach-200 text-slate-700 hover:bg-peach-100/50 font-bold text-xs transition" type="button">
-                        Split Details
-                      </button>
-                      <button className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-xs" type="button">
-                        <span className="material-symbols-outlined text-[17px]">bolt</span>
-                        <span>Pay Now ₹60.00</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-4 pt-2">
-                <div className="flex items-center justify-between px-1">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[19px] text-slate-400">history_toggle_off</span>
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 font-mono">
-                      Recent Updates &amp; Receipts
-                    </h2>
-                  </div>
-                  <span className="text-xs font-bold text-slate-400 font-mono">3 recorded</span>
-                </div>
-
-                <div className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-xs hover:border-slate-300 transition">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-buttercup-100 text-buttercup-700 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[24px]">shopping_cart</span>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-buttercup-100 text-buttercup-700 text-label-caps font-bold font-mono tracking-wider uppercase">
-                            EXPENSE ADDED
-                          </span>
-                          <span className="text-xs text-slate-400 font-medium">2h ago</span>
-                        </div>
-                        <h3 className="text-base font-bold text-slate-900">
-                          Alex added "Supermarket Run" (₹142.50) to Apartment 4B
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-500">
-                          Shared with 3 roommates. Your calculated share is <strong className="text-slate-800">₹47.50</strong>.
-                        </p>
-                      </div>
-                    </div>
-                    <span className="w-2.5 h-2.5 rounded-full bg-buttercup-200 shrink-0 mt-1" />
-                  </div>
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 p-3.5 bg-slate-50 rounded-2xl">
-                    <div className="flex items-center gap-2 text-slate-600 text-xs font-medium">
-                      <span className="material-symbols-outlined text-[17px] text-emerald-600">receipt_long</span>
-                      <span>Split 33.3% evenly • Itemized receipt (6 grocery items)</span>
-                    </div>
-                    <button className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-xs transition shadow-2xs">
-                      <span>View Breakdown</span>
-                      <span className="material-symbols-outlined text-body-md">chevron_right</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-xs hover:border-slate-300 transition">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-matcha-100 text-matcha-700 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[24px]">verified</span>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-matcha-100 text-matcha-700 text-label-caps font-bold font-mono tracking-wider uppercase">
-                            SETTLEMENT CONFIRMED
-                          </span>
-                          <span className="text-xs text-slate-400 font-medium">Yesterday, 6:15 PM</span>
-                        </div>
-                        <h3 className="text-base font-bold text-slate-900">
-                          Leo settled ₹124.00 via Apple Pay. Balance updated.
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-500">
-                          Leo completed their share for <strong className="text-slate-800">Friday Omakase</strong> tab. Net balance is now ₹0.00.
-                        </p>
-                      </div>
-                    </div>
-                    <span className="material-symbols-outlined text-emerald-600 text-[20px] shrink-0">check_circle</span>
-                  </div>
-                  <div className="mt-4 flex items-center justify-between p-3.5 bg-matcha-50/70 border border-matcha-100 rounded-2xl">
-                    <div className="flex items-center gap-2 text-xs text-slate-600 font-medium">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>Transaction ID #TAB-88392 • Direct Deposit to Apple Cash</span>
-                    </div>
-                    <span className="text-sm font-bold text-emerald-700 font-mono">+₹124.00 Received</span>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-xs hover:border-slate-300 transition">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-lilac-100 text-lilac-600 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[24px]">celebration</span>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-lilac-100 text-lilac-700 text-label-caps font-bold font-mono tracking-wider uppercase">
-                            TAB FINALIZED 🎉
-                          </span>
-                          <span className="text-xs text-slate-400 font-medium">May 18</span>
-                        </div>
-                        <h3 className="text-base font-bold text-slate-900">Goa Trip tab has been fully settled and closed!</h3>
-                        <p className="text-xs sm:text-sm text-slate-500">
-                          All 5 members are square with zero lingering debts. PDF summary ledger generated for everyone.
-                        </p>
-                      </div>
-                    </div>
-                    <span className="material-symbols-outlined text-lilac-600 text-[20px] shrink-0">task_alt</span>
-                  </div>
-                  <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 bg-slate-50 rounded-2xl">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-lilac-100 text-lilac-600 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[17px]">picture_as_pdf</span>
-                      </div>
-                      <span className="text-xs font-semibold text-slate-800 font-mono">Goa_Trip_Ledger_Archive.pdf</span>
-                    </div>
-                    <button className="w-full sm:w-auto px-4 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-lilac-700 font-bold text-xs transition shadow-2xs flex items-center justify-center gap-1.5" type="button">
-                      <span className="material-symbols-outlined text-[16px]">download</span>
-                      <span>Download Ledger</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 space-y-6">
-              <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-xs">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-700">
-                      <span className="material-symbols-outlined text-[20px]">tune</span>
-                    </div>
-                    <h3 className="text-sm font-extrabold text-slate-900">Channel Preferences</h3>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full bg-matcha-100 text-matcha-700 text-label-caps font-bold font-mono tracking-wider uppercase">
-                    Live Sync
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 mb-5 leading-relaxed">
-                  Customize alerts so you only get nudged when high-priority settlements take place.
-                </p>
-                <div className="space-y-3.5">
-                  {[
-                    { title: "In-App Banners", sub: "Instant banners for bill requests", on: true },
-                    { title: "Email Daily Digest", sub: "Morning summary of group ledger", on: true },
-                    { title: "SMS Payment Pings", sub: "Direct text when settlements clear", on: false },
-                    { title: "Group Chat Nudges", sub: "Light haptic pings on friend mentions", on: true },
-                  ].map((t) => (
-                    <div key={t.title} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-slate-100/70 transition">
-                      <div className="pr-2">
-                        <div className="text-xs font-bold text-slate-900">{t.title}</div>
-                        <div className="text-label-caps text-slate-500">{t.sub}</div>
-                      </div>
-                      <button
-                        aria-checked={t.on}
-                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus:outline-none ${
-                          t.on ? "bg-emerald-600" : "bg-slate-300"
+              ) : (
+                <div className="space-y-3">
+                  {filteredItems.map((item) => {
+                    const style = TYPE_STYLES[item.type] || TYPE_STYLES.system;
+                    const amount = formatAmount(item.amount, item.meta?.currency);
+                    return (
+                      <article
+                        key={item._id}
+                        className={`rounded-3xl border p-5 transition ${
+                          item.read
+                            ? "border-slate-200 bg-white"
+                            : "border-emerald-200 bg-emerald-50/30"
                         }`}
-                        role="switch"
-                        type="button"
                       >
-                        <span
-                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform mt-0.5 ml-0.5 ${
-                            t.on ? "translate-x-5.5" : "translate-x-0.5"
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-xs">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-buttercup-100 text-buttercup-700 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[18px]">volume_off</span>
-                    </div>
-                    <h3 className="text-sm font-extrabold text-slate-900">Muted Groups</h3>
-                  </div>
-                  <span className="text-xs text-slate-400 font-mono">1 active</span>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs">
-                      ❄️
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-800">Tahoe Ski Weekend</div>
-                      <div className="text-label-caps text-slate-500">Muted until Friday 6:00 PM</div>
-                    </div>
-                  </div>
-                  <button className="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-label-caps font-bold text-slate-600 hover:text-slate-900 transition" type="button">
-                    Unmute
-                  </button>
-                </div>
-              </div>
-
-              <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-xs">
-                <div className="flex items-center gap-2.5 mb-2">
-                  <div className="w-8 h-8 rounded-xl bg-peach-100 text-peach-600 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">send</span>
-                  </div>
-                  <h3 className="text-sm font-extrabold text-slate-900">Quick Nudge Back</h3>
-                </div>
-                <p className="text-xs text-slate-500 mb-4">
-                  Send a polite 1-tap emoji ping to friends with outstanding tab shares.
-                </p>
-                <div className="space-y-2.5">
-                  {[
-                    { initial: "S", name: "Sarah Lin", tag: "#Pier39", color: "bg-peach-200 text-peach-700", btn: "bg-peach-100 hover:bg-peach-200 text-peach-700", emoji: "👋 Ping" },
-                    { initial: "M", name: "Marco Rossi", tag: "#Tahoe", color: "bg-sky-200 text-sky-700", btn: "bg-sky-100 hover:bg-sky-200 text-sky-700", emoji: "🎿 Reply" },
-                  ].map((n) => (
-                    <div key={n.name} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                      <div className="flex items-center gap-2.5">
-                        <div className={`w-7 h-7 rounded-full ${n.color} flex items-center justify-center text-xs font-bold`}>
-                          {n.initial}
+                        <div className="flex items-start gap-4">
+                          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${style.color}`}>
+                            <span className="material-symbols-outlined text-[24px]">{style.icon}</span>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${style.color}`}>
+                                {style.label}
+                              </span>
+                              <span className="text-xs text-slate-400">{formatTime(item.createdAt)}</span>
+                            </div>
+                            <h2 className="mt-1 text-base font-bold text-slate-900">{item.title}</h2>
+                            {item.message && <p className="mt-1 text-sm text-slate-500">{item.message}</p>}
+                            {amount && <p className="mt-2 text-sm font-bold text-slate-800">{amount}</p>}
+                          </div>
+                          {!item.read && (
+                            <button
+                              type="button"
+                              aria-label="Mark notification as read"
+                              onClick={() => markRead(item)}
+                              className="w-8 h-8 rounded-full border border-emerald-200 bg-white text-emerald-700 flex items-center justify-center hover:bg-emerald-50"
+                            >
+                              <span className="material-symbols-outlined text-[17px]">check</span>
+                            </button>
+                          )}
                         </div>
-                        <div>
-                          <span className="text-xs font-bold text-slate-800">{n.name}</span>
-                          <span className="text-label-caps text-slate-400 ml-1 font-mono">{n.tag}</span>
-                        </div>
-                      </div>
-                      <button className={`px-3 py-1 rounded-xl ${n.btn} font-bold text-xs transition flex items-center gap-1`}>
-                        <span>{n.emoji}</span>
-                      </button>
-                    </div>
-                  ))}
+                        {item.actionUrl && (
+                          <button
+                            type="button"
+                            onClick={() => openNotification(item)}
+                            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold"
+                          >
+                            Open
+                            <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                          </button>
+                        )}
+                      </article>
+                    );
+                  })}
                 </div>
-              </div>
-
-              <div className="bg-matcha-50/70 border border-matcha-200/80 rounded-3xl p-5 flex items-start gap-3">
-                <span className="material-symbols-outlined text-emerald-600 text-[22px] shrink-0 mt-0.5">verified_user</span>
-                <div>
-                  <h4 className="text-xs font-extrabold text-slate-900 tracking-tight">End-to-End Ledger Integrity</h4>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Tabsy only triggers notifications for confirmed mutual events and encrypted transaction settlement updates. No spam or commercial pushes.
-                  </p>
-                </div>
-              </div>
+              )}
             </div>
+
+            <aside className="lg:col-span-4 space-y-4">
+              <div className="bg-white border border-slate-200 rounded-3xl p-5">
+                <h2 className="text-sm font-extrabold text-slate-900">Notification Preferences</h2>
+                <div className="mt-4 space-y-3">
+                  {[
+                    { key: "expense", title: "New expenses", sub: "Expense added to a shared tab" },
+                    { key: "settlement", title: "Settlements", sub: "Requests and settlement updates" },
+                    { key: "recap", title: "Monthly recaps", sub: "Periodic spending summaries" },
+                  ].map((preference) => {
+                    const enabled = Boolean(notificationPreferences[preference.key]);
+                    return (
+                      <div key={preference.key} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3">
+                        <div>
+                          <div className="text-xs font-bold text-slate-900">{preference.title}</div>
+                          <div className="text-[11px] text-slate-500">{preference.sub}</div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={enabled}
+                          disabled={savingPreference !== ""}
+                          onClick={() => togglePreference(preference.key)}
+                          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                            enabled ? "bg-emerald-600" : "bg-slate-300"
+                          }`}
+                        >
+                          <span
+                            className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform mt-0.5 ${
+                              enabled ? "translate-x-5" : "translate-x-0.5"
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       </main>
-
-      <footer className="w-full bg-slate-100 border-t border-slate-200/70">
-        <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-xl bg-emerald-500 flex items-center justify-center shadow-xs">
-              <span className="material-symbols-outlined text-white text-body-md">receipt_long</span>
-            </div>
-            <span className="font-bold text-sm text-slate-800">Tabsy</span>
-            <span className="text-xs text-slate-500 ml-2">© 2025 All tabs settled effortlessly.</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <a className="text-xs font-medium text-slate-600 hover:text-slate-900 transition" href="#">
-              Overview
-            </a>
-            <a className="text-xs font-medium text-slate-600 hover:text-slate-900 transition" href="#">
-              Group Balances
-            </a>
-            <a className="text-xs font-medium text-slate-600 hover:text-slate-900 transition" href="#">
-              Settings
-            </a>
-          </div>
-        </div>
-      </footer>
     </AppLayout>
   );
 }

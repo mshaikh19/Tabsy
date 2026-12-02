@@ -8,6 +8,7 @@ const Expense = require("../models/Expense");
 const Transaction = require("../models/Transaction");
 const Group = require("../models/Group");
 const GroupMember = require("../models/GroupMember");
+const Notification = require("../models/Notification");
 const { buildFriendBalance } = require("../utils/friendBalance");
 const { AppError } = require("../middleware/error.middleware");
 
@@ -125,6 +126,13 @@ const sendRequest = async (requesterId, { recipientId, email } = {}) => {
     existing.status = "pending";
     existing.acceptedAt = null;
     await existing.save();
+    await Notification.create({
+      userId: recipient._id,
+      type: "invite",
+      title: "New friend request",
+      message: "You have a new friend request",
+      actionUrl: "/friend-requests",
+    });
     return existing;
   }
 
@@ -132,6 +140,13 @@ const sendRequest = async (requesterId, { recipientId, email } = {}) => {
     requester: requesterId,
     recipient: recipient._id,
     status: "pending",
+  });
+  await Notification.create({
+    userId: recipient._id,
+    type: "invite",
+    title: "New friend request",
+    message: "You have a new friend request",
+    actionUrl: "/friend-requests",
   });
   return friendship;
 };
@@ -208,6 +223,13 @@ const acceptRequest = async (userId, requestId) => {
   friendship.status = "accepted";
   friendship.acceptedAt = new Date();
   await friendship.save();
+  await Notification.create({
+    userId: friendship.requester,
+    type: "invite",
+    title: "Friend request accepted",
+    message: "Your friend request was accepted",
+    actionUrl: "/friends",
+  });
   return friendship;
 };
 
