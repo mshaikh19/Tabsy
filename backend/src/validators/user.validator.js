@@ -27,6 +27,15 @@ const updatePreferencesSchema = {
         recap: z.boolean().optional(),
       })
       .optional(),
+    privacySettings: z
+      .object({
+        searchableByEmail: z.boolean().optional(),
+        searchableByPhone: z.boolean().optional(),
+        friendRequestPolicy: z.enum(["everyone", "friends_of_friends", "contacts", "nobody"]).optional(),
+        activityVisibility: z.enum(["everyone", "friends", "private"]).optional(),
+        analyticsSharing: z.boolean().optional(),
+      })
+      .optional(),
   }),
 };
 

@@ -355,6 +355,8 @@ export default function AppLayout({ children }) {
             <button
               className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
               title="Account settings"
+              type="button"
+              onClick={() => window.location.assign("/account-settings")}
             >
               <span className="material-symbols-outlined text-[17px]">
                 settings

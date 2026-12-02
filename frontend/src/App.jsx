@@ -9,6 +9,14 @@ import Onboarding from "./pages/onboarding/Onboarding";
 import OnboardingPersonalize from "./pages/onboarding/OnboardingPersonalize";
 import ProfileSetup from "./pages/onboarding/ProfileSetup";
 import ProfileSetupPreferences from "./pages/onboarding/ProfileSetupPreferences";
+import EditProfile from "./pages/settings/EditProfile";
+import AccountSettings from "./pages/settings/AccountSettings";
+import SecuritySettings from "./pages/settings/SecuritySettings";
+import PrivacySettings from "./pages/settings/PrivacySettings";
+import NotificationSettings from "./pages/settings/NotificationSettings";
+import CurrencySettings from "./pages/settings/CurrencySettings";
+import LanguageSettings from "./pages/settings/LanguageSettings";
+import ThemeSettings from "./pages/settings/ThemeSettings";
 import Dashboard from "./pages/dashboard/Dashboard";
 import Activity from "./pages/dashboard/Activity";
 import Groups from "./pages/groups/Groups";
@@ -102,6 +110,70 @@ function App() {
           element={
             <ProtectedRoute>
               <ProfileSetupPreferences />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/edit-profile"
+          element={
+            <ProtectedRoute>
+              <EditProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/account-settings"
+          element={
+            <ProtectedRoute>
+              <AccountSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/security-settings"
+          element={
+            <ProtectedRoute>
+              <SecuritySettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/privacy-settings"
+          element={
+            <ProtectedRoute>
+              <PrivacySettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/notification-settings"
+          element={
+            <ProtectedRoute>
+              <NotificationSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/currency-settings"
+          element={
+            <ProtectedRoute>
+              <CurrencySettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/language-settings"
+          element={
+            <ProtectedRoute>
+              <LanguageSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/theme-settings"
+          element={
+            <ProtectedRoute>
+              <ThemeSettings />
             </ProtectedRoute>
           }
         />

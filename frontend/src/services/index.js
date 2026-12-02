@@ -287,6 +287,14 @@ export const userService = {
     const { data } = await API.get("/users/search", { params: { q } });
     return data.data.users;
   },
+  async updateProfile(payload) {
+    const { data } = await API.patch("/users/me", payload);
+    return data.data.user;
+  },
+  async updatePreferences(payload) {
+    const { data } = await API.patch("/users/me/preferences", payload);
+    return data.data.user;
+  },
   async completeOnboarding(payload) {
     const { data } = await API.post("/users/me/onboarding", payload);
     return data.data.user;

@@ -20,6 +20,15 @@ export default function OnboardingPersonalize() {
     );
   };
 
+  const continueToProfile = () => {
+    const draft = JSON.parse(localStorage.getItem("tabsyProfileDraft") || "{}");
+    localStorage.setItem(
+      "tabsyProfileDraft",
+      JSON.stringify({ ...draft, useCases: selected }),
+    );
+    navigate("/profile-setup");
+  };
+
   return (
     <div className="bg-[#FAF8F5] text-[#18181B] antialiased min-h-screen selection:bg-[#FFE082] selection:text-[#18181B]">
       <header className="fixed top-0 left-0 right-0 w-full z-40 bg-[#FAF8F5] border-b border-[#EFECE6]">
@@ -101,7 +110,7 @@ export default function OnboardingPersonalize() {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <button
               type="button"
-              onClick={() => navigate("/profile-setup")}
+              onClick={continueToProfile}
               className="px-9 py-4 rounded-full bg-[#1E232F] text-white hover:bg-[#11141B] font-bold text-base shadow-md transition-all flex items-center gap-3 group active:scale-95 border border-[#18181B]"
             >
               <span>Set Up My Profile</span>

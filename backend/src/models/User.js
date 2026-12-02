@@ -77,6 +77,21 @@ const userSchema = new mongoose.Schema(
       settlement: { type: Boolean, default: true },
       recap: { type: Boolean, default: true },
     },
+    privacySettings: {
+      searchableByEmail: { type: Boolean, default: true },
+      searchableByPhone: { type: Boolean, default: false },
+      friendRequestPolicy: {
+        type: String,
+        enum: ["everyone", "friends_of_friends", "contacts", "nobody"],
+        default: "everyone",
+      },
+      activityVisibility: {
+        type: String,
+        enum: ["everyone", "friends", "private"],
+        default: "friends",
+      },
+      analyticsSharing: { type: Boolean, default: false },
+    },
     emailVerified: {
       type: Boolean,
       default: false,
