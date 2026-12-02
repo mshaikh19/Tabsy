@@ -14,6 +14,7 @@ const dashboardRoutes = require("./dashboard.routes");
 const friendRoutes = require("./friend.routes");
 const contactsRoutes = require("./contacts.routes");
 const analyticsRoutes = require("./analytics.routes");
+const recurringRoutes = require("./recurring.routes");
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
@@ -29,5 +30,6 @@ router.use("/dashboard", dashboardRoutes);
 router.use("/friends", friendRoutes);
 router.use("/contacts", contactsRoutes);
 router.use("/analytics", analyticsRoutes);
+router.use("/recurring", recurringRoutes);
 
 module.exports = router;

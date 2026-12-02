@@ -251,6 +251,29 @@ export const analyticsService = {
   },
 };
 
+export const recurringService = {
+  async list() {
+    const { data } = await API.get("/recurring");
+    return data.data.rules;
+  },
+  async create(payload) {
+    const { data } = await API.post("/recurring", payload);
+    return data.data.rule;
+  },
+  async update(id, payload) {
+    const { data } = await API.patch(`/recurring/${id}`, payload);
+    return data.data.rule;
+  },
+  async remove(id) {
+    const { data } = await API.delete(`/recurring/${id}`);
+    return data.data;
+  },
+  async run(id) {
+    const { data } = await API.post(`/recurring/${id}/run`);
+    return data.data.expense;
+  },
+};
+
 export const userService = {
   async peers() {
     const { data } = await API.get("/users/peers");

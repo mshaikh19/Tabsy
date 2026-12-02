@@ -1,6 +1,8 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
+import { categoryService, groupService, recurringService } from "../../services";
+import { useAuth } from "../../context/AuthContext";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const inr0 = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
@@ -161,7 +163,22 @@ function SectionHeader({ dotClass, label, meta }) {
 }
 
 export default function RecurringExpenses() {
+  const { user } = useAuth();
   const [cycles, setCycles] = useState(INITIAL_CYCLES);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+  const [groups, setGroups] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [createForm, setCreateForm] = useState({
+    groupId: "",
+    title: "",
+    merchant: "",
+    amount: "",
+    category: "Other",
+    frequency: "monthly",
+  });
+  const [createParticipants, setCreateParticipants] = useState([]);
   const [filter, setFilter] = useState("all");
   const [running, setRunning] = useState(false);
   const [ranAll, setRanAll] = useState(false);
@@ -172,6 +189,61 @@ export default function RecurringExpenses() {
   const [freezeCap, setFreezeCap] = useState(20770);
   const [channels, setChannels] = useState({ whatsapp: true, wallet: true, slack: true });
   const toastTimer = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([groupService.list(), categoryService.list()])
+      .then(([groupData, categoryData]) => {
+        if (!mounted) return;
+        setGroups(groupData || []);
+        setCategories(categoryData || []);
+      })
+      .catch(() => {
+        if (mounted) showToast("Could not load groups or categories");
+      });
+
+    recurringService
+      .list()
+      .then((rules) => {
+        if (!mounted || !rules.length) return;
+        setCycles(rules.map((rule) => ({
+          id: rule.id,
+          icon: "event_repeat",
+          iconClass: "bg-primary-fixed text-primary",
+          category: rule.category || "Recurring",
+          catClass: "bg-primary-fixed/60 text-on-primary-fixed-variant",
+          group: rule.group || "Personal recurring",
+          status: rule.isActive ? "auto" : "paused",
+          title: rule.title,
+          amount: rule.amount,
+          cadence: rule.frequency
+            ? `${rule.frequency.charAt(0).toUpperCase()}${rule.frequency.slice(1)}`
+            : "Recurring",
+          payer: { initials: "YOU", name: "You", cls: "bg-primary text-on-primary" },
+          split: `${rule.participants?.length || 0}-way`,
+          thirdLabel: "Next run",
+          thirdValue: rule.nextRunDate
+            ? new Date(rule.nextRunDate).toLocaleDateString("en-IN")
+            : "Not scheduled",
+          thirdClass: "text-primary",
+          channels: [
+            { icon: "notifications_active", label: "Push", cls: "text-secondary" },
+          ],
+          scope: "recurring",
+          paused: !rule.isActive,
+          guardrails: rule.guardrails,
+        })));
+      })
+      .catch((error) => {
+        if (mounted) showToast(error?.response?.data?.message || "Could not load recurring expenses");
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   function showToast(message) {
     setToast(message);
@@ -190,36 +262,152 @@ export default function RecurringExpenses() {
     return cycles.filter((c) => c.scope === filter);
   }, [cycles, filter]);
 
-  function togglePause(id) {
-    setCycles((prev) => prev.map((c) => (c.id === id ? { ...c, paused: !c.paused } : c)));
+  async function togglePause(id) {
     const target = cycles.find((c) => c.id === id);
-    showToast(target && !target.paused ? "Recurring cadence paused. Roommates notified." : "Recurring cadence resumed!");
+    if (!target) return;
+    try {
+      await recurringService.update(id, { isActive: target.paused });
+      setCycles((prev) => prev.map((c) => (
+        c.id === id
+          ? { ...c, paused: !c.paused, status: c.paused ? "auto" : "paused" }
+          : c
+      )));
+      showToast(target.paused ? "Recurring cadence resumed!" : "Recurring cadence paused.");
+    } catch (error) {
+      showToast(error?.response?.data?.message || "Could not update recurring cadence");
+    }
   }
 
-  function resumeCycle(id) {
-    setCycles((prev) => prev.map((c) => (c.id === id ? { ...c, paused: false } : c)));
-    showToast("Storage Unit 402 Cadence has been resumed!");
+  async function resumeCycle(id) {
+    await togglePause(id);
   }
 
-  function simulateCard(id, title) {
+  async function simulateCard(id, title) {
     setFlashId(id);
-    setTimeout(() => setFlashId(null), 900);
-    showToast(`Simulated execution test for "${title}" — ledger balanced!`);
+    try {
+      await recurringService.run(id);
+      showToast(`Executed "${title}" and created the expense.`);
+    } catch (error) {
+      showToast(error?.response?.data?.message || `Could not run "${title}"`);
+    } finally {
+      setTimeout(() => setFlashId(null), 900);
+    }
   }
 
-  function simulateAll() {
+  async function simulateAll() {
     setRanAll(true);
-    showToast("Simulating run on all active recurring streams…");
-    setTimeout(() => setRanAll(false), 900);
+    try {
+      const active = cycles.filter((cycle) => !cycle.paused);
+      await Promise.allSettled(active.map((cycle) => recurringService.run(cycle.id)));
+      showToast(`Ran ${active.length} active recurring cadence${active.length === 1 ? "" : "s"}.`);
+    } catch (error) {
+      showToast(error?.response?.data?.message || "Could not run recurring cadences");
+    } finally {
+      setTimeout(() => setRanAll(false), 900);
+    }
   }
 
-  function runBatch() {
+  async function runBatch() {
     if (running) return;
     setRunning(true);
-    setTimeout(() => {
+    try {
+      const active = cycles.filter((cycle) => !cycle.paused);
+      const results = await Promise.allSettled(active.map((cycle) => recurringService.run(cycle.id)));
+      const failed = results.filter((result) => result.status === "rejected").length;
+      showToast(failed
+        ? `${active.length - failed} cadences ran; ${failed} failed`
+        : `All ${active.length} active recurring cadences executed.`);
+    } catch (error) {
+      showToast(error?.response?.data?.message || "Could not run cadence batch");
+    } finally {
       setRunning(false);
-      showToast("All 8 automated recurring cadences executed & verified!");
-    }, 1600);
+    }
+  }
+
+  async function loadCreateParticipants(groupId) {
+    setCreateParticipants([]);
+    if (!groupId) return;
+    try {
+      const members = await groupService.members(groupId);
+      setCreateParticipants(
+        (members || []).map((member) => ({
+          userId: member.id || member.userId || member._id,
+          weight: 1,
+          amount: 0,
+          percent: 0,
+        })).filter((participant) => participant.userId),
+      );
+    } catch (error) {
+      showToast(error?.response?.data?.message || "Could not load group members");
+    }
+  }
+
+  async function createRecurringCadence(event) {
+    event.preventDefault();
+    if (!createForm.groupId || !createForm.title || !createForm.amount) {
+      showToast("Select a group and enter a title and amount.");
+      return;
+    }
+    if (!createParticipants.length) {
+      showToast("The selected group has no active participants.");
+      return;
+    }
+    setCreating(true);
+    try {
+      const amount = Math.round(Number(createForm.amount) * 100);
+      const rule = await recurringService.create({
+        groupId: createForm.groupId,
+        title: createForm.title,
+        merchant: createForm.merchant,
+        amount,
+        currency: "INR",
+        category: createForm.category,
+        paidBy: user?.id || user?._id,
+        splitMode: "equal",
+        participants: createParticipants,
+        frequency: createForm.frequency,
+      });
+      setCycles((current) => [
+        {
+          id: rule.id,
+          icon: "event_repeat",
+          iconClass: "bg-primary-fixed text-primary",
+          category: rule.category || "Recurring",
+          catClass: "bg-primary-fixed/60 text-on-primary-fixed-variant",
+          group: rule.group || "Personal recurring",
+          status: "auto",
+          title: rule.title,
+          amount: rule.amount,
+          cadence: rule.frequency,
+          payer: { initials: "YOU", name: "You", cls: "bg-primary text-on-primary" },
+          split: `${createParticipants.length}-way`,
+          thirdLabel: "Next run",
+          thirdValue: rule.nextRunDate
+            ? new Date(rule.nextRunDate).toLocaleDateString("en-IN")
+            : "Not scheduled",
+          thirdClass: "text-primary",
+          channels: [{ icon: "notifications_active", label: "Push", cls: "text-secondary" }],
+          scope: "recurring",
+          paused: false,
+        },
+        ...current,
+      ]);
+      setShowCreate(false);
+      setCreateForm({
+        groupId: "",
+        title: "",
+        merchant: "",
+        amount: "",
+        category: "Other",
+        frequency: "monthly",
+      });
+      setCreateParticipants([]);
+      showToast("Recurring cadence created.");
+    } catch (error) {
+      showToast(error?.response?.data?.message || "Could not create recurring cadence");
+    } finally {
+      setCreating(false);
+    }
   }
 
   const dialOffset = running ? 0 : 40;
@@ -259,13 +447,14 @@ export default function RecurringExpenses() {
                   <span className="material-symbols-outlined text-secondary text-[18px]">network_ping</span>
                   <span>Simulate All {armedCount} Cycles</span>
                 </button>
-                <Link
-                  to="/group-expenses/add"
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(true)}
                   className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm font-bold shadow-md hover:brightness-105 active:scale-95 transition-all"
                 >
                   <span className="material-symbols-outlined text-[20px]">add_circle</span>
                   <span>+ Create Recurring Cadence</span>
-                </Link>
+                </button>
               </div>
             </div>
 
@@ -653,7 +842,25 @@ export default function RecurringExpenses() {
                       </div>
                     </div>
                   </div>
-                  <button className="w-full py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-bold transition-all text-center" type="button" onClick={() => showToast("Guardrail policies updated")}>
+                  <button
+                    className="w-full py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-bold transition-all text-center"
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await Promise.all(cycles.filter((cycle) => !cycle.id.startsWith("")).map((cycle) =>
+                          recurringService.update(cycle.id, {
+                            guardrails: {
+                              surgePercent: surgePct,
+                              freezeAmount: Math.round(freezeCap * 100),
+                            },
+                          }),
+                        ));
+                        showToast("Guardrail policies updated");
+                      } catch (error) {
+                        showToast(error?.response?.data?.message || "Could not update guardrail policies");
+                      }
+                    }}
+                  >
                     Update Guardrail Policies
                   </button>
                 </div>
@@ -730,6 +937,140 @@ export default function RecurringExpenses() {
             </div>
           </div>
         </main>
+
+        {showCreate && (
+          <div
+            className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={(event) => event.target === event.currentTarget && setShowCreate(false)}
+          >
+            <form
+              onSubmit={createRecurringCadence}
+              className="w-full max-w-lg rounded-3xl bg-surface-container-lowest p-6 shadow-2xl border border-surface-container flex flex-col gap-4"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-bold text-on-surface">Create recurring cadence</h2>
+                  <p className="text-xs text-on-surface-variant">This will create a real saved rule.</p>
+                </div>
+                <button
+                  type="button"
+                  className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center"
+                  onClick={() => setShowCreate(false)}
+                >
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
+
+              <label className="flex flex-col gap-1 text-xs font-bold text-on-surface">
+                Shared group
+                <select
+                  required
+                  value={createForm.groupId}
+                  onChange={(event) => {
+                    const groupId = event.target.value;
+                    setCreateForm((current) => ({ ...current, groupId }));
+                    loadCreateParticipants(groupId);
+                  }}
+                  className="h-11 rounded-xl bg-surface-container-low px-3 text-sm font-normal"
+                >
+                  <option value="">Select a group</option>
+                  {groups.map((group) => (
+                    <option key={group.id || group._id} value={group.id || group._id}>
+                      {group.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1 text-xs font-bold text-on-surface">
+                  Title
+                  <input
+                    required
+                    value={createForm.title}
+                    onChange={(event) => setCreateForm((current) => ({ ...current, title: event.target.value }))}
+                    className="h-11 rounded-xl bg-surface-container-low px-3 text-sm font-normal"
+                    placeholder="Monthly rent"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-bold text-on-surface">
+                  Merchant
+                  <input
+                    value={createForm.merchant}
+                    onChange={(event) => setCreateForm((current) => ({ ...current, merchant: event.target.value }))}
+                    className="h-11 rounded-xl bg-surface-container-low px-3 text-sm font-normal"
+                    placeholder="Optional"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label className="flex flex-col gap-1 text-xs font-bold text-on-surface">
+                  Amount (₹)
+                  <input
+                    required
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={createForm.amount}
+                    onChange={(event) => setCreateForm((current) => ({ ...current, amount: event.target.value }))}
+                    className="h-11 rounded-xl bg-surface-container-low px-3 text-sm font-normal"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-bold text-on-surface">
+                  Category
+                  <select
+                    value={createForm.category}
+                    onChange={(event) => setCreateForm((current) => ({ ...current, category: event.target.value }))}
+                    className="h-11 rounded-xl bg-surface-container-low px-3 text-sm font-normal"
+                  >
+                    <option value="Other">Other</option>
+                    {categories.map((category) => (
+                      <option key={category.id || category._id} value={category.name}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-bold text-on-surface">
+                  Frequency
+                  <select
+                    value={createForm.frequency}
+                    onChange={(event) => setCreateForm((current) => ({ ...current, frequency: event.target.value }))}
+                    className="h-11 rounded-xl bg-surface-container-low px-3 text-sm font-normal"
+                  >
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </label>
+              </div>
+
+              {createParticipants.length > 0 && (
+                <p className="text-xs text-on-surface-variant">
+                  {createParticipants.length} active group member{createParticipants.length === 1 ? "" : "s"} included.
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(false)}
+                  className="h-10 px-4 rounded-xl bg-surface-container text-on-surface text-xs font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating}
+                  className="h-10 px-5 rounded-xl bg-primary text-on-primary text-xs font-bold disabled:opacity-60"
+                >
+                  {creating ? "Creating..." : "Create cadence"}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
 
         {/* Split Weight Inspector Modal */}
         {inspector && (
