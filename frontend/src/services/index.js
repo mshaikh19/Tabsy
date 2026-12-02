@@ -29,6 +29,30 @@ export const friendService = {
     const { data } = await API.get(`/friends/${id}`);
     return data.data.friend;
   },
+  async getFriendBalance(id) {
+    const { data } = await API.get(`/friends/${id}/balance`);
+    return data.data;
+  },
+  async getRules(id) {
+    const { data } = await API.get(`/friends/${id}/rules`);
+    return data.data.rules;
+  },
+  async saveRules(id, rules) {
+    const { data } = await API.put(`/friends/${id}/rules`, rules);
+    return data.data.rules;
+  },
+  async disputes(id) {
+    const { data } = await API.get(`/friends/${id}/disputes`);
+    return data.data.disputes;
+  },
+  async createDispute(id, payload) {
+    const { data } = await API.post(`/friends/${id}/disputes`, payload);
+    return data.data.dispute;
+  },
+  async resolveDispute(id, disputeId) {
+    const { data } = await API.patch(`/friends/${id}/disputes/${disputeId}/resolve`);
+    return data.data.dispute;
+  },
   async affinity() {
     const { data } = await API.get("/friends/affinity");
     return data.data.affinity;
@@ -90,6 +114,10 @@ export const groupService = {
   },
   async settle(id, payload) {
     const { data } = await API.post(`/groups/${id}/settle`, payload);
+    return data.data.settlement;
+  },
+  async createSettlement(id, payload) {
+    const { data } = await API.post(`/groups/${id}/settlements`, payload);
     return data.data.settlement;
   },
   async expenses(id, params = {}) {

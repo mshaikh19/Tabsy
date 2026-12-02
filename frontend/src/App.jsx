@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Landing from "./pages/landing/Landing";
 import Auth from "./components/auth/Auth";
 import ForgotPassword from "./components/auth/ForgotPassword";
@@ -153,11 +153,16 @@ function App() {
         <Route path="/friends" element={<Friends />} />
         <Route path="/add-friend" element={<AddFriend />} />
         <Route path="/friend-requests" element={<FriendRequests />} />
-        <Route path="/friend-manage" element={<FriendManage />} />
+        <Route path="/friend-manage" element={<Navigate to="/friends" replace />} />
+        <Route path="/friend-manage/:id" element={<FriendManage />} />
+        <Route path="/friend-profile" element={<Navigate to="/friends" replace />} />
         <Route path="/friend-profile/:id" element={<FriendProfile />} />
-        <Route path="/friend-transactions" element={<FriendTransactions />} />
-        <Route path="/friend-balances" element={<FriendBalances />} />
-        <Route path="/friend-activity" element={<FriendActivity />} />
+        <Route path="/friend-transactions" element={<Navigate to="/friends" replace />} />
+        <Route path="/friend-transactions/:id" element={<FriendTransactions />} />
+        <Route path="/friend-balances" element={<Navigate to="/friends" replace />} />
+        <Route path="/friend-balances/:id" element={<FriendBalances />} />
+        <Route path="/friend-activity" element={<Navigate to="/friends" replace />} />
+        <Route path="/friend-activity/:id" element={<FriendActivity />} />
         <Route
           path="/dashboard"
           element={

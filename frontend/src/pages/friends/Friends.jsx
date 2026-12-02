@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import { friendService } from "../../services";
+import Icon from "../../components/ui/Icon";
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const inr0 = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
@@ -230,7 +231,7 @@ export default function Friends() {
           <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-6">
             {loadingFriends ? (
               <div className="bg-surface-container-lowest rounded-3xl p-12 text-center border border-surface-container shadow-sm flex flex-col items-center justify-center">
-                <span className="material-symbols-outlined animate-pulse text-[40px] text-outline-variant mb-4 block">hourglass_empty</span>
+                <Icon name="hourglass_empty" className="animate-pulse text-[40px] text-outline-variant mb-4 block" />
                 <h2 className="text-xl font-bold text-on-surface mb-2">Loading your friends…</h2>
                 <p className="text-xs text-on-surface-variant">Fetching your bilateral ledger and peer connections.</p>
               </div>
@@ -241,11 +242,11 @@ export default function Friends() {
                   <div className="flex items-center justify-between flex-wrap gap-3">
                     <div className="flex items-center flex-wrap gap-2 text-on-surface-variant font-label-caps text-[11px] uppercase tracking-wider">
                       <span className="hover:text-primary transition-colors cursor-pointer">Tabsy Core</span>
-                      <span className="material-symbols-outlined text-[13px] text-outline">chevron_right</span>
+                      <Icon name="chevron_right" className="text-[13px] text-outline" />
                       <span className="hover:text-primary transition-colors cursor-pointer">Bilateral Ledger</span>
-                      <span className="material-symbols-outlined text-[13px] text-outline">chevron_right</span>
+                      <Icon name="chevron_right" className="text-[13px] text-outline" />
                       <span className="font-bold text-primary inline-flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[14px] text-primary">group</span>
+                        <Icon name="groups" className="text-[14px] text-primary" />
                         Friends Deck
                       </span>
                     </div>
@@ -274,7 +275,7 @@ export default function Friends() {
                       type="button"
                       onClick={() => showToast("Exported bilateral ledger (CSV/PDF)", "file_download")}
                     >
-                      <span className="material-symbols-outlined text-[18px] text-secondary">file_download</span>
+                      <Icon name="file_download" className="text-[18px] text-secondary" />
                       <span>Export Ledger (CSV/PDF)</span>
                     </button>
                     <button
@@ -282,7 +283,7 @@ export default function Friends() {
                       type="button"
                       onClick={() => navigate("/friend-requests")}
                     >
-                      <span className="material-symbols-outlined text-[18px] text-primary">person_add</span>
+                      <Icon name="person_add" className="text-[18px] text-primary" />
                       <span>Requests</span>
                        <span className="px-1.5 py-0.2 rounded-full bg-tertiary text-on-tertiary text-[10px] font-bold">{requestCount}</span>
                     </button>
@@ -291,7 +292,7 @@ export default function Friends() {
                       type="button"
                       onClick={() => navigate("/add-friend")}
                     >
-                      <span className="material-symbols-outlined text-[20px]">add</span>
+                      <Icon name="add" className="text-[20px]" />
                       <span>Add Friend</span>
                     </button>
                   </div>
@@ -344,7 +345,7 @@ export default function Friends() {
                       </div>
                       <span className="h-3 w-px bg-outline-variant" />
                       <div className="flex items-center gap-1 text-xs text-on-surface-variant font-medium">
-                        <span className="material-symbols-outlined text-[15px] text-primary">verified</span>
+                        <Icon name="verified" className="text-[15px] text-primary" />
                         <span>{groups.length} Groups Active</span>
                       </div>
                     </div>
@@ -352,7 +353,7 @@ export default function Friends() {
 
                   <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
                     <div className="relative flex-1 min-w-[280px]">
-                      <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">search</span>
+                      <Icon name="search" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" />
                       <input
                         className="w-full bg-surface-container-low pl-10 pr-12 py-2.5 rounded-2xl text-on-surface placeholder:text-outline font-body-sm text-body-sm border border-transparent focus:border-outline-variant focus:bg-surface-container-lowest focus:outline-none transition-all"
                         placeholder="Filter by friend name, @handle, or debt note..."
@@ -394,7 +395,7 @@ export default function Friends() {
                             <option key={s.id} value={s.id}>{s.label}</option>
                           ))}
                         </select>
-                        <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[16px] text-outline pointer-events-none">arrow_drop_down</span>
+                        <Icon name="arrow_drop_down" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[16px] text-outline pointer-events-none" />
                       </div>
                       <div className="flex items-center bg-surface-container-low p-1 rounded-2xl border border-surface-container-high">
                         <button
@@ -403,7 +404,7 @@ export default function Friends() {
                           type="button"
                           onClick={() => setView("grid")}
                         >
-                          <span className="material-symbols-outlined text-[18px]">grid_view</span>
+                          <Icon name="grid_view" className="text-[18px]" />
                         </button>
                         <button
                           aria-label="Ledger list view"
@@ -411,7 +412,7 @@ export default function Friends() {
                           type="button"
                           onClick={() => setView("list")}
                         >
-                          <span className="material-symbols-outlined text-[18px]">table_rows</span>
+                          <Icon name="table_rows" className="text-[18px]" />
                         </button>
                       </div>
                     </div>
@@ -426,14 +427,14 @@ export default function Friends() {
                       <span className="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps uppercase">Batch Deck</span>
                     </div>
                     <div className="flex items-center gap-2 text-outline font-body-sm text-body-sm">
-                      <span className="material-symbols-outlined text-[16px]">touch_app</span>
+                      <Icon name="touch_app" className="text-[16px]" />
                       <span>Select checkboxes to trigger batch multi-settlement</span>
                     </div>
                   </div>
 
                   {livePeers.length === 0 ? (
                     <div className="bg-surface-container-lowest rounded-3xl p-12 border border-surface-container text-center flex flex-col items-center justify-center">
-                      <span className="material-symbols-outlined text-[48px] text-outline-variant mb-4 block">person_off</span>
+                      <Icon name="person_off" className="text-[48px] text-outline-variant mb-4 block" />
                       <h3 className="font-title-md text-on-surface font-semibold mb-2">No friends yet</h3>
                       <p className="text-sm text-on-surface-variant max-w-md leading-relaxed">
                         You haven't connected with anyone yet. Send a friend request or accept an incoming one to start splitting expenses together.
@@ -443,13 +444,13 @@ export default function Friends() {
                         className="mt-6 px-6 py-2.5 rounded-2xl bg-primary text-on-primary font-bold text-sm shadow-sm hover:bg-primary-container transition-colors"
                         onClick={() => navigate("/add-friend")}
                       >
-                        <span className="material-symbols-outlined text-[18px] mr-2">person_add</span>
+                        <Icon name="person_add" className="text-[18px] mr-2" />
                         Add Your First Friend
                       </button>
                     </div>
                   ) : displayPeers.length === 0 ? (
                     <div className="bg-surface-container-lowest rounded-3xl p-10 border border-surface-container text-center flex flex-col items-center justify-center">
-                      <span className="material-symbols-outlined text-[40px] text-outline-variant mb-3 block">group_off</span>
+                      <Icon name="group_off" className="text-[40px] text-outline-variant mb-3 block" />
                       <h3 className="font-title-md text-on-surface font-semibold mb-2">No friends match this view</h3>
                       <p className="text-sm text-on-surface-variant max-w-md leading-relaxed">
                         Adjust the tab, search, or shared group filter to see your peers.
@@ -461,136 +462,166 @@ export default function Friends() {
                         const m = dirMeta(p.dir);
                         const selectable = p.dir !== "zero";
                         const isSel = !!selected[p.id];
+                        const peerGroups = Array.isArray(p.groups) ? p.groups : [];
+                        const relationship = p.relation && p.relation !== "—" ? p.relation : "";
+                        const timing =
+                          p.dir !== "zero"
+                            ? p.meta && p.meta !== "—"
+                              ? p.meta
+                              : p.settle && p.settle !== "—"
+                                ? `Settles in ${p.settle}`
+                                : ""
+                            : "";
                         return (
                           <article
                             key={p.id}
-                            className={`bg-surface-container-lowest rounded-3xl p-5 shadow-sm hover:shadow-md transition-all border ${m.card} flex flex-col justify-between group relative overflow-hidden`}
+                            className={`bg-surface-container-lowest rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow border ${m.card} flex flex-col gap-4 min-w-0`}
                           >
-                            <div className="absolute top-0 right-0 w-28 h-28 rounded-full blur-2xl pointer-events-none opacity-70 bg-primary-fixed/20" />
-
-                            <div>
-                              <div className="flex items-start justify-between gap-3 mb-4">
-                                <div className="flex items-center gap-3">
-                                  <label className={`relative flex items-center ${selectable ? "cursor-pointer" : "cursor-not-allowed"}`}>
-                                    <input
-                                      aria-label={`Select ${p.name} for batch settlement`}
-                                      className="peer sr-only"
-                                      type="checkbox"
-                                      checked={isSel}
-                                      disabled={!selectable}
-                                      onChange={() => selectable && toggleSelect(p.id)}
-                                    />
-                                    <div className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all border-2 ${
-                                      selectable
-                                        ? isSel
-                                          ? "bg-primary border-primary"
-                                          : "border-outline-variant"
-                                        : "border-surface-container bg-surface-container-low opacity-40"
-                                    }`}>
-                                      <span className={`material-symbols-outlined text-white text-[14px] font-bold ${selectable ? (isSel ? "" : "opacity-0 peer-checked:opacity-100") : ""} ${selectable && !isSel ? "opacity-0" : ""}`}>
-                                        {selectable ? "check" : "lock"}
-                                      </span>
-                                    </div>
-                                  </label>
-                                  <div className="relative">
-                                    <div className={`w-[52px] h-[52px] rounded-2xl flex items-center justify-center font-bold text-sm shadow-sm ${String(p.avatarUrl).startsWith("http") ? "" : getAvatarClass(p.name)}`}>
-                                      {String(p.avatarUrl).startsWith("http") ? (
-                                        <img src={p.avatarUrl} alt={`${p.name} avatar`} className="w-full h-full object-cover rounded-full" />
-                                      ) : (
-                                        p.avatarUrl ? (
-                                          <span className="font-bold text-sm">{p.avatarUrl}</span>
-                                        ) : (
-                                          getInitials(p.name)
-                                        )
-                                      )}
-                                    </div>
-                                    <span className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full ring-2 ring-surface-container-lowest ${p.dot}`} title={p.dotTitle} />
-                                  </div>
-                                  <div>
-                                    <div className="flex items-center gap-1.5">
-                                      <button type="button" onClick={() => navigate("/friend-profile")} className="font-title-md text-title-md text-on-surface font-bold leading-tight hover:text-primary transition-colors text-left">{p.name}</button>
-                                      <span className="material-symbols-outlined text-primary text-[16px]">verified</span>
-                                    </div>
-                                    <span className="font-body-sm text-body-sm text-outline">{p.handle}</span>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <span className={`px-2 py-0.5 rounded-full font-label-caps text-[10px] uppercase ${
-                                    p.dir === "out" ? "bg-tertiary-fixed text-on-tertiary-fixed font-bold" : p.dir === "in" ? "bg-secondary-fixed text-on-secondary-fixed font-bold" : "bg-surface-container text-on-surface-variant"
+                            <div className="flex items-center justify-between gap-3 min-w-0">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <label className={`relative flex items-center shrink-0 ${selectable ? "cursor-pointer" : "cursor-not-allowed"}`}>
+                                  <input
+                                    aria-label={`Select ${p.name} for batch settlement`}
+                                    className="peer sr-only"
+                                    type="checkbox"
+                                    checked={isSel}
+                                    disabled={!selectable}
+                                    onChange={() => selectable && toggleSelect(p.id)}
+                                  />
+                                  <span className={`w-5 h-5 rounded-md flex items-center justify-center transition-colors border ${
+                                    selectable
+                                      ? isSel
+                                        ? "bg-primary border-primary text-on-primary"
+                                        : "border-outline-variant text-transparent"
+                                      : "border-surface-container bg-surface-container-low text-outline-variant"
                                   }`}>
-                                    {p.meta || p.relation || "Peer"}
+                                    <Icon name={selectable ? "check" : "lock"} className="text-[13px]" />
                                   </span>
-                                  <button aria-label="Manage connection" className="w-7 h-7 rounded-lg hover:bg-surface-container text-outline hover:text-on-surface flex items-center justify-center transition-colors" type="button" onClick={() => navigate("/friend-manage")}>
-                                    <span className="material-symbols-outlined text-[18px]">more_vert</span>
-                                  </button>
+                                </label>
+                                <div className="relative shrink-0">
+                                  <div className={`w-12 h-12 rounded-2xl overflow-hidden flex items-center justify-center font-bold text-sm ${String(p.avatarUrl).startsWith("http") ? "bg-surface-container" : getAvatarClass(p.name)}`}>
+                                    {String(p.avatarUrl).startsWith("http") ? (
+                                      <img src={p.avatarUrl} alt={`${p.name} avatar`} className="w-full h-full object-cover" />
+                                    ) : (
+                                      p.avatarUrl ? (
+                                        <span className="font-bold text-base">{p.avatarUrl}</span>
+                                      ) : (
+                                        getInitials(p.name)
+                                      )
+                                    )}
+                                  </div>
+                                  <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-surface-container-lowest ${p.dot}`} title={p.dotTitle} />
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => navigate(`/friend-profile/${p.id}`)}
+                                      className="font-title-md text-title-md text-on-surface font-bold leading-tight hover:text-primary transition-colors text-left truncate"
+                                    >
+                                      {p.name}
+                                    </button>
+                                    {p.verified && <Icon name="verified" className="text-primary text-[16px] shrink-0" />}
+                                  </div>
+                                  <span className="font-body-sm text-body-sm text-outline truncate block">{p.handle}</span>
                                 </div>
                               </div>
-
-                              <div className="flex items-center justify-between text-body-sm mb-3.5 bg-surface-container-low/70 px-3 py-2 rounded-2xl border border-surface-container">
-                                <div className="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
-                                  <span className={`material-symbols-outlined text-[15px] ${p.settleIcon === "electric_bolt" ? "text-secondary" : p.settleIcon === "done_all" ? "text-secondary" : "text-primary"}`}>{p.settleIcon}</span>
-                                  {p.settleIcon === "done_all" ? <span>100% Reconciled</span> : <span>Settles in <strong>{p.settle}</strong></span>}
-                                </div>
-                                <span className={`font-label-caps text-label-caps uppercase ${p.dir === "out" && p.meta === "Due in 3d" ? "text-tertiary font-semibold" : "text-outline"}`}>{p.meta}</span>
-                              </div>
-
-                              <div className="flex flex-wrap gap-1.5 mb-4">
-                                {p.groups.map((g) => (
-                                  <span key={g} className="px-2.5 py-1 rounded-xl bg-surface-container text-on-surface-variant font-body-sm text-[11px] font-medium">{g}</span>
-                                ))}
+                              <div className="flex items-center gap-1 shrink-0">
+                                {relationship && (
+                                  <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-caps text-[10px] uppercase font-semibold">
+                                    {relationship}
+                                  </span>
+                                )}
+                                <button
+                                  aria-label={`Manage ${p.name}`}
+                                  className="w-9 h-9 rounded-xl hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors"
+                                  type="button"
+                                  onClick={() => navigate(`/friend-manage/${p.id}`)}
+                                >
+                                  <Icon name="more_vert" className="text-[18px]" />
+                                </button>
                               </div>
                             </div>
 
-                            <div>
-                              <div className={`p-3.5 rounded-2xl border flex items-center justify-between mb-3.5 ${m.badge}`}>
-                                <div className="flex flex-col">
-                                  <span className={`font-label-caps text-label-caps uppercase font-bold ${m.labelCls}`}>{m.label}</span>
-                                  <span className="text-[11px] text-outline">{p.note || "No recent activity"}</span>
-                                </div>
-                                <span className={`font-numeric-balance-lg text-[24px] font-extrabold leading-none ${m.amountCls}`}>
-                                  {m.sign}
-                                  {inr(p.amount)}
-                                </span>
+                            {(timing || peerGroups.length > 0) && (
+                              <div className="flex flex-wrap items-center gap-2">
+                                {timing && (
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-container-low text-on-surface-variant text-xs">
+                                    <Icon name={p.settleIcon || "schedule"} className="text-[15px] text-primary" />
+                                    {timing}
+                                  </span>
+                                )}
+                                {peerGroups.map((g) => (
+                                  <span key={g} className="px-2.5 py-1.5 rounded-xl bg-surface-container text-on-surface-variant font-body-sm text-[11px] font-medium">
+                                    {g}
+                                  </span>
+                                ))}
                               </div>
+                            )}
 
-                              <div className="flex items-center gap-2">
-                                {p.actions === "settle" && (
-                                  <>
-                                    <button className="flex-1 py-2.5 px-3 rounded-2xl bg-primary-container text-on-primary-container font-title-md text-[13px] font-bold hover:bg-primary hover:text-on-primary transition-all text-center shadow-sm" type="button" onClick={() => act(p.name, "Settle Up")}>Settle Up</button>
-                                    <button className="py-2.5 px-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors flex items-center gap-1" type="button" onClick={() => act(p.name, "Nudged")}>
-                                      <span className="material-symbols-outlined text-[16px] text-outline">notifications_active</span>
-                                      <span>Nudge</span>
-                                    </button>
-                                  </>
-                                )}
-                                {p.actions === "pay" && (
-                                  <>
-                                    <button className="flex-1 py-2.5 px-3 rounded-2xl bg-tertiary text-on-tertiary font-title-md text-[13px] font-bold hover:opacity-95 transition-all text-center shadow-sm flex items-center justify-center gap-1" type="button" onClick={() => act(p.name, `Pay ${inr(p.amount)}`)}>
-                                      <span className="material-symbols-outlined text-[16px]">payment</span>
-                                      <span>Pay {inr(p.amount)}</span>
-                                    </button>
-                                    <button className="py-2.5 px-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors" type="button" onClick={() => act(p.name, "Details")}>Details</button>
-                                  </>
-                                )}
-                                {p.actions === "request" && (
-                                  <>
-                                    <button className="flex-1 py-2.5 px-3 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-bold transition-colors text-center" type="button" onClick={() => act(p.name, "Request sent")}>Request</button>
-                                    <button className="py-2.5 px-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors" type="button" onClick={() => act(p.name, "Nudge")}>Nudge</button>
-                                  </>
-                                )}
-                                {p.actions === "nudge" && (
-                                  <>
-                                    <button className="flex-1 py-2.5 px-3 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-bold transition-colors text-center" type="button" onClick={() => act(p.name, "Nudge sent")}>Send Nudge</button>
-                                    <button className="py-2.5 px-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors" type="button" onClick={() => act(p.name, "Reminder set")}>Reminder</button>
-                                  </>
-                                )}
-                                {p.actions === "split" && (
-                                  <button className="flex-1 py-2.5 px-3 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors text-center" type="button" onClick={() => act(p.name, "New split tab")}>+ Split New Tab</button>
-                                )}
-                                <button aria-label="View bilateral statement" className="w-9 h-9 rounded-2xl bg-surface-container-low hover:bg-surface-container text-outline hover:text-on-surface flex items-center justify-center transition-colors" type="button" onClick={() => navigate("/friend-balances")}>
-                                  <span className="material-symbols-outlined text-[18px]">receipt_long</span>
-                                </button>
+                            <div className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${m.badge}`}>
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-9 h-9 rounded-xl bg-surface-container-lowest/70 flex items-center justify-center shrink-0">
+                                  <Icon name={p.dir === "zero" ? "done_all" : p.dir === "in" ? "arrow_downward" : "arrow_upward"} className={`text-[18px] ${m.labelCls}`} />
+                                </div>
+                                <div className="flex flex-col min-w-0">
+                                  <span className={`font-label-caps text-label-caps uppercase font-bold ${m.labelCls}`}>{m.label}</span>
+                                  <span className="text-[11px] text-outline truncate">
+                                    {p.note || (p.dir === "zero" ? "No balance outstanding" : "No recent activity")}
+                                  </span>
+                                </div>
                               </div>
+                              <span className={`font-numeric-balance-lg text-xl sm:text-2xl font-extrabold leading-none whitespace-nowrap ${m.amountCls}`}>
+                                {m.sign}
+                                {inr(p.amount)}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              {p.actions === "settle" && (
+                                <>
+                                  <button className="flex-1 py-2.5 px-3 rounded-xl bg-primary text-on-primary font-title-md text-[13px] font-bold hover:bg-primary-container transition-colors text-center" type="button" onClick={() => act(p.name, "Settle Up")}>Settle Up</button>
+                                  <button className="py-2.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors flex items-center gap-1.5" type="button" onClick={() => act(p.name, "Nudged")}>
+                                    <Icon name="notifications_active" className="text-[16px] text-outline" />
+                                    <span>Nudge</span>
+                                  </button>
+                                </>
+                              )}
+                              {p.actions === "pay" && (
+                                <>
+                                  <button className="flex-1 py-2.5 px-3 rounded-xl bg-tertiary text-on-tertiary font-title-md text-[13px] font-bold hover:opacity-95 transition-opacity text-center shadow-sm flex items-center justify-center gap-1.5" type="button" onClick={() => act(p.name, `Pay ${inr(p.amount)}`)}>
+                                    <Icon name="payment" className="text-[16px]" />
+                                    <span>Pay {inr(p.amount)}</span>
+                                  </button>
+                                  <button className="py-2.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors" type="button" onClick={() => act(p.name, "Details")}>Details</button>
+                                </>
+                              )}
+                              {p.actions === "request" && (
+                                <>
+                                  <button className="flex-1 py-2.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-bold transition-colors text-center" type="button" onClick={() => act(p.name, "Request sent")}>Request</button>
+                                  <button className="py-2.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors" type="button" onClick={() => act(p.name, "Nudge")}>Nudge</button>
+                                </>
+                              )}
+                              {p.actions === "nudge" && (
+                                <>
+                                  <button className="flex-1 py-2.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-bold transition-colors text-center" type="button" onClick={() => act(p.name, "Nudge sent")}>Send Nudge</button>
+                                  <button className="py-2.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-[13px] font-semibold transition-colors" type="button" onClick={() => act(p.name, "Reminder set")}>Reminder</button>
+                                </>
+                              )}
+                              {p.actions === "split" && (
+                                <button className="flex-1 py-2.5 px-3 rounded-xl bg-primary/10 hover:bg-primary/15 text-primary font-title-md text-[13px] font-bold transition-colors text-center flex items-center justify-center gap-1.5" type="button" onClick={() => act(p.name, "New split tab")}>
+                                  <Icon name="add" className="text-[17px]" />
+                                  Split an expense
+                                </button>
+                              )}
+                              <button
+                                aria-label={`View ${p.name}'s balances`}
+                                className="w-10 h-10 shrink-0 rounded-xl bg-surface-container-low hover:bg-surface-container text-outline hover:text-on-surface flex items-center justify-center transition-colors"
+                                type="button"
+                                onClick={() => navigate(`/friend-balances/${p.id}`)}
+                              >
+                                <Icon name="receipt_long" className="text-[18px]" />
+                              </button>
                             </div>
                           </article>
                         );
@@ -610,7 +641,7 @@ export default function Friends() {
               <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-surface-container">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-primary-fixed/40 flex items-center justify-center text-primary">
-                    <span className="material-symbols-outlined text-[22px]">insights</span>
+                    <Icon name="insights" className="text-[22px]" />
                   </div>
                   <div>
                     <h3 className="font-title-md text-title-md text-on-surface font-bold">Bilateral Reliability Matrix</h3>
@@ -619,11 +650,11 @@ export default function Friends() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button className="px-3.5 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-[12px] font-semibold transition-colors flex items-center gap-1.5" type="button" onClick={() => showToast("Downloaded bilateral audit (CSV)", "download")}>
-                    <span className="material-symbols-outlined text-[16px] text-outline">download</span>
+                    <Icon name="file_download" className="text-[16px] text-outline" />
                     <span>Download Bilateral Audit (CSV)</span>
                   </button>
                   <button className="px-3.5 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-[12px] font-semibold transition-colors flex items-center gap-1.5" type="button" onClick={() => showToast("Statement PDF generated", "picture_as_pdf")}>
-                    <span className="material-symbols-outlined text-[16px] text-outline">picture_as_pdf</span>
+                    <Icon name="picture_as_pdf" className="text-[16px] text-outline" />
                     <span>Statement PDF</span>
                   </button>
                 </div>
@@ -636,7 +667,7 @@ export default function Friends() {
                     <p className="font-body-sm text-body-sm text-on-surface-variant">Top 2% reliability cohort</p>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-primary font-semibold">
-                    <span className="material-symbols-outlined text-[14px]">verified_user</span>
+                    <Icon name="verified_user" className="text-[14px]" />
                     <span>All {livePeers.length} peers bank verified</span>
                   </div>
                 </div>
@@ -647,7 +678,7 @@ export default function Friends() {
                     <p className="font-body-sm text-body-sm text-on-surface-variant">Saved vs traditional 3% fees</p>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-secondary font-semibold">
-                    <span className="material-symbols-outlined text-[14px]">price_check</span>
+                    <Icon name="price_check" className="text-[14px]" />
                     <span>Zero surcharge guaranteed</span>
                   </div>
                 </div>
@@ -658,7 +689,7 @@ export default function Friends() {
                     <p className="font-body-sm text-body-sm text-on-surface-variant">From expense post to settle</p>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-primary font-semibold">
-                    <span className="material-symbols-outlined text-[14px]">bolt</span>
+                    <Icon name="bolt" className="text-[14px]" />
                     <span>UPI enabled</span>
                   </div>
                 </div>
@@ -669,7 +700,7 @@ export default function Friends() {
                     <p className="font-body-sm text-body-sm text-on-surface-variant">Cross-group offset active</p>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-primary font-semibold">
-                    <span className="material-symbols-outlined text-[14px]">sync</span>
+                    <Icon name="sync" className="text-[14px]" />
                     <span>All ledgers balanced today</span>
                   </div>
                 </div>
@@ -682,7 +713,7 @@ export default function Friends() {
                 <div className="bg-inverse-surface/95 backdrop-blur-xl text-inverse-on-surface p-3.5 sm:p-4 rounded-3xl shadow-2xl border border-surface-variant/20 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4">
                   <div className="flex items-center gap-3 min-w-0 lg:flex-1">
                     <div className="w-10 h-10 rounded-2xl bg-primary-container/20 flex items-center justify-center text-primary-fixed shrink-0">
-                      <span className="material-symbols-outlined text-[24px]">layers</span>
+                      <Icon name="layers" className="text-[24px]" />
                     </div>
                     <div className="flex flex-col min-w-0 gap-0.5">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -706,7 +737,7 @@ export default function Friends() {
                         type="button"
                         onClick={() => setMethod(mth.label)}
                       >
-                        <span className="material-symbols-outlined text-[14px]">{mth.icon}</span>
+                        <Icon name={mth.icon} className="text-[14px]" />
                         <span>{mth.label}</span>
                       </button>
                     ))}
@@ -718,7 +749,7 @@ export default function Friends() {
                       <span className="font-numeric-balance-lg text-[22px] font-bold text-tertiary-fixed leading-none">{inr(combined)}</span>
                     </div>
                     <button className="px-5 py-2.5 rounded-2xl bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-title-md text-[14px] font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap" type="button" onClick={settleSelected}>
-                      <span className="material-symbols-outlined text-[20px]">bolt</span>
+                      <Icon name="bolt" className="text-[20px]" />
                       <span>Settle {selectedPeers.length} {selectedPeers.length === 1 ? "Debt" : "Debts"} Instantly</span>
                     </button>
                   </div>
@@ -731,7 +762,7 @@ export default function Friends() {
         {toast && (
           <div className="fixed bottom-6 right-6 z-50">
             <div className="flex items-center gap-3 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl max-w-[90vw]">
-              <span className="material-symbols-outlined text-primary-fixed text-[20px] shrink-0">{toast.icon}</span>
+              <Icon name={toast.icon} className="text-primary-fixed text-[20px] shrink-0" />
               <span className="font-medium text-[13px]">{toast.message}</span>
             </div>
           </div>
