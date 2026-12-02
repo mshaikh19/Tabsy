@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
@@ -84,6 +84,7 @@ function buildHistory(snapshot, userId) {
 
 export default function SettlementHistory() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const userId = getId(user?._id || user?.id);
   const primaryCurrency = user?.currency || "INR";
 
@@ -379,7 +380,7 @@ export default function SettlementHistory() {
                 return t.to ? (
                   <Link key={t.id} to={t.to} className={cls}>{inner}</Link>
                 ) : (
-                  <button key={t.id} type="button" onClick={() => !active && showToast(`${t.label} view coming soon`)} className={cls}>{inner}</button>
+                  <button key={t.id} type="button" className={cls} aria-current={active ? "page" : undefined}>{inner}</button>
                 );
               })}
             </div>
@@ -563,7 +564,17 @@ export default function SettlementHistory() {
                       </div>
                       <div className="flex flex-col gap-2.5">
                         {items.map((it) => (
-                          <LedgerRow key={it.id} item={it} active={selected?.id === it.id} onSelect={() => setActiveId(it.id)} />
+                          <LedgerRow
+                            key={it.id}
+                            item={it}
+                            active={selected?.id === it.id}
+                            onSelect={() => setActiveId(it.id)}
+                            onOpen={() =>
+                              navigate("/settlement-details", {
+                                state: { settlementId: it.id, settlement: it },
+                              })
+                            }
+                          />
                         ))}
                       </div>
                     </div>
@@ -881,7 +892,7 @@ export default function SettlementHistory() {
   );
 }
 
-function LedgerRow({ item, active, onSelect }) {
+function LedgerRow({ item, active, onSelect, onOpen }) {
   const meta = statusMeta(item.status);
   const method = methodMeta(item.method);
   const outgoing = item.type === "paid";
@@ -889,7 +900,7 @@ function LedgerRow({ item, active, onSelect }) {
   return (
     <button
       type="button"
-      onClick={onSelect}
+      onClick={onOpen || onSelect}
       className={`w-full text-left rounded-2xl p-4 shadow-sm border cursor-pointer transition-all break-words ${
         active
           ? "bg-surface-container-lowest border-primary/60 ring-2 ring-primary/30"

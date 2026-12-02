@@ -432,7 +432,7 @@ export default function OverallBalances() {
                 return t.to ? (
                   <Link key={t.id} to={t.to} className={cls}>{inner}</Link>
                 ) : (
-                  <button key={t.id} type="button" onClick={() => t.id !== "overall" && showToast(`${t.label} view coming soon`)} className={cls}>{inner}</button>
+                  <button key={t.id} type="button" className={cls} aria-current="page">{inner}</button>
                 );
               })}
             </div>

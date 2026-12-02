@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { loadBalanceSnapshot, formatBalanceMoney, getBalanceInitials } from "./balanceData";
 import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 
@@ -29,10 +32,64 @@ const MERKLE = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 const LEAF = "8f3b92c10a4e76d528b991ef24a08bc3e28491bb7";
 
 export default function SettlementDetails() {
+  const location = useLocation();
+  const { user } = useAuth();
+  const routeRecord = location.state?.settlement || null;
+  const settlementId = location.state?.settlementId || routeRecord?.id || null;
   const [tab, setTab] = useState("allocation");
   const [toast, setToast] = useState(null);
   const [copiedKey, setCopiedKey] = useState("");
   const [ping, setPing] = useState("");
+  const [record, setRecord] = useState(routeRecord);
+  const [loading, setLoading] = useState(!routeRecord);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    if (!settlementId || routeRecord) {
+      setLoading(false);
+      return;
+    }
+    let mounted = true;
+    const userId = String(user?._id || user?.id || "");
+    loadBalanceSnapshot()
+      .then((snapshot) => {
+        if (!mounted) return;
+        const groupNames = new Map(snapshot.groups.map((group) => [String(group.id), group]));
+        for (const entry of snapshot.settlements) {
+          const found = (entry.records || []).find((item) => String(item._id) === String(settlementId));
+          if (!found) continue;
+          const getId = (value) =>
+            String(typeof value === "object" ? value?._id || value?.id || "" : value || "");
+          const outgoing = getId(found.fromUser) === userId;
+          const peer = outgoing ? found.toUser : found.fromUser;
+          setRecord({
+            id: String(found._id),
+            type: outgoing ? "paid" : "received",
+            amount: Number(found.amount) || 0,
+            currency: found.currency || "INR",
+            peer: peer?.name || "Group member",
+            method: found.method || "manual",
+            status: found.status || "pending",
+            note: found.note || "",
+            date: found.settledAt || found.createdAt,
+            createdAt: found.createdAt,
+            title: groupNames.get(String(entry.groupId))?.name || "Group settlement",
+            groupName: groupNames.get(String(entry.groupId))?.name || "Group",
+            myRole: outgoing ? "Payer" : "Payee",
+          });
+          break;
+        }
+      })
+      .catch((err) => {
+        if (mounted) setLoadError(err?.response?.data?.message || "Could not load settlement.");
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [settlementId, routeRecord, user]);
 
   function showToast(message) {
     setToast(message);
@@ -58,10 +115,18 @@ export default function SettlementDetails() {
             items={[
               { label: "Balances", to: "/balances", icon: "account_balance_wallet" },
               { label: "Settlement History", to: "/settlement-history" },
-              { label: "#STL-884920" },
+              { label: settlementId ? `#${String(settlementId).slice(0, 8)}` : "Settlement" },
             ]}
             status={{ label: "Live Synchronized Ledger Node #98124", note: "Mutual bilateral consent verified" }}
           />
+
+          {(loading || loadError || (!loading && !record)) && (
+            <div className={`mb-5 rounded-2xl border px-4 py-3 text-sm ${loadError ? "border-red-200 bg-red-50 text-red-700" : "border-surface-container bg-surface-container-lowest text-on-surface-variant"}`}>
+              {loading
+                ? "Loading settlement record..."
+                : loadError || "This settlement record could not be found."}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* LEFT RAIL */}
@@ -75,8 +140,12 @@ export default function SettlementDetails() {
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <h1 className="font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight break-words">Settlement Successfully Cleared &amp; Verified</h1>
-                        <span className="bg-primary-fixed text-on-primary-fixed text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider font-label-caps">FINALIZED</span>
+                        <h1 className="font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight break-words">
+                          {record?.status === "paid" ? "Settlement Successfully Cleared" : "Settlement Record"}
+                        </h1>
+                        <span className="bg-primary-fixed text-on-primary-fixed text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider font-label-caps">
+                          {record?.status === "paid" ? "FINALIZED" : String(record?.status || "PENDING").toUpperCase()}
+                        </span>
                       </div>
                       <p className="text-body-sm text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-medium">Cleared in 4 minutes</span>
@@ -86,15 +155,20 @@ export default function SettlementDetails() {
                           Apple Cash Instant Rail
                         </span>
                         <span className="text-outline-variant">•</span>
-                        <span>Feb 24, 2025 at 4:18 PM EST</span>
+                        <span>
+                          {record?.date
+                            ? new Date(record.date).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })
+                            : "Date unavailable"}
+                        </span>
                       </p>
                     </div>
                   </div>
                   <div className="bg-surface-container-low border border-surface-container px-4 py-2.5 rounded-2xl shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-1">
                     <span className="text-[10px] text-on-surface-variant font-bold tracking-wider uppercase font-label-caps">Zero Network Fee</span>
                     <div className="flex items-baseline gap-1">
-                      <span className="font-numeric-balance-lg text-2xl text-primary font-extrabold">{inr0(0)}</span>
-                      <span className="text-[10px] text-on-surface-variant font-bold font-label-caps">INR</span>
+                      <span className="font-numeric-balance-lg text-2xl text-primary font-extrabold">
+                        {record ? formatBalanceMoney(record.amount, record.currency) : "—"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -102,13 +176,15 @@ export default function SettlementDetails() {
                   <div>
                     <span className="text-[11px] text-on-surface-variant font-bold tracking-wider uppercase block font-label-caps">Total Net Settled</span>
                     <div className="flex items-baseline gap-2 mt-0.5">
-                      <span className="font-display-hero text-4xl sm:text-5xl text-on-surface font-extrabold tracking-tight">{inr0(4565)}</span>
-                      <span className="font-headline-md text-xl text-on-surface-variant font-semibold">INR</span>
+                      <span className="font-display-hero text-4xl sm:text-5xl text-on-surface font-extrabold tracking-tight">
+                        {record ? formatBalanceMoney(record.amount, record.currency) : "—"}
+                      </span>
+                      <span className="font-headline-md text-xl text-on-surface-variant font-semibold">{record?.currency || "INR"}</span>
                     </div>
                   </div>
                   <div className="bg-surface-container-low px-3 py-1.5 rounded-xl border border-surface-container flex items-center gap-2">
                     <span className="material-symbols-outlined text-secondary text-[18px]">apartment</span>
-                    <span className="font-title-md text-sm text-on-surface font-bold">Brooklyn Loft #4B</span>
+                    <span className="font-title-md text-sm text-on-surface font-bold">{record?.groupName || "Group"}</span>
                   </div>
                 </div>
               </div>
@@ -314,7 +390,9 @@ export default function SettlementDetails() {
                     <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-xs">T</div>
                     <div>
                       <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-wider block font-label-caps">Official Settlement Pass</span>
-                      <span className="font-title-md text-xs text-on-surface font-extrabold">Certificate #STL-884920</span>
+                      <span className="font-title-md text-xs text-on-surface font-extrabold">
+                        Certificate #{record?.id ? String(record.id).slice(0, 8) : "—"}
+                      </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full text-[10px] font-bold">
@@ -326,7 +404,7 @@ export default function SettlementDetails() {
                   <div className="grid grid-cols-2 gap-4 pb-4 border-b border-surface-container">
                     {[
                       { l: "Initiation Rail", v: "Apple Cash Wire", mono: false },
-                      { l: "Net Finality", v: `${inr0(4565)} INR`, primary: true },
+                      { l: "Net Finality", v: record ? formatBalanceMoney(record.amount, record.currency) : "—", primary: true },
                       { l: "Ledger Node", v: "US-East #98124", mono: true },
                       { l: "Mutual Consent", v: "100% Confirmed", primary: true },
                     ].map((d) => (
