@@ -54,6 +54,73 @@ const removeFriend = async (req, res, next) => {
   }
 };
 
+const getFriend = async (req, res, next) => {
+  try {
+    const friend = await friendService.getFriend(req.user._id, req.params.id);
+    res.status(200).json({ status: "success", data: { friend } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getFriendBalance = async (req, res, next) => {
+  try {
+    const balance = await friendService.getFriendBalance(req.user._id, req.params.id);
+    res.status(200).json({ status: "success", data: balance });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getFriendRules = async (req, res, next) => {
+  try {
+    const rules = await friendService.getFriendRules(req.user._id, req.params.id);
+    res.status(200).json({ status: "success", data: { rules } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const saveFriendRules = async (req, res, next) => {
+  try {
+    const rules = await friendService.saveFriendRules(req.user._id, req.params.id, req.body);
+    res.status(200).json({ status: "success", data: { rules } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const listFriendDisputes = async (req, res, next) => {
+  try {
+    const disputes = await friendService.listFriendDisputes(req.user._id, req.params.id);
+    res.status(200).json({ status: "success", results: disputes.length, data: { disputes } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createFriendDispute = async (req, res, next) => {
+  try {
+    const dispute = await friendService.createFriendDispute(req.user._id, req.params.id, req.body);
+    res.status(201).json({ status: "success", data: { dispute } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const resolveFriendDispute = async (req, res, next) => {
+  try {
+    const dispute = await friendService.resolveFriendDispute(
+      req.user._id,
+      req.params.id,
+      req.params.disputeId,
+    );
+    res.status(200).json({ status: "success", data: { dispute } });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const listAffinity = async (req, res, next) => {
   try {
     const affinity = await friendService.listAffinity(req.user._id);
@@ -70,6 +137,13 @@ module.exports = {
   acceptRequest,
   rejectRequest,
   removeFriend,
+  getFriend,
+  getFriendBalance,
+  getFriendRules,
+  saveFriendRules,
+  listFriendDisputes,
+  createFriendDispute,
+  resolveFriendDispute,
   listAffinity,
 };
 

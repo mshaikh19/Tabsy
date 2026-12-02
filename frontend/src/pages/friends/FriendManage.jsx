@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
-
-const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import FriendPageHeader from "../../components/friends/FriendPageHeader";
+import { friendService } from "../../services";
+import Icon from "../../components/ui/Icon";
 
 const PROTOCOLS = [
   {
@@ -12,9 +13,9 @@ const PROTOCOLS = [
     title: "Remove from Friends",
     badge: "Gentle & Reversible",
     badgeCls: "bg-primary text-on-primary",
-    desc: "Removes Liam from direct buddy lists, instant 1-on-1 pings, and quick-split suggestions. You will both still see each other in Brooklyn Loft with past expenses intact. Can reconnect anytime.",
+    desc: "Preview this option. Saving it records a preference only and does not remove this friend.",
     checkActive: "bg-primary text-on-primary",
-    btn: "Confirm & Remove Friend",
+    btn: "Preview Friend Removal",
     btnIcon: "person_remove",
     btnCls: "bg-tertiary-container text-on-tertiary-container hover:opacity-90 shadow-sm",
   },
@@ -25,9 +26,9 @@ const PROTOCOLS = [
     title: "Block & Restrict",
     badge: "Strict & Silent",
     badgeCls: "bg-tertiary text-on-tertiary",
-    desc: "Completely hides your profile, denies all future friend or payment requests, silences direct communications, and flags shared group interactions with privacy shields.",
+    desc: "Preview this option. Saving it records a preference only and does not block this friend.",
     checkActive: "bg-tertiary text-on-tertiary",
-    btn: "Confirm & Block Liam",
+    btn: "Preview Block",
     btnIcon: "block",
     btnCls: "bg-tertiary text-on-tertiary hover:opacity-95 shadow-[0_4px_14px_0_rgba(188,11,59,0.25)]",
   },
@@ -38,24 +39,37 @@ const PROTOCOLS = [
     title: "Mute & Archive Only",
     badge: "Zero-Drama",
     badgeCls: "bg-secondary text-on-secondary",
-    desc: "Keep connection active for ledger history but hide from active feed, disable notifications, and suppress automated settlement nudges.",
+    desc: "Preview this option. Saving it records a preference only and does not mute this friend.",
     checkActive: "bg-secondary text-on-secondary",
-    btn: "Archive & Mute Updates",
+    btn: "Preview Mute & Archive",
     btnIcon: "notifications_paused",
     btnCls: "bg-secondary text-on-secondary hover:opacity-95 shadow-[0_4px_14px_0_rgba(70,72,212,0.25)]",
   },
 ];
 
 const REASONS = [
-  "No longer in shared living space or group trips",
-  "Moving out of Brooklyn Loft",
+  "No longer sharing expenses or plans",
+  "Leaving a shared group",
   "Inactive friend / cleaning up contacts",
   "Privacy preference",
   "Disputed ledger / unresolved split",
   "Other personal reason",
 ];
 
+const getErrorMessage = (error) =>
+  error?.response?.data?.error?.message ||
+  error?.response?.data?.message ||
+  error?.message ||
+  "Something went wrong. Please try again.";
+
+const formatDate = (date) => {
+  if (!date) return "Date unavailable";
+  const parsed = new Date(date);
+  return Number.isNaN(parsed.getTime()) ? "Date unavailable" : parsed.toLocaleString();
+};
+
 export default function FriendManage() {
+  const { id } = useParams();
   const navigate = useNavigate();
   const [proto, setProto] = useState("remove");
   const [switches, setSwitches] = useState({ preserve: true, notifyAdmin: false, autoDecline: true });
@@ -65,17 +79,188 @@ export default function FriendManage() {
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const runTimer = useRef(null);
+  const [rulesLoading, setRulesLoading] = useState(true);
+  const [rulesSaving, setRulesSaving] = useState(false);
+  const [rulesLoadError, setRulesLoadError] = useState("");
+  const [rulesErrorFor, setRulesErrorFor] = useState(null);
+  const [loadedRulesFor, setLoadedRulesFor] = useState(null);
+  const [disputes, setDisputes] = useState([]);
+  const [disputesLoading, setDisputesLoading] = useState(true);
+  const [disputesLoadError, setDisputesLoadError] = useState("");
+  const [disputesErrorFor, setDisputesErrorFor] = useState(null);
+  const [loadedDisputesFor, setLoadedDisputesFor] = useState(null);
+  const [disputeDialogOpen, setDisputeDialogOpen] = useState(false);
+  const [disputeTitle, setDisputeTitle] = useState("");
+  const [disputeDescription, setDisputeDescription] = useState("");
+  const [disputeSubmitting, setDisputeSubmitting] = useState(false);
+  const [updatingDisputeId, setUpdatingDisputeId] = useState(null);
 
   const active = PROTOCOLS.find((p) => p.id === proto) || PROTOCOLS[0];
 
-  function showToast(message, icon = "check_circle") {
+  const showToast = useCallback((message, icon = "check_circle") => {
     setToast({ message, icon });
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 2600);
-  }
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    friendService
+      .getRules(id)
+      .then((rules) => {
+        if (!mounted) return;
+        setProto(rules.protocol);
+        setSwitches(rules.switches);
+        setReason(rules.reason);
+        setRulesLoadError("");
+        setRulesErrorFor(null);
+        setLoadedRulesFor(id);
+      })
+      .catch((error) => {
+        if (mounted) {
+          setRulesLoadError(getErrorMessage(error));
+          setRulesErrorFor(id);
+          showToast(`Could not load friend settings: ${getErrorMessage(error)}`, "error");
+        }
+      })
+      .finally(() => {
+        if (mounted) setRulesLoading(false);
+      });
+
+    friendService
+      .disputes(id)
+      .then((items) => {
+        if (mounted) {
+          setDisputes(Array.isArray(items) ? items : []);
+          setDisputesLoadError("");
+          setDisputesErrorFor(null);
+          setLoadedDisputesFor(id);
+        }
+      })
+      .catch((error) => {
+        if (mounted) {
+          setDisputesLoadError(getErrorMessage(error));
+          setDisputesErrorFor(id);
+          showToast(`Could not load disputes: ${getErrorMessage(error)}`, "error");
+        }
+      })
+      .finally(() => {
+        if (mounted) setDisputesLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [id, showToast]);
 
   function toggle(key) {
     setSwitches((s) => ({ ...s, [key]: !s[key] }));
+  }
+
+  async function saveRules() {
+    if (rulesSaving || rulesLoading || (rulesErrorFor === id && rulesLoadError) || loadedRulesFor !== id) return;
+    setRulesSaving(true);
+    try {
+      const saved = await friendService.saveRules(id, { protocol: proto, switches, reason });
+      setProto(saved.protocol);
+      setSwitches(saved.switches);
+      setReason(saved.reason);
+      setRulesLoadError("");
+      setRulesErrorFor(null);
+      setLoadedRulesFor(id);
+      showToast("Friend settings saved.");
+    } catch (error) {
+      showToast(getErrorMessage(error), "error");
+    } finally {
+      setRulesSaving(false);
+    }
+  }
+
+  async function reloadRules() {
+    setRulesLoading(true);
+    setRulesLoadError("");
+    setRulesErrorFor(null);
+    try {
+      const rules = await friendService.getRules(id);
+      setProto(rules.protocol);
+      setSwitches(rules.switches);
+      setReason(rules.reason);
+      setRulesErrorFor(null);
+      setLoadedRulesFor(id);
+    } catch (error) {
+      setRulesLoadError(getErrorMessage(error));
+      setRulesErrorFor(id);
+      showToast(`Could not load friend settings: ${getErrorMessage(error)}`, "error");
+    } finally {
+      setRulesLoading(false);
+    }
+  }
+
+  async function refreshDisputes() {
+    setDisputesLoading(true);
+    try {
+      const items = await friendService.disputes(id);
+      setDisputes(Array.isArray(items) ? items : []);
+      setDisputesLoadError("");
+      setDisputesErrorFor(null);
+      setLoadedDisputesFor(id);
+    } catch (error) {
+      setDisputesLoadError(getErrorMessage(error));
+      setDisputesErrorFor(id);
+      throw error;
+    } finally {
+      setDisputesLoading(false);
+    }
+  }
+
+  async function retryDisputes() {
+    try {
+      await refreshDisputes();
+    } catch (error) {
+      showToast(`Could not load disputes: ${getErrorMessage(error)}`, "error");
+    }
+  }
+
+  async function submitDispute(event) {
+    event.preventDefault();
+    if (disputeSubmitting) return;
+    setDisputeSubmitting(true);
+    try {
+      await friendService.createDispute(id, {
+        title: disputeTitle,
+        description: disputeDescription,
+      });
+      setDisputeTitle("");
+      setDisputeDescription("");
+      try {
+        await refreshDisputes();
+        showToast("Dispute recorded.");
+      } catch (refreshError) {
+        showToast(`Dispute recorded, but the list could not refresh: ${getErrorMessage(refreshError)}`, "error");
+      }
+    } catch (error) {
+      showToast(getErrorMessage(error), "error");
+    } finally {
+      setDisputeSubmitting(false);
+    }
+  }
+
+  async function resolveDispute(disputeId) {
+    if (updatingDisputeId) return;
+    setUpdatingDisputeId(disputeId);
+    try {
+      await friendService.resolveDispute(id, disputeId);
+      try {
+        await refreshDisputes();
+        showToast("Dispute marked resolved.");
+      } catch (refreshError) {
+        showToast(`Dispute resolved, but the list could not refresh: ${getErrorMessage(refreshError)}`, "error");
+      }
+    } catch (error) {
+      showToast(getErrorMessage(error), "error");
+    } finally {
+      setUpdatingDisputeId(null);
+    }
   }
 
   function execute() {
@@ -84,159 +269,73 @@ export default function FriendManage() {
     if (runTimer.current) clearTimeout(runTimer.current);
     runTimer.current = setTimeout(() => {
       setPhase("done");
-      showToast(`Relationship updated · ${active.title}`, active.id === "block" ? "block" : active.id === "mute" ? "notifications_paused" : "person_remove");
+      showToast("Preview complete. No relationship action was applied.", "info");
     }, 900);
   }
 
   const SWITCHES = [
-    { key: "preserve", title: "Preserve display name in past group receipts", desc: "Keeps historical receipts transparent for Brooklyn Loft roommates." },
-    { key: "notifyAdmin", title: "Notify mutual group admin (Brooklyn Loft)", desc: "Quietly alert Alex Chen to verify upcoming shared rent splits." },
-    { key: "autoDecline", title: "Auto-decline future 1-on-1 split invitations", desc: "Automatically reject any direct payment requests from Liam." },
+    { key: "preserve", title: "Preserve names in past group records", desc: "Saved preference; existing ledger records are not changed." },
+    { key: "notifyAdmin", title: "Notify a shared group admin", desc: "Saved preference only; no notification is sent from this page." },
+    { key: "autoDecline", title: "Auto-decline future split invitations", desc: "Saved preference only; invitations are not declined from this page." },
   ];
 
   return (
     <AppLayout>
       <div className="bg-[#f7f6fd] font-body-md text-body-md text-on-surface antialiased">
         <main className="w-full min-h-screen pb-12">
-          <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-5">
-            {/* Breadcrumb + banner */}
-            <div className="flex flex-col gap-3">
-              <nav className="flex items-center gap-2 text-[13px] text-on-surface-variant flex-wrap">
-                <Link to="/dashboard" className="hover:text-primary transition-colors">Home</Link>
-                <span className="text-outline-variant text-[10px]">/</span>
-                <Link to="/friends" className="hover:text-primary transition-colors">Friends</Link>
-                <span className="text-outline-variant text-[10px]">/</span>
-                <span className="hover:text-primary transition-colors cursor-pointer">Manage Connection</span>
-                <span className="text-outline-variant text-[10px]">/</span>
-                <span className="text-on-surface font-semibold">Liam Vance (@liamv)</span>
-              </nav>
+          <FriendPageHeader friendshipId={id} activeTab="manage" />
 
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-surface-container-lowest p-5 sm:p-6 rounded-3xl shadow-sm">
-                <div className="flex flex-col gap-1">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="font-label-caps text-[11px] tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-bold">Peer #8492 • Since Jan 2024</span>
-                    <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold text-[13px]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                      <span>Direct Debt Clearance: {inr(0)} Direct Balance</span>
-                    </div>
-                  </div>
-                  <h1 className="font-headline-lg text-2xl lg:text-3xl text-on-surface font-bold tracking-tight">Manage Connection &amp; Bilateral Standing</h1>
-                  <p className="text-sm text-on-surface-variant max-w-3xl leading-relaxed">
-                    Safely disconnect or restrict peer communications, audit mutual group liabilities, and preserve historical receipt ledger integrity without accidental data loss.
-                  </p>
-                </div>
-                <button className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-on-surface font-semibold text-sm transition-all shrink-0" type="button" onClick={() => showToast("Opened full bilateral ledger log", "history")}>
-                  <span className="material-symbols-outlined text-[18px]">history</span>
-                  <span>Full Ledger Log</span>
-                </button>
-              </div>
-            </div>
-
+          <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5">
+            <section className="rounded-3xl bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+              <h1 className="font-headline-lg text-2xl font-bold tracking-tight text-on-surface">Manage connection</h1>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-on-surface-variant">
+                Review your connection settings and shared financial records.
+              </p>
+            </section>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* LEFT */}
               <div className="lg:col-span-7 flex flex-col gap-5">
-                {/* Profile + trust */}
-                <div className="bg-surface-container-lowest rounded-3xl p-5 shadow-sm flex flex-col gap-4">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="relative shrink-0">
-                        <div className="w-20 h-20 rounded-2xl flex items-center justify-center font-bold text-2xl bg-primary-fixed text-on-primary-fixed-variant shadow-md">LV</div>
-                        <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
-                          <span className="material-symbols-outlined text-[14px]">verified</span>
-                        </div>
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Liam Vance</h2>
-                          <span className="px-2 py-0.5 rounded-full bg-surface-container font-label-caps text-[11px] text-on-surface-variant font-bold">@liamv</span>
-                        </div>
-                        <span className="text-sm text-on-surface-variant mt-0.5 break-all">liam.vance@ledgermail.co</span>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                          <span className="px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-caps text-[11px] font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[12px]">person_outline</span> 1-on-1 Connected Friend
-                          </span>
-                          <span className="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-caps text-[11px] font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[12px]">apartment</span> Mutual Roommate
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 p-3 sm:p-0 bg-surface-container-low sm:bg-transparent rounded-xl shrink-0">
-                      <div className="flex items-center gap-2">
-                        <div className="relative w-12 h-12 flex items-center justify-center">
-                          <svg className="w-12 h-12 transform -rotate-90" viewBox="0 0 36 36">
-                            <path className="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-                            <path className="text-primary-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeDasharray="98, 100" strokeLinecap="round" strokeWidth="3" />
-                          </svg>
-                          <span className="absolute font-numeric-balance-md text-[13px] font-bold text-on-surface">98%</span>
-                        </div>
-                        <div className="flex flex-col sm:items-end">
-                          <span className="font-label-caps text-[11px] uppercase text-outline">Trust Score</span>
-                          <span className="text-sm text-on-surface-variant">32 settled tabs</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-surface-container-low">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[20px]">roofing</span>
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-title-md text-title-md text-on-surface font-bold">Brooklyn Loft</span>
-                          <span className="px-2 py-0.5 rounded-full bg-surface-container font-label-caps text-[11px] text-on-surface-variant font-bold">4 Roommates</span>
-                        </div>
-                        <span className="text-sm text-on-surface-variant truncate">Active tenant split ledger since Sep 2023</span>
-                      </div>
-                    </div>
-                    <span className="material-symbols-outlined text-outline shrink-0">chevron_right</span>
-                  </div>
-                </div>
-
                 {/* Bilateral audit */}
                 <div className="bg-surface-container-lowest rounded-3xl p-5 shadow-sm flex flex-col gap-4">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-primary text-[22px]">policy</span>
+                      <Icon name="policy" className="text-primary text-[22px]" />
                       <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Bilateral Financial Audit</h3>
                     </div>
-                    <span className="font-label-caps text-[11px] text-primary-container px-2 py-0.5 rounded bg-primary-fixed font-bold uppercase">Audited in Realtime</span>
+                    <span className="font-label-caps text-[11px] text-primary-container px-2 py-0.5 rounded bg-primary-fixed font-bold uppercase">Ledger summary</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div className="bg-surface-container-low p-3.5 rounded-2xl flex flex-col">
                       <span className="font-label-caps text-[11px] uppercase text-outline mb-1">Direct 1:1 Balance</span>
-                      <span className="font-numeric-balance-lg text-[24px] text-primary font-bold tracking-tight">{inr(0)}</span>
+                      <span className="font-numeric-balance-lg text-[24px] text-primary font-bold tracking-tight">₹0.00</span>
                       <span className="text-sm text-on-surface-variant mt-1 flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[13px] text-primary">check_circle</span> All tabs settled
+                        <Icon name="info" className="text-[13px] text-outline" /> No shared balance recorded
                       </span>
                     </div>
                     <div className="bg-surface-container-low p-3.5 rounded-2xl flex flex-col">
-                      <span className="font-label-caps text-[11px] uppercase text-outline mb-1">Mutual Group Split</span>
-                      <span className="font-numeric-balance-lg text-[24px] text-secondary font-bold tracking-tight">{inr(2838.6)}</span>
-                      <span className="text-sm text-on-surface-variant mt-1">Brooklyn Loft</span>
+                      <span className="font-label-caps text-[11px] uppercase text-outline mb-1">Shared Group Split</span>
+                      <span className="font-numeric-balance-lg text-[24px] text-secondary font-bold tracking-tight">₹0.00</span>
+                      <span className="text-sm text-on-surface-variant mt-1">No group split recorded</span>
                     </div>
                     <div className="bg-surface-container-low p-3.5 rounded-2xl flex flex-col">
                       <span className="font-label-caps text-[11px] uppercase text-outline mb-1">Outstanding IOUs</span>
                       <span className="font-numeric-balance-lg text-[24px] text-on-surface font-bold tracking-tight">0</span>
-                      <span className="text-sm text-on-surface-variant mt-1">No pending drafts</span>
+                      <span className="text-sm text-on-surface-variant mt-1">No outstanding IOUs recorded</span>
                     </div>
                     <div className="bg-surface-container-low p-3.5 rounded-2xl flex flex-col">
                       <span className="font-label-caps text-[11px] uppercase text-outline mb-1">Ledger Risk Index</span>
-                      <span className="font-numeric-balance-lg text-[24px] text-primary font-bold tracking-tight">0%</span>
-                      <span className="text-sm text-primary font-semibold mt-1">Safe to disconnect</span>
+                      <span className="font-numeric-balance-lg text-[24px] text-primary font-bold tracking-tight">N/A</span>
+                      <span className="text-sm text-on-surface-variant font-semibold mt-1">Risk score not available</span>
                     </div>
                   </div>
                   <div className="p-4 rounded-2xl bg-surface-container-high flex items-start gap-3">
                     <div className="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-                      <span className="material-symbols-outlined text-[18px]">info</span>
+                      <Icon name="info" className="text-[18px]" />
                     </div>
                     <div className="flex flex-col text-on-surface">
-                      <span className="font-title-md text-title-md font-bold text-on-surface">Group Exposure Detail &amp; Safe Severance</span>
+                      <span className="font-title-md text-title-md font-bold text-on-surface">Shared Ledger Details</span>
                       <p className="text-sm text-on-surface-variant mt-0.5 leading-relaxed">
-                        Liam does not owe you directly. The <strong className="text-on-surface">{inr(2838.6)} exposure</strong> is a shared utility tab fronted by Alex Chen in Brooklyn Loft (ConEd &amp; Fiber). Your personal balance with Liam is entirely clear, so disconnection will not create orphan splits.
+                        Review the Balances tab before changing this connection. Rule preferences are saved for your account and do not remove, block, or mute this friend.
                       </p>
                     </div>
                   </div>
@@ -247,9 +346,15 @@ export default function FriendManage() {
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Separation Protocol</h3>
-                      <span className="text-sm text-outline">Choose enforcement scope</span>
+                      <span className="text-sm text-outline">Select a preference</span>
                     </div>
-                    <p className="text-sm text-on-surface-variant">Select the operational tier for managing peer boundaries with Liam Vance.</p>
+                    <p className="text-sm text-on-surface-variant">Choose a preference to save for this friend connection. Saving it does not execute the selected protocol.</p>
+                    {rulesErrorFor === id && rulesLoadError && (
+                      <div className="mt-1 flex items-center justify-between gap-3 text-sm text-error" role="alert">
+                        <span>Friend settings could not be loaded: {rulesLoadError}</span>
+                        <button className="shrink-0 font-bold underline" type="button" onClick={reloadRules}>Retry</button>
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-col gap-2.5">
                     {PROTOCOLS.map((p) => {
@@ -263,7 +368,7 @@ export default function FriendManage() {
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-start gap-3.5 min-w-0">
                               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${p.iconCls}`}>
-                                <span className="material-symbols-outlined text-[22px]">{p.icon}</span>
+                                <Icon name={p.icon} className="text-[22px]" />
                               </div>
                               <div className="flex flex-col min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
@@ -274,7 +379,7 @@ export default function FriendManage() {
                               </div>
                             </div>
                             <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-1 ${on ? p.checkActive : "bg-surface-container text-transparent"}`}>
-                              <span className="material-symbols-outlined text-[16px]">check</span>
+                              <Icon name="check" className="text-[16px]" />
                             </div>
                           </div>
                         </div>
@@ -290,11 +395,11 @@ export default function FriendManage() {
                   <div className="flex items-center justify-between pb-1">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-xl bg-tertiary-fixed text-tertiary flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[20px]">security</span>
+                        <Icon name="security" className="text-[20px]" />
                       </div>
                       <h3 className="font-headline-sm text-[18px] text-on-surface font-bold">Safeguards &amp; Ledger Rules</h3>
                     </div>
-                    <span className="font-label-caps text-[11px] text-outline uppercase">Bilateral Lock</span>
+                    <span className="font-label-caps text-[11px] text-outline uppercase">Per-user preferences</span>
                   </div>
 
                   <div className="flex flex-col gap-2.5">
@@ -332,7 +437,7 @@ export default function FriendManage() {
                         onClick={() => setOpen((o) => !o)}
                       >
                         <span className="truncate">{reason}</span>
-                        <span className={`material-symbols-outlined text-[20px] text-outline shrink-0 transition-transform ${open ? "rotate-180" : ""}`}>arrow_drop_down</span>
+                        <Icon name="arrow_drop_down" className={`text-[20px] text-outline shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
                       </button>
                       {open && (
                         <>
@@ -352,7 +457,7 @@ export default function FriendManage() {
                                   }}
                                 >
                                   <span className="truncate">{r}</span>
-                                  {r === reason && <span className="material-symbols-outlined text-[18px] text-primary shrink-0">check</span>}
+                                  {r === reason && <Icon name="check" className="text-[18px] text-primary shrink-0" />}
                                 </button>
                               ))}
                             </div>
@@ -364,6 +469,15 @@ export default function FriendManage() {
 
                   <div className="flex flex-col gap-2 mt-1">
                     <button
+                      className="w-full py-3 px-4 rounded-full bg-primary text-on-primary font-title-md text-title-md font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-60"
+                      disabled={rulesLoading || rulesSaving || (rulesErrorFor === id && Boolean(rulesLoadError)) || loadedRulesFor !== id}
+                      type="button"
+                      onClick={saveRules}
+                    >
+                      <Icon name={rulesSaving ? "refresh" : "check_circle"} className={`text-[20px] ${rulesSaving ? "animate-spin" : ""}`} />
+                      <span>{rulesLoading ? "Loading Settings..." : rulesSaving ? "Saving Settings..." : "Save Rule Settings"}</span>
+                    </button>
+                    <button
                       className={`w-full py-3.5 px-4 rounded-full font-title-md text-title-md font-bold flex items-center justify-center gap-2 transition-all ${
                         phase === "done" ? "bg-primary text-on-primary" : `${active.btnCls} cursor-pointer`
                       }`}
@@ -371,10 +485,8 @@ export default function FriendManage() {
                       type="button"
                       onClick={execute}
                     >
-                      <span className={`material-symbols-outlined text-[20px] ${phase === "processing" ? "animate-spin" : ""}`}>
-                        {phase === "processing" ? "refresh" : phase === "done" ? "done" : active.btnIcon}
-                      </span>
-                      <span>{phase === "processing" ? "Processing Separation..." : phase === "done" ? "Relationship Updated" : active.btn}</span>
+                      <Icon name={phase === "processing" ? "refresh" : phase === "done" ? "done" : active.btnIcon} className={`text-[20px] ${phase === "processing" ? "animate-spin" : ""}`} />
+                      <span>{phase === "processing" ? "Preparing Preview..." : phase === "done" ? "Preview Complete" : active.btn}</span>
                     </button>
                     <button className="w-full py-2.5 px-4 rounded-full bg-transparent hover:bg-surface-container-low text-on-surface-variant font-semibold text-sm transition-colors text-center" type="button" onClick={() => navigate(-1)}>
                       Cancel &amp; Return to Friends
@@ -385,7 +497,7 @@ export default function FriendManage() {
                 <div className="p-4 rounded-2xl bg-surface-container-low flex flex-col gap-3">
                   <div className="flex items-start gap-3">
                     <div className="w-8 h-8 rounded-xl bg-surface-container-highest text-secondary flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[18px]">receipt_long</span>
+                      <Icon name="receipt_long" className="text-[18px]" />
                     </div>
                     <div className="flex flex-col">
                       <span className="font-title-md text-[14px] text-on-surface font-bold">Contested split or missing receipt?</span>
@@ -393,11 +505,11 @@ export default function FriendManage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 pt-1">
-                    <button className="flex-1 py-2 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm" type="button" onClick={() => showToast("Opened instant settle tab", "add_card")}>
-                      <span className="material-symbols-outlined text-[16px] text-primary">add_card</span> Instant Settle Tab
+                    <button className="flex-1 py-2 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm" type="button" onClick={() => showToast("Settlement tools are not available here yet.", "info")}>
+                      <Icon name="add_card" className="text-[16px] text-primary" /> Settlement Tools
                     </button>
-                    <button className="flex-1 py-2 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm" type="button" onClick={() => showToast("Opened dispute resolution", "help_center")}>
-                      <span className="material-symbols-outlined text-[16px] text-outline">help_center</span> Dispute Resolution
+                    <button className="flex-1 py-2 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm" type="button" onClick={() => setDisputeDialogOpen(true)}>
+                      <Icon name="help_center" className="text-[16px] text-outline" /> Disputes ({disputes.length})
                     </button>
                   </div>
                 </div>
@@ -406,10 +518,113 @@ export default function FriendManage() {
           </div>
         </main>
 
+        {disputeDialogOpen && (
+          <div className="fixed inset-0 z-40 bg-black/40 flex items-center justify-center p-4">
+            <section
+              aria-labelledby="friend-disputes-title"
+              aria-modal="true"
+              className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-surface-container-lowest p-5 shadow-2xl"
+              role="dialog"
+            >
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div>
+                  <h2 id="friend-disputes-title" className="font-headline-sm text-xl font-bold text-on-surface">Friend disputes</h2>
+                  <p className="mt-1 text-sm text-on-surface-variant">Disputes are visible to both friends in this connection.</p>
+                </div>
+                <button
+                  aria-label="Close disputes"
+                  className="rounded-full px-3 py-1.5 text-sm font-semibold text-on-surface-variant hover:bg-surface-container"
+                  type="button"
+                  onClick={() => setDisputeDialogOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
+
+              <form className="rounded-2xl bg-surface-container-low p-4 flex flex-col gap-3" onSubmit={submitDispute}>
+                <h3 className="font-title-md text-on-surface font-bold">Record a dispute</h3>
+                <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
+                  Title
+                  <input
+                    className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2.5 font-normal"
+                    maxLength={120}
+                    minLength={1}
+                    required
+                    value={disputeTitle}
+                    onChange={(event) => setDisputeTitle(event.target.value)}
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-sm font-semibold text-on-surface">
+                  Details
+                  <textarea
+                    className="min-h-24 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2.5 font-normal"
+                    maxLength={2000}
+                    minLength={1}
+                    required
+                    value={disputeDescription}
+                    onChange={(event) => setDisputeDescription(event.target.value)}
+                  />
+                </label>
+                <button
+                  className="self-end rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-on-primary hover:opacity-90 disabled:opacity-60"
+                  disabled={disputeSubmitting}
+                  type="submit"
+                >
+                  {disputeSubmitting ? "Recording..." : "Record dispute"}
+                </button>
+              </form>
+
+              <div className="mt-5">
+                <h3 className="font-title-md text-on-surface font-bold mb-3">Dispute history ({disputes.length})</h3>
+                {disputesErrorFor === id && disputesLoadError ? (
+                  <div className="rounded-2xl bg-error-container px-4 py-5 text-center text-sm text-on-error-container" role="alert">
+                    <p>Disputes could not be loaded: {disputesLoadError}</p>
+                    <button className="mt-2 font-bold underline" type="button" onClick={retryDisputes}>Retry</button>
+                  </div>
+                ) : disputesLoading || loadedDisputesFor !== id ? (
+                  <p className="py-5 text-center text-sm text-on-surface-variant">Loading disputes...</p>
+                ) : disputes.length === 0 ? (
+                  <p className="rounded-2xl bg-surface-container-low px-4 py-5 text-center text-sm text-on-surface-variant">
+                    No disputes have been recorded for this friend connection.
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {disputes.map((dispute) => (
+                      <article key={dispute.id} className="rounded-2xl border border-surface-container bg-surface-container-lowest p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <h4 className="font-semibold text-on-surface break-words">{dispute.title}</h4>
+                          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold uppercase ${dispute.status === "resolved" ? "bg-primary-fixed text-primary" : "bg-tertiary-fixed text-tertiary"}`}>
+                            {dispute.status}
+                          </span>
+                        </div>
+                        <p className="mt-2 whitespace-pre-wrap text-sm text-on-surface-variant">{dispute.description}</p>
+                        <p className="mt-2 text-xs text-outline">
+                          Opened by {dispute.createdBy?.name || "Friend"} · {formatDate(dispute.createdAt)}
+                          {dispute.resolvedAt ? ` · Resolved ${formatDate(dispute.resolvedAt)}` : ""}
+                        </p>
+                        {dispute.status === "open" && (
+                          <button
+                            className="mt-3 rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-fixed disabled:opacity-60"
+                            disabled={updatingDisputeId === dispute.id}
+                            type="button"
+                            onClick={() => resolveDispute(dispute.id)}
+                          >
+                            {updatingDisputeId === dispute.id ? "Updating..." : "Mark resolved"}
+                          </button>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
+
         {toast && (
           <div className="fixed bottom-6 right-6 z-50">
             <div className="flex items-center gap-3 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl max-w-[90vw]">
-              <span className="material-symbols-outlined text-primary-fixed text-[20px] shrink-0">{toast.icon}</span>
+              <Icon name={toast.icon} className="text-primary-fixed text-[20px] shrink-0" />
               <span className="font-medium text-[13px]">{toast.message}</span>
             </div>
           </div>

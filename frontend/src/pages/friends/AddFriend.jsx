@@ -6,6 +6,7 @@ import AddFriendsModal from "../../components/contacts/AddFriendsModal";
 import { useAuth } from "../../context/AuthContext";
 import { QRCodeSVG } from "qrcode.react";
 import { avatarUrl } from "../../utils/avatar";
+import Icon from "../../components/ui/Icon";
 
 const METRICS = [
   { icon: "group", label: "Connected", value: "0 Peers", tint: "bg-primary-fixed text-on-primary-fixed-variant" },
@@ -166,7 +167,7 @@ export default function AddFriend() {
                   className="hover:text-primary transition-colors cursor-pointer inline-flex items-center gap-1 text-on-surface-variant"
                   onClick={() => navigate("/")}
                 >
-                  <span className="material-symbols-outlined text-[14px]">home</span> Home
+                  <Icon name="home" className="text-[14px]" /> Home
                 </button>
                 <span className="text-outline-variant">/</span>
                 <button
@@ -188,7 +189,7 @@ export default function AddFriend() {
                       Instant Bilateral Netting v2.4
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-low text-secondary font-label-caps text-[11px] uppercase">
-                      <span className="material-symbols-outlined text-[12px]">verified</span> Zero-Fee Clearing
+                      <Icon name="verified" className="text-[12px]" /> Zero-Fee Clearing
                     </span>
                   </div>
                   <h1 className="font-headline-lg text-2xl lg:text-3xl text-on-surface tracking-tight">Add & Discover Friends</h1>
@@ -201,7 +202,7 @@ export default function AddFriend() {
                   {METRICS.map((m) => (
                     <div key={m.label} className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl border shadow-sm ${m.accent ? "bg-primary-fixed/30 border-primary-container/20" : "bg-surface-container-lowest border-surface-container"}`}>
                       <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${m.tint}`}>
-                        <span className="material-symbols-outlined text-[19px]">{m.icon}</span>
+                        <Icon name={m.icon} className="text-[19px]" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-label-caps text-[10px] uppercase tracking-wider leading-tight text-outline">{m.label}</p>
@@ -221,7 +222,7 @@ export default function AddFriend() {
                 <section className="bg-surface-container-lowest rounded-3xl p-4 sm:p-5 shadow-sm">
                   <div className="flex flex-col sm:flex-row items-stretch gap-3 mb-4">
                     <div className="relative flex-1 min-w-0">
-                      <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">search</span>
+                      <Icon name="search" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" />
                       <input
                         className="w-full h-[48px] pl-10 pr-10 py-2.5 bg-surface-container-low text-on-surface rounded-xl font-body-md text-body-md border border-transparent focus:border-outline-variant focus:bg-surface-container-lowest focus:outline-none transition-all"
                         placeholder="Search by @handle, legal name, email, or phone..."
@@ -231,7 +232,7 @@ export default function AddFriend() {
                       />
                       {query && (
                         <button aria-label="Clear search" className="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface flex items-center justify-center" type="button" onClick={() => setQuery("")}>
-                          <span className="material-symbols-outlined text-[16px]">cancel</span>
+                          <Icon name="cancel" className="text-[16px]" />
                         </button>
                       )}
                     </div>
@@ -265,7 +266,7 @@ export default function AddFriend() {
                     {liveError && <p className="text-sm text-tertiary">{liveError}</p>}
                     {!query.trim() && (
                       <div className="flex items-center justify-center gap-2 py-8 text-outline text-sm">
-                        <span className="material-symbols-outlined text-[32px] text-outline-variant">search</span>
+                        <Icon name="search" className="text-[32px] text-outline-variant" />
                         <span>Start typing a name, @handle, email, or phone number to find friends</span>
                       </div>
                     )}
@@ -301,7 +302,7 @@ export default function AddFriend() {
                               </div>
                               <div className="flex items-center gap-2 font-body-sm text-body-sm text-outline mt-0.5 flex-wrap">
                                 <span className="flex items-center gap-0.5 min-w-0">
-                                  <span className="material-symbols-outlined text-[14px] text-primary">search</span>
+                                  <Icon name="search" className="text-[14px] text-primary" />
                                   <span className="truncate">{subText}</span>
                                 </span>
                               </div>
@@ -318,9 +319,7 @@ export default function AddFriend() {
                               onClick={() => requestResult(user)}
                               disabled={done || !!sending[user.id]}
                             >
-                              <span className="material-symbols-outlined text-[16px]">
-                                {done ? "check" : sending[user.id] ? "hourglass_empty" : "person_add"}
-                              </span>
+                              <Icon name={done ? "check" : sending[user.id] ? "hourglass_empty" : "person_add"} className="text-[16px]" />
                               <span>{done ? "Requested" : sending[user.id] ? "Sending…" : "Add Friend"}</span>
                             </button>
                           </div>
@@ -338,14 +337,14 @@ export default function AddFriend() {
                   >
                     <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shrink-0">
-                      <span className="material-symbols-outlined text-[28px] leading-none">person_add</span>
+                      <Icon name="person_add" className="text-[28px] leading-none" />
                     </div>
                     <div className="text-left">
                       <p className="font-title-md text-title-md font-bold text-on-surface">Import Contacts & Invite Friends</p>
                       <p className="text-sm text-outline mt-0.5">Sync from Google, phone, CSV, or add manually</p>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-[24px] text-primary">arrow_forward</span>
+                  <Icon name="arrow_forward" className="text-[24px] text-primary" />
                   </button>
                 </section>
 
@@ -365,7 +364,7 @@ export default function AddFriend() {
                       <div className="h-10 rounded-xl bg-surface-container-low animate-pulse" />
                     ) : affinity.length === 0 ? (
                       <div className="flex items-center justify-center gap-2 py-8 text-outline text-sm">
-                        <span className="material-symbols-outlined text-[24px] text-outline-variant shrink-0">person_off</span>
+                        <Icon name="person_off" className="text-[24px] text-outline-variant shrink-0" />
                         <span>No mutual-friend suggestions yet. Connect with friends to unlock algorithmic affinity.</span>
                       </div>
                     ) : (
@@ -395,9 +394,7 @@ export default function AddFriend() {
                                 onClick={() => requestResult(f)}
                                 disabled={done || !!sending[f.id]}
                               >
-                                <span className="material-symbols-outlined text-[16px]">
-                                  {done ? "check" : sending[f.id] ? "hourglass_empty" : "person_add"}
-                                </span>
+                                <Icon name={done ? "check" : sending[f.id] ? "hourglass_empty" : "person_add"} className="text-[16px]" />
                                 <span>{done ? "Requested" : sending[f.id] ? "Sending…" : "Connect"}</span>
                               </button>
                             </div>
@@ -411,7 +408,7 @@ export default function AddFriend() {
                 {/* Trust seal */}
                 <div className="p-3.5 rounded-2xl bg-primary-fixed/20 flex items-center gap-3">
                   <span className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[18px]">verified_user</span>
+                    <Icon name="verified_user" className="text-[18px]" />
                   </span>
                   <div>
                     <p className="font-body-sm text-body-sm font-bold text-on-surface">Zero-Awkwardness Guarantee</p>
@@ -428,7 +425,7 @@ export default function AddFriend() {
                   <div className="flex items-center justify-between mb-4 relative">
                     <div className="flex items-center gap-2">
                       <span className="w-7 h-7 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
+                        <Icon name="qr_code_2" className="text-[16px]" />
                       </span>
                       <div>
                         <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface leading-tight">My Tabsy Pass</h3>
@@ -463,7 +460,7 @@ export default function AddFriend() {
                         <div>
                           <div className="flex items-center gap-1.5">
                             <p className="font-title-md text-title-md font-bold text-on-surface">{user?.name || "You"}</p>
-                            <span className="material-symbols-outlined text-primary text-[18px]">verified</span>
+                            <Icon name="verified" className="text-primary text-[18px]" />
                           </div>
                           <p className="font-body-sm text-body-sm text-outline">{PASS_LINK}</p>
                         </div>
@@ -480,11 +477,11 @@ export default function AddFriend() {
 
                     <div className="mt-4 flex items-center justify-between bg-surface-container-lowest p-2 rounded-xl shadow-sm">
                       <div className="flex items-center gap-2 pl-2 min-w-0">
-                        <span className="material-symbols-outlined text-outline text-[16px]">link</span>
+                        <Icon name="link" className="text-outline text-[16px]" />
                         <span className="font-numeric-balance-md text-[13px] text-on-surface font-semibold truncate">{PASS_LINK}</span>
                       </div>
                       <button className={`px-3 py-1.5 rounded-lg font-body-sm text-[13px] font-bold transition-all flex items-center gap-1 shrink-0 ${copied ? "bg-primary-fixed text-on-primary-fixed-variant" : "bg-surface-container-low text-primary hover:bg-surface-container"}`} type="button" onClick={copyPass}>
-                        <span className="material-symbols-outlined text-[14px]">{copied ? "check" : "content_copy"}</span>
+                        <Icon name={copied ? "check" : "content_copy"} className="text-[14px]" />
                         <span>{copied ? "Copied!" : "Copy"}</span>
                       </button>
                     </div>
@@ -492,7 +489,7 @@ export default function AddFriend() {
 
                   <div className="grid grid-cols-2 gap-2 mt-4">
                     <button className="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-[13px] font-semibold hover:bg-surface-container transition-all" type="button" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Join me on Tabsy: https://${PASS_LINK}`)}`, "_blank")}>
-                      <span className="material-symbols-outlined text-[18px] text-primary">chat</span>
+                      <Icon name="chat" className="text-[18px] text-primary" />
                       <span>WhatsApp Share</span>
                     </button>
                     <button className="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-[13px] font-semibold hover:bg-surface-container transition-all" type="button" onClick={() => {
@@ -518,7 +515,7 @@ export default function AddFriend() {
                       };
                       img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
                     }}>
-                      <span className="material-symbols-outlined text-[18px] text-secondary">wallet</span>
+                      <Icon name="wallet" className="text-[18px] text-secondary" />
                       <span>Save Pass</span>
                     </button>
                   </div>
@@ -531,7 +528,7 @@ export default function AddFriend() {
         {toast && (
           <div className="fixed bottom-6 right-6 z-50">
             <div className="flex items-center gap-3 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl max-w-[90vw]">
-              <span className="material-symbols-outlined text-primary-fixed text-[20px] shrink-0">{toast.icon}</span>
+              <Icon name={toast.icon} className="text-primary-fixed text-[20px] shrink-0" />
               <span className="font-medium text-[13px]">{toast.message}</span>
             </div>
           </div>
