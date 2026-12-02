@@ -218,7 +218,7 @@ export default function AppLayout({ children }) {
             <Link
               className={getNavItemClass(activeSection === "activity")}
               aria-current={activeSection === "activity" ? "page" : undefined}
-              to="/activity"
+              to="/notifications"
             >
               <div className="flex items-center gap-3">
                 <span className="material-symbols-outlined text-[20px]">

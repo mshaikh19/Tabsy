@@ -231,6 +231,10 @@ export const notificationService = {
     const { data } = await API.get("/notifications");
     return data.data;
   },
+  async markRead(id) {
+    const { data } = await API.patch(`/notifications/${id}/read`);
+    return data.data.notification;
+  },
   async markAllRead() {
     const { data } = await API.patch("/notifications/read-all");
     return data;
