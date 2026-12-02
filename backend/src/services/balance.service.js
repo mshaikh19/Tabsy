@@ -5,21 +5,23 @@ const Settlement = require("../models/Settlement");
 const { AppError } = require("../middleware/error.middleware");
 
 /**
- * Recompute per-member balance aggregates (totalPaid, totalConsumed, net) for a group
- * from its active expenses, and persist them onto GroupMember documents.
+ * Recompute per-member expense totals and outstanding net balances for a group.
  */
 const recomputeGroupBalances = async (groupId) => {
-  const [members, expenses] = await Promise.all([
+  const [members, expenses, settlements] = await Promise.all([
     GroupMember.find({ groupId, status: "active" }).lean(),
     Expense.find({ groupId, status: "active" }).lean(),
+    Settlement.find({ groupId, status: "paid" }).lean(),
   ]);
 
   const paidMap = new Map();
   const consumedMap = new Map();
+  const settlementMap = new Map();
 
   members.forEach((m) => {
     paidMap.set(m.userId.toString(), 0);
     consumedMap.set(m.userId.toString(), 0);
+    settlementMap.set(m.userId.toString(), 0);
   });
 
   expenses.forEach((exp) => {
@@ -32,10 +34,18 @@ const recomputeGroupBalances = async (groupId) => {
     });
   });
 
+  settlements.forEach((settlement) => {
+    const fromKey = settlement.fromUser.toString();
+    const toKey = settlement.toUser.toString();
+    settlementMap.set(fromKey, (settlementMap.get(fromKey) || 0) + settlement.amount);
+    settlementMap.set(toKey, (settlementMap.get(toKey) || 0) - settlement.amount);
+  });
+
   const bulkOps = members.map((m) => {
     const key = m.userId.toString();
     const totalPaid = paidMap.get(key) || 0;
     const totalConsumed = consumedMap.get(key) || 0;
+    const settlementAdjustment = settlementMap.get(key) || 0;
     return {
       updateOne: {
         filter: { _id: m._id },
@@ -43,7 +53,7 @@ const recomputeGroupBalances = async (groupId) => {
           $set: {
             totalPaid,
             totalConsumed,
-            net: totalPaid - totalConsumed,
+            net: totalPaid - totalConsumed + settlementAdjustment,
           },
         },
       },
@@ -58,11 +68,12 @@ const recomputeGroupBalances = async (groupId) => {
     const key = m.userId.toString();
     const totalPaid = paidMap.get(key) || 0;
     const totalConsumed = consumedMap.get(key) || 0;
+    const settlementAdjustment = settlementMap.get(key) || 0;
     return {
       ...m,
       totalPaid,
       totalConsumed,
-      net: totalPaid - totalConsumed,
+      net: totalPaid - totalConsumed + settlementAdjustment,
     };
   });
 };

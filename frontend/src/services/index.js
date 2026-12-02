@@ -120,6 +120,14 @@ export const groupService = {
     const { data } = await API.post(`/groups/${id}/settlements`, payload);
     return data.data.settlement;
   },
+  async settlements(id) {
+    const { data } = await API.get(`/groups/${id}/settlements`);
+    return data.data.settlements;
+  },
+  async updateSettlement(groupId, settlementId, payload) {
+    const { data } = await API.patch(`/settlements/${groupId}/${settlementId}`, payload);
+    return data.data.settlement;
+  },
   async expenses(id, params = {}) {
     const { data } = await API.get(`/groups/${id}/expenses`, { params });
     return data.data;
@@ -127,6 +135,41 @@ export const groupService = {
   async activity(id) {
     const { data } = await API.get(`/groups/${id}/activity`);
     return data.data;
+  },
+};
+
+export const categoryService = {
+  async list() {
+    const { data } = await API.get("/categories");
+    return data.data.categories;
+  },
+  async create(payload) {
+    const { data } = await API.post("/categories", payload);
+    return data.data.category;
+  },
+  async settings(params) {
+    const { data } = await API.get("/categories/settings", { params });
+    return data.data;
+  },
+  async saveBudget(categoryId, payload) {
+    const { data } = await API.put(`/categories/budgets/${categoryId}`, payload);
+    return data.data.budget;
+  },
+  async removeBudget(categoryId, params) {
+    const { data } = await API.delete(`/categories/budgets/${categoryId}`, { params });
+    return data;
+  },
+  async saveSplitRule(categoryId, payload) {
+    const { data } = await API.put(`/categories/split-rules/${categoryId}`, payload);
+    return data.data.splitRule;
+  },
+  async createMerchantRule(payload) {
+    const { data } = await API.post("/categories/merchant-rules", payload);
+    return data.data.merchantRule;
+  },
+  async removeMerchantRule(ruleId) {
+    const { data } = await API.delete(`/categories/merchant-rules/${ruleId}`);
+    return data;
   },
 };
 

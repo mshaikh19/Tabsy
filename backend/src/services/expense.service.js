@@ -5,6 +5,7 @@ const Activity = require("../models/Activity");
 const Notification = require("../models/Notification");
 const { AppError } = require("../middleware/error.middleware");
 const balanceService = require("./balance.service");
+const categoryService = require("./category.service");
 
 const assertMember = async (groupId, userId) => {
   const member = await GroupMember.findOne({ groupId, userId, status: "active" }).lean();
@@ -158,8 +159,26 @@ const createExpense = async (userId, groupId, data) => {
     throw new AppError("This group's ledger is frozen", 403, "LEDGER_FROZEN");
   }
 
+  const merchantRule = (!data.category || data.category.toLowerCase() === "other")
+    ? await categoryService.matchMerchantCategoryRule(userId, data.merchant)
+    : null;
+  const category = merchantRule?.categoryId?.name || data.category || "Other";
+  const splitRule = await categoryService.getCategorySplitRule(userId, category);
+  const splitMode = data.splitMode || splitRule?.splitMode || group.splitModel || "equal";
+  if (splitRule && !splitRule.allowOptOut) {
+    const activeMemberIds = await GroupMember.distinct("userId", { groupId, status: "active" });
+    const participantIds = new Set((data.participants || []).map((participant) => participant.userId.toString()));
+    if (activeMemberIds.some((memberId) => !participantIds.has(memberId.toString()))) {
+      throw new AppError(
+        "This category requires all group members to participate",
+        400,
+        "CATEGORY_RULE_REQUIRES_ALL_MEMBERS",
+      );
+    }
+  }
+
   const amount = roundAmount(data.amount);
-  const participants = computeShares(amount, data.splitMode, data.participants);
+  const participants = computeShares(amount, splitMode, data.participants);
 
   const expense = await Expense.create({
     groupId,
@@ -167,9 +186,9 @@ const createExpense = async (userId, groupId, data) => {
     merchant: data.merchant || "",
     amount,
     currency: (data.currency || group.currency || "INR").toUpperCase(),
-    category: data.category || "Other",
+    category,
     paidBy: data.paidBy || userId,
-    splitMode: data.splitMode || "equal",
+    splitMode,
     participants,
     notes: data.notes || "",
     expenseDate: data.expenseDate ? new Date(data.expenseDate) : new Date(),
@@ -189,7 +208,7 @@ const createExpense = async (userId, groupId, data) => {
     userId,
     type: "expense_added",
     title: `${data.title} added`,
-    description: `${amount} split ${data.splitMode || "equal"}`,
+    description: `${amount} split ${splitMode}`,
     amount,
     currency: expense.currency,
     yourShare: (participants.find((p) => p.userId === userId.toString()) || {}).amount || null,

@@ -1,6 +1,7 @@
 const Settlement = require("../models/Settlement");
 const GroupMember = require("../models/GroupMember");
 const Activity = require("../models/Activity");
+const balanceService = require("./balance.service");
 const { AppError } = require("../middleware/error.middleware");
 
 const getActivityType = (status) =>
@@ -50,6 +51,10 @@ const createSettlement = async (userId, groupId, data) => {
     meta: { settlementId: settlement._id.toString() },
   });
 
+  if (settlement.status === "paid") {
+    await balanceService.recomputeGroupBalances(groupId);
+  }
+
   return settlement;
 };
 
@@ -98,6 +103,8 @@ const updateSettlement = async (userId, settlementId, data) => {
     meta: { settlementId: settlement._id.toString() },
   });
 
+  await balanceService.recomputeGroupBalances(settlement.groupId);
+
   return settlement;
 };
 
@@ -106,6 +113,19 @@ const updateSettlement = async (userId, settlementId, data) => {
  */
 const settleDebt = async (userId, groupId, data) => {
   await assertMember(groupId, userId);
+  const plan = await balanceService.getSettlementPlan(groupId);
+  const transfer = plan.find(
+    (item) =>
+      item.from._id.toString() === data.fromUser.toString() &&
+      item.to._id.toString() === data.toUser.toString(),
+  );
+  if (!transfer) {
+    throw new AppError("There is no outstanding balance for this settlement direction", 400, "NO_OUTSTANDING_BALANCE");
+  }
+  if (data.amount > transfer.amount) {
+    throw new AppError("Settlement amount exceeds the outstanding balance", 400, "SETTLEMENT_AMOUNT_EXCEEDS_BALANCE");
+  }
+
   const settlement = await Settlement.create({
     groupId,
     fromUser: data.fromUser,
@@ -128,6 +148,8 @@ const settleDebt = async (userId, groupId, data) => {
     currency: settlement.currency,
     meta: { settlementId: settlement._id.toString() },
   });
+  await balanceService.recomputeGroupBalances(groupId);
+
   return settlement;
 };
 

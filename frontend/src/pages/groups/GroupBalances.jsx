@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import GroupHeader from "../../components/layout/GroupHeader";
+import { useAuth } from "../../context/AuthContext";
 import { groupService } from "../../services";
 
 const formatMoney = (amount, currency = "INR") => {
@@ -27,6 +28,7 @@ const getInitials = (name = "") =>
     .toUpperCase();
 
 export default function GroupBalances() {
+  const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const groupId = location.state?.groupId;
@@ -40,15 +42,7 @@ export default function GroupBalances() {
   const [toast, setToast] = useState(null);
   const [modal, setModal] = useState(null);
 
-  useEffect(() => {
-    if (!groupId) {
-      navigate("/groups");
-      return;
-    }
-    load();
-  }, [groupId]);
-
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -64,7 +58,15 @@ export default function GroupBalances() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [groupId]);
+
+  useEffect(() => {
+    if (!groupId) {
+      navigate("/groups");
+      return;
+    }
+    load();
+  }, [groupId, load, navigate]);
 
   const currency = group?.currency || "INR";
   const totalFronted = members.reduce((s, m) => s + (m.totalPaid || 0), 0);
@@ -75,36 +77,30 @@ export default function GroupBalances() {
   const settledAmount = totalFronted - netUnsettled;
   const settledPct = totalFronted > 0 ? ((settledAmount / totalFronted) * 100).toFixed(1) : "0.0";
 
-  const myUserId = (() => {
-    if (!balances?.position || !members.length) return null;
-    const posNet = balances.position.net || 0;
-    const match = members.find((m) => (m.net || 0) === posNet);
-    return match?.id || null;
-  })();
+  const myUserId = String(user?._id || user?.id || "");
 
-  const myMember = members.find((m) => m.id === myUserId);
   const creditors = members.filter((m) => (m.net || 0) > 0).length;
   const debtors = members.filter((m) => (m.net || 0) < 0).length;
 
   const routes = (balances?.plan || []).map((t, i) => ({
     id: String.fromCharCode(65 + i),
     label: `Route ${String.fromCharCode(65 + i)}`,
-    sublabel: t.from?._id === myUserId || t.to?._id === myUserId ? "Your Transfer" : "Direct Transfer",
+    sublabel: String(t.from?._id || t.from?.id || "") === myUserId || String(t.to?._id || t.to?.id || "") === myUserId ? "Your Transfer" : "Direct Transfer",
     amount: t.amount,
     payer: {
-      id: t.from?._id,
+      id: String(t.from?._id || t.from?.id || ""),
       initials: getInitials(t.from?.name),
       name: t.from?.name || "Member",
       role: `Owes ${formatMoney(t.amount, currency)}`,
     },
     receiver: {
-      id: t.to?._id,
+      id: String(t.to?._id || t.to?.id || ""),
       initials: getInitials(t.to?.name),
       name: t.to?.name || "Member",
       role: `Receives ${formatMoney(t.amount, currency)}`,
     },
     description: `Direct settlement from ${t.from?.name || "member"} to ${t.to?.name || "member"}.`,
-    highlight: t.from?._id === myUserId || t.to?._id === myUserId,
+    highlight: String(t.from?._id || t.from?.id || "") === myUserId || String(t.to?._id || t.to?.id || "") === myUserId,
   }));
 
   function showToast(message, icon = "check_circle") {
