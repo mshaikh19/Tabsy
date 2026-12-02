@@ -60,6 +60,7 @@ const updateParticipants = async (req, res, next) => {
       req.user._id,
       req.params.expenseId,
       req.body.participants,
+      req.body.splitMode,
     );
     res.status(200).json({ status: "success", data: { expense } });
   } catch (error) {

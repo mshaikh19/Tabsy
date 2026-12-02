@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
+import { expenseService, groupService } from "../../services";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -47,6 +48,8 @@ function amountsFromWeights(weightArr, total) {
 
 export default function EditExpense() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const expenseId = location.state?.expenseId;
   const fileInputRef = useRef(null);
 
   const [title, setTitle] = useState("Palisades Alpine Chalet & Loft Rental");
@@ -64,6 +67,56 @@ export default function EditExpense() {
   const [toast, setToast] = useState(null);
   const [saved, setSaved] = useState(false);
   const [receiptName, setReceiptName] = useState("lodging-folio-TSW-49281.pdf");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!expenseId) {
+      setLoading(false);
+      setError("No expense was selected.");
+      return;
+    }
+    let mounted = true;
+    expenseService
+      .get(expenseId)
+      .then(async (record) => {
+        if (!mounted) return;
+        setTitle(record.title || "");
+        setMerchant(record.merchant || "");
+        setTotal((record.amount || 0) / 100);
+        setCategory(record.category || "Other");
+        setDate(record.expenseDate ? new Date(record.expenseDate).toISOString().slice(0, 10) : "");
+        setNotes(record.notes || "");
+        if (record.groupId) {
+          const groupId = record.groupId._id || record.groupId;
+          try {
+            const members = await groupService.members(groupId);
+            const paidById = record.paidBy?._id || record.paidBy;
+            const member = members.find((item) => item.id === paidById);
+            if (member) {
+              setPayer({
+                id: member.id,
+                name: member.name,
+                short: member.name?.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
+                method: "Group member",
+                avatarBg: "bg-primary-fixed text-on-primary-fixed",
+              });
+            }
+          } catch {
+            // Core expense fields remain editable even if member loading fails.
+          }
+        }
+      })
+      .catch((err) => {
+        if (mounted) setError(err?.response?.data?.message || "Failed to load expense");
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [expenseId]);
 
   function showToast(message) {
     setToast(message);
@@ -132,14 +185,33 @@ export default function EditExpense() {
     showToast("Receipt attached — OCR will re-scan on save");
   }
 
-  function save() {
+  async function save() {
     if (saved) return;
+    if (!expenseId) {
+      showToast("No expense was selected");
+      return;
+    }
     setSaved(true);
-    showToast("Expense updated in group ledger");
-    setTimeout(() => {
+    try {
+      await expenseService.update(expenseId, {
+        title: title.trim(),
+        merchant: merchant.trim(),
+        amount: Math.round(safeTotal * 100),
+        currency: "INR",
+        category,
+        ...(payer?.id ? { paidBy: payer.id } : {}),
+        notes,
+        expenseDate: date ? new Date(`${date}T12:00:00`).toISOString() : undefined,
+      });
+      showToast("Expense updated in group ledger");
+      setTimeout(() => {
+        setSaved(false);
+        navigate("/expense-details", { state: { expenseId } });
+      }, 900);
+    } catch (err) {
       setSaved(false);
-      navigate("/expense-details");
-    }, 900);
+      showToast(err?.response?.data?.message || "Failed to update expense");
+    }
   }
 
   return (

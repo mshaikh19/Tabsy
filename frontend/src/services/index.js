@@ -194,6 +194,10 @@ export const expenseService = {
     const { data } = await API.delete(`/expenses/${id}`);
     return data;
   },
+  async updateParticipants(id, participants, splitMode) {
+    const { data } = await API.patch(`/expenses/${id}/participants`, { participants, splitMode });
+    return data.data.expense;
+  },
 };
 
 export const dashboardService = {

@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
+import { expenseService, groupService } from "../../services";
 
 const TOTAL_BILL = 70550;
 const RING_RADIUS = 48;
@@ -119,12 +120,41 @@ const MODES = [
 ];
 
 export default function SplitExpense() {
+  const location = useLocation();
+  const expenseId = location.state?.expenseId;
   const [mode, setMode] = useState("weights");
   const [weights, setWeights] = useState(() => Object.fromEntries(MEMBERS.map((m) => [m.id, m.defaultWeight])));
   const [active, setActive] = useState(() => Object.fromEntries(MEMBERS.map((m) => [m.id, m.defaultActive])));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [toast, setToast] = useState(null);
+  const [expense, setExpense] = useState(null);
+  const [members, setMembers] = useState([]);
+
+  useEffect(() => {
+    if (!expenseId) return;
+    let mounted = true;
+    expenseService
+      .get(expenseId)
+      .then(async (record) => {
+        if (!mounted) return;
+        setExpense(record);
+        const groupId = record.groupId?._id || record.groupId;
+        if (groupId) {
+          try {
+            setMembers(await groupService.members(groupId));
+          } catch {
+            setMembers([]);
+          }
+        }
+      })
+      .catch((err) => {
+        if (mounted) showToast(err?.response?.data?.message || "Failed to load expense");
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [expenseId]);
 
   function showToast(message) {
     setToast(message);
@@ -203,15 +233,51 @@ export default function SplitExpense() {
     showToast("Shares snapped to nearest ₹5 at settlement");
   }
 
-  function saveRules() {
+  async function saveRules() {
     if (saving || saved) return;
+    if (!expenseId) {
+      showToast("No expense was selected");
+      return;
+    }
     setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
+    try {
+      const participantMembers = members.length
+        ? members.filter((member) => {
+            const row = computed.rows.find((candidate) =>
+              candidate.name?.toLowerCase().includes(member.name?.toLowerCase()),
+            );
+            return row ? active[row.id] : false;
+          })
+        : [];
+      const participants = participantMembers.map((member) => {
+        const row = computed.rows.find((candidate) =>
+          candidate.name?.toLowerCase().includes(member.name?.toLowerCase()),
+        );
+        return {
+          userId: member.id,
+          ...(mode === "weights" ? { weight: row ? weights[row.id] || 0 : 1 } : {}),
+        };
+      });
+      if (!participants.length) {
+        throw new Error("No valid group participants are selected");
+      }
+      const splitMode =
+        mode === "weights"
+          ? "weighted"
+          : mode === "percentages"
+            ? "percentage"
+            : mode === "itemized"
+              ? "itemized"
+              : "equal";
+      await expenseService.updateParticipants(expenseId, participants, splitMode);
       setSaved(true);
-      showToast("Rules saved to Tahoe Ledger!");
+      showToast("Rules saved to the expense ledger");
+    } catch (err) {
+      showToast(err?.response?.data?.message || "Failed to save split rules");
+    } finally {
+      setSaving(false);
       setTimeout(() => setSaved(false), 2400);
-    }, 700);
+    }
   }
 
   return (

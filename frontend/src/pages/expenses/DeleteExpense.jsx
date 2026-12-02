@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
+import { expenseService } from "../../services";
 
 const TOTAL = 99600;
 const SHARE = 16600;
@@ -26,6 +27,8 @@ const REASONS = [
 
 export default function DeleteExpense() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const expenseId = location.state?.expenseId;
   const [strategy, setStrategy] = useState("auto_credit");
   const [reason, setReason] = useState("cancelled");
   const [ack, setAck] = useState(false);
@@ -42,15 +45,23 @@ export default function DeleteExpense() {
 
   const netLabel = useMemo(() => (strategy === "auto_credit" ? "Ledger credit issued" : "Direct payout task queued"), [strategy]);
 
-  function handleDelete() {
+  async function handleDelete() {
     if (!canDelete) return;
+    if (!expenseId) {
+      showToast("No expense was selected");
+      return;
+    }
     setDeleting(true);
-    setTimeout(() => {
+    try {
+      await expenseService.remove(expenseId);
       setDeleting(false);
       setDeleted(true);
       showToast("Expense deleted — ledger reversed");
       setTimeout(() => navigate("/group-expenses"), 1000);
-    }, 800);
+    } catch (err) {
+      setDeleting(false);
+      showToast(err?.response?.data?.message || "Failed to delete expense");
+    }
   }
 
   return (
