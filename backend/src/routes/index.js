@@ -13,6 +13,7 @@ const notificationRoutes = require("./notification.routes");
 const dashboardRoutes = require("./dashboard.routes");
 const friendRoutes = require("./friend.routes");
 const contactsRoutes = require("./contacts.routes");
+const analyticsRoutes = require("./analytics.routes");
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
@@ -27,5 +28,6 @@ router.use("/notifications", notificationRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/friends", friendRoutes);
 router.use("/contacts", contactsRoutes);
+router.use("/analytics", analyticsRoutes);
 
 module.exports = router;

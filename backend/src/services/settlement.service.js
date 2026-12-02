@@ -3,6 +3,9 @@ const GroupMember = require("../models/GroupMember");
 const Activity = require("../models/Activity");
 const { AppError } = require("../middleware/error.middleware");
 
+const getActivityType = (status) =>
+  status === "requested" ? "settlement_requested" : "settlement_made";
+
 const assertMember = async (groupId, userId) => {
   const member = await GroupMember.findOne({ groupId, userId, status: "active" }).lean();
   if (!member) {
@@ -39,10 +42,12 @@ const createSettlement = async (userId, groupId, data) => {
   await Activity.create({
     groupId,
     userId,
-    type: "settlement_made",
-    title: "Settlement recorded",
-    description: data.note || "",
+    type: getActivityType(settlement.status),
+    title: settlement.status === "requested" ? "Settlement requested" : "Settlement recorded",
+    description: `Status: ${settlement.status}${settlement.note ? ` • ${settlement.note}` : ""}`,
     amount: data.amount,
+    currency: settlement.currency,
+    meta: { settlementId: settlement._id.toString() },
   });
 
   return settlement;
@@ -82,10 +87,15 @@ const updateSettlement = async (userId, settlementId, data) => {
   await Activity.create({
     groupId: settlement.groupId,
     userId,
-    type: "settlement_made",
-    title: "Settlement updated",
+    type: getActivityType(settlement.status),
+    title:
+      settlement.status === "requested"
+        ? "Settlement request updated"
+        : "Settlement updated",
     description: `Status: ${settlement.status}`,
     amount: settlement.amount,
+    currency: settlement.currency,
+    meta: { settlementId: settlement._id.toString() },
   });
 
   return settlement;
@@ -115,6 +125,8 @@ const settleDebt = async (userId, groupId, data) => {
     title: "Debt settled",
     description: data.note || "",
     amount: data.amount,
+    currency: settlement.currency,
+    meta: { settlementId: settlement._id.toString() },
   });
   return settlement;
 };

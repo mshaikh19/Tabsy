@@ -44,6 +44,12 @@ const activitySchema = new mongoose.Schema(
       type: Number,
       default: null,
     },
+    currency: {
+      type: String,
+      default: null,
+      uppercase: true,
+      trim: true,
+    },
     yourShare: {
       type: Number,
       default: null,

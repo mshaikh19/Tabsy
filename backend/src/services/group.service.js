@@ -357,10 +357,24 @@ const removeMember = async (userId, groupId, targetUserId) => {
   if (targetUserId.toString() === userId.toString()) {
     throw new AppError("You cannot remove yourself; use leave instead", 400, "CANNOT_REMOVE_SELF");
   }
-  await GroupMember.findOneAndUpdate(
+  const removedMember = await GroupMember.findOneAndUpdate(
     { groupId, userId: targetUserId },
     { $set: { status: "removed" } },
-  );
+    { new: false },
+  )
+    .populate("userId", "name")
+    .lean();
+  if (removedMember) {
+    const memberName = removedMember.userId?.name || "A member";
+    await Activity.create({
+      groupId,
+      userId,
+      type: "member_removed",
+      title: `${memberName} removed from the group`,
+      description: "Member removed from the group",
+      meta: { memberId: targetUserId.toString() },
+    });
+  }
   await balanceService.recomputeGroupBalances(groupId);
   return listMembers(userId, groupId);
 };
@@ -388,10 +402,24 @@ const leaveGroup = async (userId, groupId) => {
     await GroupMember.findByIdAndUpdate(other._id, { $set: { role: "organizer" } });
   }
 
-  await GroupMember.findOneAndUpdate(
+  const removedMember = await GroupMember.findOneAndUpdate(
     { groupId, userId },
     { $set: { status: "removed" } },
-  );
+    { new: false },
+  )
+    .populate("userId", "name")
+    .lean();
+  if (removedMember) {
+    const memberName = removedMember.userId?.name || "A member";
+    await Activity.create({
+      groupId,
+      userId,
+      type: "member_removed",
+      title: `${memberName} left the group`,
+      description: "Member left the group",
+      meta: { memberId: userId.toString() },
+    });
+  }
   await balanceService.recomputeGroupBalances(groupId);
 
   return { message: "You have left the group" };

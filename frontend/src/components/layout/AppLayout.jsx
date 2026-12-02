@@ -1,7 +1,83 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { groupService } from "../../services";
+
+const NAV_ROUTES = {
+  overview: ["/dashboard"],
+  groups: [
+    "/groups",
+    "/create-group",
+    "/group-details",
+    "/group-expenses",
+    "/group-members",
+    "/group-balances",
+    "/group-activity",
+    "/group-settings",
+    "/group-edit",
+    "/group-leave",
+  ],
+  expenses: [
+    "/expenses",
+    "/expense-details",
+    "/split-expense",
+    "/expense-edit",
+    "/expense-delete",
+    "/recurring-expenses",
+    "/expense-history",
+  ],
+  activity: ["/activity", "/notifications"],
+  balances: [
+    "/balances",
+    "/who-owes-whom",
+    "/settle-up",
+    "/payment-confirmation",
+    "/pending-settlements",
+    "/settlement-history",
+    "/settlement-details",
+    "/simplify-debts",
+    "/payment-methods",
+  ],
+  friends: [
+    "/friends",
+    "/add-friend",
+    "/friend-requests",
+    "/friend-manage",
+    "/friend-profile",
+    "/friend-transactions",
+    "/friend-balances",
+    "/friend-activity",
+  ],
+  analytics: [
+    "/analytics",
+    "/monthly-report",
+    "/yearly-report",
+    "/category-drift",
+    "/category-analysis",
+    "/group-analysis",
+    "/group-wise-analysis",
+    "/individual-spending",
+    "/expense-trends",
+    "/report-builder",
+    "/download-statements",
+  ],
+  categories: ["/categories"],
+  quickActions: ["/quick-actions"],
+};
+
+const normalizePath = (path) => path.replace(/\/+$/, "") || "/";
+
+const matchesRoute = (pathname, route) => {
+  const path = normalizePath(pathname);
+  return path === route || path.startsWith(`${route}/`);
+};
+
+const getNavItemClass = (active) =>
+  `flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13.5px] transition-all ${
+    active
+      ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25 font-semibold"
+      : "text-zinc-400 hover:text-white hover:bg-zinc-800/40 font-medium"
+  }`;
 
 const getInitials = (name) => {
   if (!name) return "?";
@@ -15,13 +91,16 @@ const getInitials = (name) => {
 
 export default function AppLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { pathname } = useLocation();
   const { user } = useAuth();
   const [groups, setGroups] = useState([]);
   const [loadingGroups, setLoadingGroups] = useState(true);
+  const activeSection = Object.entries(NAV_ROUTES).find(([, routes]) =>
+    routes.some((route) => matchesRoute(pathname, route)),
+  )?.[0];
 
   useEffect(() => {
     let mounted = true;
-    setLoadingGroups(true);
     groupService
       .list()
       .then((data) => {
@@ -101,7 +180,8 @@ export default function AppLayout({ children }) {
               Main Hub
             </span>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "overview")}
+              aria-current={activeSection === "overview" ? "page" : undefined}
               to="/dashboard"
             >
               <div className="flex items-center gap-3">
@@ -112,7 +192,8 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "groups")}
+              aria-current={activeSection === "groups" ? "page" : undefined}
               to="/groups"
             >
               <div className="flex items-center gap-3">
@@ -123,7 +204,8 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "expenses")}
+              aria-current={activeSection === "expenses" ? "page" : undefined}
               to="/expenses"
             >
               <div className="flex items-center gap-3">
@@ -134,7 +216,8 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "activity")}
+              aria-current={activeSection === "activity" ? "page" : undefined}
               to="/activity"
             >
               <div className="flex items-center gap-3">
@@ -145,7 +228,8 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "balances")}
+              aria-current={activeSection === "balances" ? "page" : undefined}
               to="/balances"
             >
               <div className="flex items-center gap-3">
@@ -156,7 +240,8 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "friends")}
+              aria-current={activeSection === "friends" ? "page" : undefined}
               to="/friends"
             >
               <div className="flex items-center gap-3">
@@ -167,7 +252,8 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "analytics")}
+              aria-current={activeSection === "analytics" ? "page" : undefined}
               to="/analytics"
             >
               <div className="flex items-center gap-3">
@@ -178,7 +264,8 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "categories")}
+              aria-current={activeSection === "categories" ? "page" : undefined}
               to="/categories"
             >
               <div className="flex items-center gap-3">
@@ -189,7 +276,8 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-400 hover:text-white hover:bg-zinc-800/40 text-[13.5px] font-medium transition-all"
+              className={getNavItemClass(activeSection === "quickActions")}
+              aria-current={activeSection === "quickActions" ? "page" : undefined}
               to="/quick-actions"
             >
               <div className="flex items-center gap-3">
@@ -219,19 +307,29 @@ export default function AppLayout({ children }) {
           ) : groups.length === 0 ? (
             <div className="px-3.5 py-2.5 text-zinc-500 text-xs">No shared spaces yet</div>
           ) : (
-            groups.map((g, idx) => (
-              <Link
-                key={g._id || g.id || idx}
-                className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-zinc-300 hover:text-white hover:bg-zinc-800/50 text-[13px] transition-all group"
-                to={`/groups/${g._id || g.id}`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
-                  <span className="truncate font-medium">{g.name}</span>
-                </div>
-                <span className="text-sm">{g.icon || "📁"}</span>
-              </Link>
-            ))
+            groups.map((g, idx) => {
+              const groupId = g._id || g.id;
+              const groupPath = `/groups/${groupId}`;
+              const active = Boolean(groupId) && matchesRoute(pathname, groupPath);
+              return (
+                <Link
+                  key={groupId || idx}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13px] transition-all group ${
+                    active
+                      ? "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/25"
+                      : "text-zinc-300 hover:text-white hover:bg-zinc-800/50"
+                  }`}
+                  aria-current={active ? "page" : undefined}
+                  to={groupPath}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+                    <span className="truncate font-medium">{g.name}</span>
+                  </div>
+                  <span className="text-sm">{g.icon || "📁"}</span>
+                </Link>
+              );
+            })
           )}
         </div>
 

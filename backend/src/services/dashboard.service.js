@@ -4,6 +4,26 @@ const Group = require("../models/Group");
 const Notification = require("../models/Notification");
 const balanceService = require("./balance.service");
 
+const getPositionsByCurrency = (circles) => {
+  const positions = new Map();
+  circles.forEach((circle) => {
+    const currency = String(circle.currency || "INR").toUpperCase();
+    const amount = Number(circle.net) || 0;
+    const position = positions.get(currency) || {
+      currency,
+      net: 0,
+      owedToYou: 0,
+      youOwe: 0,
+    };
+
+    position.net += amount;
+    if (amount > 0) position.owedToYou += amount;
+    else if (amount < 0) position.youOwe += Math.abs(amount);
+    positions.set(currency, position);
+  });
+  return [...positions.values()].sort((a, b) => a.currency.localeCompare(b.currency));
+};
+
 const getOverview = async (userId) => {
   const [netPosition, pendingNotifications, groupCount] = await Promise.all([
     balanceService.getUserNetPosition(userId),
@@ -16,15 +36,23 @@ const getOverview = async (userId) => {
 
   const expenseAgg = await Expense.aggregate([
     { $match: { groupId: { $in: groupIds }, status: "active" } },
-    { $group: { _id: null, total: { $sum: "$amount" } } },
+    {
+      $group: {
+        _id: { $ifNull: ["$currency", "INR"] },
+        total: { $sum: "$amount" },
+      },
+    },
+    { $sort: { _id: 1 } },
   ]);
-  const activePoolSpend = expenseAgg.length ? expenseAgg[0].total : 0;
+  const activePoolSpendByCurrency = expenseAgg.map(({ _id, total }) => ({
+    currency: _id,
+    amount: total,
+  }));
+  const positionsByCurrency = getPositionsByCurrency(netPosition.circles);
 
   return {
-    netPosition: netPosition.net,
-    youOwe: netPosition.youOwe,
-    owedToYou: netPosition.owedToYou,
-    activePoolSpend,
+    positionsByCurrency,
+    activePoolSpendByCurrency,
     groupsCount: groupCount,
     pendingNotifications,
     circles: netPosition.circles,
@@ -117,7 +145,7 @@ const getLiveFeed = async (userId) => {
     .sort({ createdAt: -1 })
     .limit(10)
     .populate("paidBy", "name avatarEmoji")
-    .populate("groupId", "name icon")
+    .populate("groupId", "name icon currency")
     .lean();
 
   const myId = userId.toString();
@@ -143,6 +171,7 @@ const getLiveFeed = async (userId) => {
       paidBy: e.paidBy ? e.paidBy.name : "Unknown",
       group: e.groupId ? e.groupId.name : "",
       groupIcon: e.groupId ? e.groupId.icon : "",
+      currency: e.currency || e.groupId?.currency || "INR",
       category: e.category,
       createdAt: e.createdAt,
     };

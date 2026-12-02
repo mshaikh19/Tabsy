@@ -195,6 +195,17 @@ export const activityService = {
     const { data } = await API.get("/activity");
     return data.data.items;
   },
+  async overview() {
+    const { data } = await API.get("/activity");
+    return data.data;
+  },
+};
+
+export const analyticsService = {
+  async overview(params = {}) {
+    const { data } = await API.get("/analytics/overview", { params });
+    return data.data;
+  },
 };
 
 export const userService = {
