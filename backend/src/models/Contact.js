@@ -10,7 +10,7 @@ const contactSchema = new mongoose.Schema(
     },
     source: {
       type: String,
-      enum: ["icloud", "google", "manual"],
+      enum: ["icloud", "google", "manual", "csv"],
       default: "manual",
     },
     name: {

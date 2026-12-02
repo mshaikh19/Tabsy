@@ -29,10 +29,10 @@ const matchContacts = async (req, res, next) => {
 
     const validContacts = contacts
       .map((c, idx) => {
-        const normalizedEmails = (c.emails || [])
+        const normalizedEmails = (c.emails || (c.email ? [c.email] : []))
           .map(normalizeEmail)
           .filter(Boolean);
-        const normalizedPhones = (c.phones || [])
+        const normalizedPhones = (c.phones || (c.phone ? [c.phone] : []))
           .map(normalizePhone)
           .filter(Boolean);
 
@@ -55,6 +55,7 @@ const matchContacts = async (req, res, next) => {
           name: c.name?.trim() || "Unknown",
           emails: normalizedEmails,
           phones: normalizedPhones,
+          source: ["icloud", "google", "manual", "csv"].includes(c.source) ? c.source : "manual",
         };
       })
       .filter(Boolean);
@@ -77,7 +78,7 @@ const matchContacts = async (req, res, next) => {
     const userByPhone = new Map();
     usersByPhone.forEach((u) => userByPhone.set(u.phone, u));
 
-    const results = validContacts.map((contact) => {
+    const results = await Promise.all(validContacts.map(async (contact) => {
       let matchedUser = null;
       let matchType = null;
 
@@ -99,8 +100,30 @@ const matchContacts = async (req, res, next) => {
         }
       }
 
+      let persistedContact = null;
+      const query = { userId: req.user._id };
+      if (contact.emails[0]) query.email = contact.emails[0];
+      else if (contact.phones[0]) query.phone = contact.phones[0];
+
+      if (query.email || query.phone) {
+        persistedContact = await Contact.findOneAndUpdate(
+          query,
+          {
+            name: contact.name,
+            email: contact.emails[0] || null,
+            phone: contact.phones[0] || null,
+            source: contact.source,
+            isActiveOnTabsy: Boolean(matchedUser),
+            tabsyUserId: matchedUser?._id || null,
+            lastSyncedAt: new Date(),
+          },
+          { upsert: true, new: true, setDefaultsOnInsert: true },
+        );
+      }
+
       return {
         contact: {
+          _id: persistedContact?._id?.toString(),
           name: contact.name,
           emails: contact.emails,
           phones: contact.phones,
@@ -117,7 +140,7 @@ const matchContacts = async (req, res, next) => {
           : null,
         matchType,
       };
-    });
+    }));
 
     const registered = results.filter((r) => r.status === "registered");
     const notRegistered = results.filter((r) => r.status === "not_registered");
@@ -257,11 +280,12 @@ const bulkSaveContacts = async (req, res, next) => {
         if (normalizedEmail) query.email = normalizedEmail;
         else query.phone = normalizedPhone;
 
+        const allowedSource = ["icloud", "google", "manual", "csv"].includes(source) ? source : "manual";
         const updateData = {
           name: name.trim(),
           email: normalizedEmail,
           phone: normalizedPhone,
-          source,
+          source: allowedSource,
         };
 
         const result = await Contact.findOneAndUpdate(query, updateData, { upsert: true, new: true });
@@ -279,9 +303,88 @@ const bulkSaveContacts = async (req, res, next) => {
   }
 };
 
+const listContacts = async (req, res, next) => {
+  try {
+    const {
+      search = "",
+      source,
+      active,
+      page = 1,
+      limit = 100,
+    } = req.query;
+
+    const filter = { userId: req.user._id };
+    if (source) filter.source = source;
+    if (active === "true") filter.isActiveOnTabsy = true;
+    if (active === "false") filter.isActiveOnTabsy = false;
+    if (search.trim()) {
+      filter.$or = [
+        { name: { $regex: search.trim(), $options: "i" } },
+        { email: { $regex: search.trim(), $options: "i" } },
+        { phone: { $regex: search.trim(), $options: "i" } },
+      ];
+    }
+
+    const pageNumber = Math.max(1, Number(page) || 1);
+    const limitNumber = Math.min(100, Math.max(1, Number(limit) || 100));
+    const skip = (pageNumber - 1) * limitNumber;
+
+    const [contacts, total] = await Promise.all([
+      Contact.find(filter)
+        .sort({ lastSyncedAt: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(limitNumber)
+        .lean(),
+      Contact.countDocuments(filter),
+    ]);
+
+    res.status(200).json({
+      status: "success",
+      data: {
+        contacts,
+        pagination: {
+          total,
+          page: pageNumber,
+          limit: limitNumber,
+          totalPages: Math.ceil(total / limitNumber) || 1,
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getContactStats = async (req, res, next) => {
+  try {
+    const userId = req.user._id;
+    const [total, activeOnTabsy, google, manual, icloud] = await Promise.all([
+      Contact.countDocuments({ userId }),
+      Contact.countDocuments({ userId, isActiveOnTabsy: true }),
+      Contact.countDocuments({ userId, source: "google" }),
+      Contact.countDocuments({ userId, source: "manual" }),
+      Contact.countDocuments({ userId, source: "icloud" }),
+    ]);
+
+    res.status(200).json({
+      status: "success",
+      data: {
+        total,
+        activeOnTabsy,
+        inactiveOnTabsy: total - activeOnTabsy,
+        bySource: { google, manual, icloud },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   matchContacts,
   inviteContacts,
   saveManualContact,
   bulkSaveContacts,
+  listContacts,
+  getContactStats,
 };

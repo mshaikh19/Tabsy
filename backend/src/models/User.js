@@ -47,6 +47,18 @@ const userSchema = new mongoose.Schema(
       default: "",
       lowercase: true,
     },
+    phone: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    googleContacts: {
+      accessToken: { type: String, default: null },
+      refreshToken: { type: String, default: null },
+      scope: { type: String, default: null },
+      expiresAt: { type: Date, default: null },
+      connectedAt: { type: Date, default: null },
+    },
     onboardingComplete: {
       type: Boolean,
       default: false,
