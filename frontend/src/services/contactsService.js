@@ -41,6 +41,18 @@ export const contactsService = {
     return data.data;
   },
 
+  async sync(contacts) {
+    return this.bulkSaveContacts(contacts);
+  },
+
+  async invite(contactId, { method = "email", message } = {}) {
+    return this.inviteContacts([contactId], method, message);
+  },
+
+  async bulkInvite(contactIds, { method = "email", message } = {}) {
+    return this.inviteContacts(contactIds, method, message);
+  },
+
   async listContacts(params = {}) {
     const { data } = await API.get("/contacts", { params });
     return data.data.contacts;

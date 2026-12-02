@@ -6,7 +6,7 @@ const contactSchema = z.object({
   name: z.string().min(1, "Name is required").max(100),
   email: z.string().email("Valid email required").optional().nullable(),
   phone: z.string().optional().nullable(),
-  source: z.enum(["icloud", "google", "manual"]).optional(),
+  source: z.enum(["icloud", "google", "manual", "csv"]).optional(),
 }).refine((d) => d.email || d.phone, { message: "Email or phone is required" });
 
 const syncContactsSchema = {

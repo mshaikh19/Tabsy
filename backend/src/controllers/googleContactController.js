@@ -87,6 +87,7 @@ const googleList = async (req, res, next) => {
         name,
         emails,
         phones,
+        source: "google",
         metadata: person.metadata,
       };
     });

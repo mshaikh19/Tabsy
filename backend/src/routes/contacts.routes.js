@@ -15,6 +15,7 @@ const matchContactsSchema = {
         name: z.string().optional(),
         emails: z.array(z.string().email()).optional(),
         phones: z.array(z.string()).optional(),
+        source: z.enum(["icloud", "google", "manual", "csv"]).optional(),
       })
     ).min(1, "At least one contact required"),
   }),
@@ -43,7 +44,7 @@ const bulkSaveSchema = {
         name: z.string().min(1, "Name is required").max(100),
         email: z.string().email("Valid email required").optional().nullable(),
         phone: z.string().optional().nullable(),
-        source: z.enum(["icloud", "google", "manual"]).optional(),
+        source: z.enum(["icloud", "google", "manual", "csv"]).optional(),
       })
     ).min(1, "At least one contact required"),
   }),
@@ -61,5 +62,7 @@ router.post("/match", validate(matchContactsSchema), contactController.matchCont
 router.post("/invite", validate(inviteSchema), contactController.inviteContacts);
 router.post("/manual", validate(saveContactSchema), contactController.saveManualContact);
 router.post("/bulk", validate(bulkSaveSchema), contactController.bulkSaveContacts);
+router.get("/", contactController.listContacts);
+router.get("/stats", contactController.getContactStats);
 
 module.exports = router;
