@@ -1,5 +1,16 @@
 import API from "./api";
 
+export const reportService = {
+  async create(payload) {
+    const { data } = await API.post("/reports", payload);
+    return data.data.report;
+  },
+  async mine() {
+    const { data } = await API.get("/reports");
+    return data.data.reports;
+  },
+};
+
 export const friendService = {
   async list() {
     const { data } = await API.get("/friends");
@@ -353,6 +364,136 @@ export const contactsService = {
 
   async stats() {
     const { data } = await API.get("/contacts/stats");
+    return data.data;
+  },
+};
+
+export const paymentMethodService = {
+  async list() {
+    const { data } = await API.get("/payment-methods");
+    return data.data.methods;
+  },
+  async create(payload) {
+    const { data } = await API.post("/payment-methods", payload);
+    return data.data.method;
+  },
+  async update(id, payload) {
+    const { data } = await API.patch(`/payment-methods/${id}`, payload);
+    return data.data.method;
+  },
+  async remove(id) {
+    const { data } = await API.delete(`/payment-methods/${id}`);
+    return data.data;
+  },
+};
+
+export const adminService = {
+  async overview() {
+    const { data } = await API.get("/admin/overview");
+    return data.data;
+  },
+  async users(params = {}) {
+    const { data } = await API.get("/admin/users", { params });
+    return data.data;
+  },
+  async userProfile(id) {
+    const { data } = await API.get(`/admin/users/${id}`);
+    return data.data;
+  },
+  async groups(params = {}) {
+    const { data } = await API.get("/admin/groups", { params });
+    return data.data;
+  },
+  async groupDetail(id) {
+    const { data } = await API.get(`/admin/groups/${id}`);
+    return data.data;
+  },
+  async expenses(params = {}) {
+    const { data } = await API.get("/admin/expenses", { params });
+    return data.data;
+  },
+  async expenseAction(id, action) {
+    const { data } = await API.post(`/admin/expenses/${id}/action`, { action });
+    return data.data;
+  },
+  async settlements(params = {}) {
+    const { data } = await API.get("/admin/settlements", { params });
+    return data.data;
+  },
+  async settlementAction(id, action) {
+    const { data } = await API.post(`/admin/settlements/${id}/action`, { action });
+    return data.data;
+  },
+  async retryAllSettlements() {
+    const { data } = await API.post("/admin/settlements/retry-all");
+    return data.data;
+  },
+  async reports(params = {}) {
+    const { data } = await API.get("/admin/reports", { params });
+    return data.data;
+  },
+  async reportAction(id, action, note) {
+    const { data } = await API.post(`/admin/reports/${id}/action`, { action, note });
+    return data.data;
+  },
+  async batchResolveReports() {
+    const { data } = await API.post("/admin/reports/batch-resolve");
+    return data.data;
+  },
+  async supportTickets(params = {}) {
+    const { data } = await API.get("/admin/support", { params });
+    return data.data;
+  },
+  async supportAction(id, action, note) {
+    const { data } = await API.post(`/admin/support/${id}/action`, { action, note });
+    return data.data;
+  },
+  async categories(params = {}) {
+    const { data } = await API.get("/admin/categories", { params });
+    return data.data;
+  },
+  async categoryAction(id, action, payload = {}) {
+    const { data } = await API.post(id ? `/admin/categories/${id}/action` : "/admin/categories", { action, ...payload });
+    return data.data;
+  },
+  async groupAction(id, action) {
+    const { data } = await API.post(`/admin/groups/${id}/action`, { action });
+    return data.data;
+  },
+  async userLog(id) {
+    const { data } = await API.get(`/admin/users/${id}/log`);
+    return data.data;
+  },
+  async userAction(id, action) {
+    const { data } = await API.post(`/admin/users/${id}/action`, { action });
+    return data.data;
+  },
+  async auditLogs(params = {}) {
+    const { data } = await API.get("/admin/audit-logs", { params });
+    return data.data;
+  },
+  async settings() {
+    const { data } = await API.get("/admin/settings");
+    return data.data;
+  },
+  async saveSettings(payload = {}) {
+    const { data } = await API.post("/admin/settings", payload);
+    return data.data;
+  },
+  async analytics(range = "30d") {
+    const { data } = await API.get("/admin/analytics", { params: { range } });
+    return data.data;
+  },
+  async velocity(range = "24h") {
+    const { data } = await API.get("/admin/velocity", { params: { range } });
+    return data.data;
+  },
+  async dagSweep() {
+    const { data } = await API.post("/admin/dag-sweep");
+    return data.data;
+  },
+  async flushCache() {
+    const { data } = await API.post("/admin/flush-cache");
     return data.data;
   },
 };

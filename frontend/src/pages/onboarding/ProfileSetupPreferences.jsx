@@ -36,8 +36,8 @@ export default function ProfileSetupPreferences() {
       const stored = JSON.parse(localStorage.getItem("tabsy_user") || "null");
       const updated = await userService.completeOnboarding({
         useCases: draft.useCases || [],
-        avatarEmoji: draft.avatarEmoji || "🥑",
-        avatarUrl: draft.avatarImage ? undefined : draft.avatarUrl || undefined,
+        avatarEmoji: draft.avatarEmoji || null,
+        avatarUrl: draft.avatarUrl || undefined,
         displayName: draft.displayName || stored?.name,
         handle: draft.handle || stored?.handle,
         currency: draft.currency || stored?.currency || "INR",

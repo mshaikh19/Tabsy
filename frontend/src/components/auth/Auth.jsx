@@ -88,8 +88,8 @@ export default function Auth({ initialMode = "signup" }) {
     setError("");
     setSubmitting(true);
     try {
-      await login(loginEmail, loginPassword);
-      navigate("/dashboard");
+      const logged = await login(loginEmail, loginPassword);
+      navigate(logged?.role === "admin" ? "/admin" : "/dashboard");
     } catch (err) {
       setError(describeAuthError(err, "login"));
     } finally {

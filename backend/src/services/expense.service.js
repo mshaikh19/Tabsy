@@ -265,6 +265,8 @@ const updateExpense = async (userId, expenseId, data) => {
   if (data.notes !== undefined) expense.notes = data.notes;
   if (data.expenseDate !== undefined) expense.expenseDate = new Date(data.expenseDate);
   if (data.receiptUrl !== undefined) expense.receipt.url = data.receiptUrl;
+  if (data.receiptFilename !== undefined) expense.receipt.filename = data.receiptFilename;
+  if (data.receiptHash !== undefined) expense.receipt.hash = data.receiptHash;
 
   const splitMode = data.splitMode || expense.splitMode;
   const participants = data.participants || expense.participants;

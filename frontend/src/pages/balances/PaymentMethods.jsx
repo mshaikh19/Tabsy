@@ -1,72 +1,53 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
+import { useAuth } from "../../context/AuthContext";
+import { paymentMethodService } from "../../services";
+import { loadBalanceSnapshot } from "./balanceData";
+import { biometricAvailable, enrollBiometric, setBiometricEnabled } from "../../utils/biometric";
 
 const RUPEE = "₹";
-const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const inr0 = (n) => RUPEE + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-
-const KPIS = [
-  {
-    label: "Default Outgoing",
-    title: "UPI / GPay",
-    icon: "contactless",
-    iconCls: "bg-surface-container-low text-on-surface",
-    chip: "Instant • 0% Fee",
-    value: inr(28220),
-    chipCls: "bg-primary-fixed text-on-primary-fixed",
-    valueCls: "text-primary",
-  },
-  {
-    label: "Default Receiving",
-    title: "HDFC Savings ••••4019",
-    icon: "account_balance",
-    iconCls: "bg-secondary-fixed text-on-secondary-fixed",
-    note: "NPCI Direct AA Routing",
-    noteIcon: "sync_saved_locally",
-  },
-  {
-    label: "Linked Settlement Mesh",
-    title: "4 Accounts",
-    icon: "hub",
-    iconCls: "bg-surface-container-high text-primary",
-    avatars: [
-      { label: "UP", name: "UPI / GPay", cls: "bg-surface-container-highest text-on-surface" },
-      { label: "HD", name: "HDFC Savings", cls: "bg-secondary-fixed text-on-secondary-fixed" },
-      { label: "PP", name: "PhonePe", cls: "bg-surface-container-low text-secondary" },
-      { label: "VS", name: "Visa Debit", cls: "bg-tertiary-fixed text-tertiary" },
-    ],
-    note: "All synced healthy",
-  },
-  {
-    label: "Security & Vault",
-    title: "Bank-Grade AES",
-    icon: "lock",
-    dark: true,
-    note: "AES-256 Tokenized",
-    badge: "DICGC ₹5 L",
-  },
-];
+const inr = (n) => RUPEE + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const inr0 = (n) => RUPEE + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
 const FILTERS = [
-  { id: "all", label: "All Rails (4)" },
-  { id: "instant", label: "Instant Direct (2)" },
-  { id: "bank", label: "Traditional Bank (1)" },
-  { id: "backup", label: "Backup Cards (1)" },
+  { id: "all", label: "All Methods" },
+  { id: "instant", label: "Instant" },
+  { id: "bank", label: "Bank" },
+  { id: "backup", label: "Backup Cards" },
 ];
 
 const BASE_RULES = [
-  { icon: "apartment", title: "Roommate & Rent Splits", meta: "Route automatically to HDFC Savings ••••4019", tag: "FIXED" },
-  { icon: "local_cafe", title: `Casual Food & Coffee <${inr0(2490)}`, meta: "Retain in UPI balance for micro-settling", tag: "INSTANT" },
+  { icon: "apartment", title: "Rent & Roommates", meta: "Always send to your bank account", tag: "ALWAYS" },
+  { icon: "local_cafe", title: `Food & Coffee under ${inr0(2490)}`, meta: "Keep small amounts in UPI to pay instantly", tag: "INSTANT" },
 ];
 
 const LINK_OPTIONS = [
-  { icon: "account_balance", title: "Instant Bank (Account Aggregator)", meta: "Connect HDFC, ICICI, SBI & 10,000+ banks" },
-  { icon: "contactless", title: "UPI Intent / GPay", meta: "Fast biometric 1-tap splits" },
+  { icon: "account_balance", title: "Bank Account", meta: "Connect HDFC, ICICI, SBI & 10,000+ banks" },
+  { icon: "contactless", title: "UPI / GPay", meta: "Fast 1-tap payments" },
   { icon: "credit_card", title: "Debit or Credit Card", meta: "Visa, Mastercard, Amex with 3D Secure" },
 ];
+
+const TYPE_META = {
+  upi: { icon: "contactless", cls: "bg-surface-container-low text-on-surface" },
+  bank: { icon: "account_balance", cls: "bg-secondary-fixed text-on-secondary-fixed" },
+  card: { icon: "credit_card", cls: "bg-tertiary-fixed text-on-tertiary-fixed" },
+  wallet: { icon: "qr_code_2", cls: "bg-surface-container-high text-secondary" },
+};
+
+function initialsOf(name = "") {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0] || "")
+      .join("")
+      .toUpperCase() || "?"
+  );
+}
 
 function Toggle({ on, onChange, label }) {
   return (
@@ -113,10 +94,13 @@ function RailHeader({ icon, iconCls, title, badge, badgeCls, subtitle }) {
 }
 
 export default function PaymentMethods() {
+  const { user } = useAuth();
+  const userId = String(user?._id || user?.id || "");
+
   const [filter, setFilter] = useState("all");
   const [autoSettle, setAutoSettle] = useState(true);
   const [threshold, setThreshold] = useState(4150);
-  const [biometric, setBiometric] = useState(true);
+  const [biometric, setBiometric] = useState(() => localStorage.getItem("tabsy_biometric_enabled") === "true");
   const [privacy, setPrivacy] = useState(true);
   const [deepLink, setDeepLink] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -125,9 +109,111 @@ export default function PaymentMethods() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
 
+  const [methods, setMethods] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    if (!userId) {
+      setLoading(false);
+      return undefined;
+    }
+    paymentMethodService
+      .list()
+      .then((list) => {
+        if (mounted) setMethods(list || []);
+      })
+      .catch(() => {
+        if (mounted) setMethods([]);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+
+    loadBalanceSnapshot()
+      .then((snapshot) => {
+        if (!mounted) return;
+        const getId = (v) => String(typeof v === "object" ? v?._id || v?.id || "" : v || "");
+        let open = 0;
+        snapshot.settlements.forEach((entry) => {
+          (entry.records || []).forEach((record) => {
+            if (record.status === "paid") return;
+            const fromId = getId(record.fromUser);
+            const toId = getId(record.toUser);
+            if (fromId === userId || toId === userId) open += 1;
+          });
+        });
+        setPendingCount(open);
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+    };
+  }, [userId]);
+
+  const rails = useMemo(() => {
+    const byType = (type) => methods.find((m) => m.type === type);
+    const upi = byType("upi");
+    const bank = byType("bank");
+    const card = byType("card");
+    const wallet = byType("wallet");
+    const defaultMethod = methods.find((m) => m.isDefault) || upi || methods[0];
+    const counts = {
+      all: methods.length,
+      instant: methods.filter((m) => m.type === "upi" || m.type === "wallet").length,
+      bank: methods.filter((m) => m.type === "bank").length,
+      backup: methods.filter((m) => m.type === "card").length,
+    };
+    return { upi, bank, card, wallet, defaultMethod, counts };
+  }, [methods]);
+
   const rules = extraRule
-    ? [...BASE_RULES, { icon: "flight", title: "Travel & Trips", meta: "Route to HDFC Savings ••••4019", tag: "SMART" }]
+    ? [...BASE_RULES, { icon: "flight", title: "Travel & Trips", meta: "Send to your bank account", tag: "SMART" }]
     : BASE_RULES;
+
+  const KPIS = [
+    {
+      label: "Default Sending",
+      title: rails.defaultMethod ? rails.defaultMethod.label : "No default set",
+      icon: rails.defaultMethod ? TYPE_META[rails.defaultMethod.type].icon : "contactless",
+      iconCls: "bg-surface-container-low text-on-surface",
+      chip: "Instant • 0% Fee",
+      value: inr(0),
+      chipCls: "bg-primary-fixed text-on-primary-fixed",
+      valueCls: "text-primary",
+    },
+    {
+      label: "Default Receiving",
+      title: rails.bank ? rails.bank.label : "No bank linked",
+      icon: "account_balance",
+      iconCls: "bg-secondary-fixed text-on-secondary-fixed",
+      note: rails.bank ? rails.bank.detail || "Bank account linked" : "Link a bank to receive money",
+      noteIcon: "sync_saved_locally",
+    },
+    {
+      label: "Linked Methods",
+      title: `${rails.counts.all} Account${rails.counts.all === 1 ? "" : "s"}`,
+      icon: "hub",
+      iconCls: "bg-surface-container-high text-primary",
+      avatars: methods.slice(0, 4).map((m) => ({
+        label: initialsOf(m.label),
+        name: m.label,
+        cls: TYPE_META[m.type].cls,
+      })),
+      note: rails.counts.all ? "All synced healthy" : "No methods linked yet",
+    },
+    {
+      label: "Security",
+      title: "Bank-Grade AES",
+      icon: "lock",
+      dark: true,
+      note: "AES-256 Tokenized",
+      badge: "DICGC ₹5 L",
+    },
+  ];
 
   function refreshBalance() {
     if (refreshing) return;
@@ -138,6 +224,27 @@ export default function PaymentMethods() {
   function makeVisaDefault() {
     setVisaDefault(true);
     setTimeout(() => setVisaDefault(false), 2400);
+  }
+
+  async function toggleBiometric(next) {
+    if (!next) {
+      setBiometric(false);
+      setBiometricEnabled(false);
+      return;
+    }
+    if (!(await biometricAvailable())) {
+      setBiometric(false);
+      setError("Biometric isn't available on this device. A device PIN or password will be used instead.");
+      return;
+    }
+    try {
+      await enrollBiometric(user);
+      setBiometric(true);
+      setError("");
+    } catch {
+      setBiometric(false);
+      setError("Could not set up biometric. Please try again.");
+    }
   }
 
   return (
@@ -160,15 +267,15 @@ export default function PaymentMethods() {
                   <span className="material-symbols-outlined text-[13px]">credit_card</span>
                   Payment Methods
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps font-bold uppercase">4 Rails Active</span>
+                <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps font-bold uppercase">{rails.counts.all} Active</span>
                 <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-caps text-label-caps font-semibold flex items-center gap-1">
                   <span className="material-symbols-outlined text-[13px]">verified_user</span>
                   256-bit encrypted
                 </span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Connected Rails, Auto-Settle &amp; Routing Rules</h1>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Payment Methods &amp; Auto-Settle</h1>
               <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                Manage the UPI, bank, and card rails Tabsy uses to settle — plus the rules that keep small tabs from piling up.
+                Manage how Tabsy sends and receives money, and the rules that settle small tabs automatically.
               </p>
             </div>
 
@@ -179,11 +286,12 @@ export default function PaymentMethods() {
                 const cls = `px-3.5 py-2 rounded-xl font-title-md text-xs flex items-center gap-1.5 whitespace-nowrap transition-all ${
                   active ? "bg-matcha-100 text-matcha-800 font-bold shadow-sm" : "text-on-surface-variant hover:bg-surface-container font-semibold"
                 }`;
+                const badgeValue = t.id === "pending" ? pendingCount : t.badge;
                 const inner = (
                   <>
                     <span className="material-symbols-outlined text-base" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>{t.icon}</span>
                     <span>{t.label}</span>
-                    {t.badge && <span className="bg-peach-100 text-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded-full">{t.badge}</span>}
+                    {badgeValue ? <span className="bg-peach-100 text-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded-full">{badgeValue}</span> : null}
                   </>
                 );
                 return t.to ? (
@@ -196,6 +304,11 @@ export default function PaymentMethods() {
           </div>
 
           {/* KPI strip */}
+          {error && (
+            <div role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 text-red-700 text-sm px-4 py-3">
+              {error}
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
             {KPIS.map((k) => (
               <div
@@ -245,8 +358,11 @@ export default function PaymentMethods() {
                                   {a.label}
                                 </span>
                               ))}
+                              {k.avatars.length === 0 && (
+                                <span className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold font-label-caps ring-2 ring-white bg-surface-container text-on-surface-variant">0</span>
+                              )}
                             </div>
-                            <span className="font-label-caps text-[11px] font-bold text-on-surface-variant shrink-0">4 / 4</span>
+                            <span className="font-label-caps text-[11px] font-bold text-on-surface-variant shrink-0">{rails.counts.all} / {rails.counts.all}</span>
                           </div>
                           <div className="flex items-center gap-1.5 text-on-surface-variant">
                             <span className="w-1.5 h-1.5 rounded-full bg-matcha-600 shrink-0" />
@@ -276,9 +392,9 @@ export default function PaymentMethods() {
               <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
                 <div className="min-w-0">
                   <h2 className="text-base font-bold text-on-surface">Connected Payment Methods</h2>
-                  <p className="text-xs text-on-surface-variant">Manage default sending channels, micro-settle routes, and backup cards.</p>
+                  <p className="text-xs text-on-surface-variant">Manage your sending accounts, receiving bank, and backup cards.</p>
                 </div>
-                <span className="px-2.5 py-1 bg-surface-container rounded-full font-label-caps text-[11px] text-on-surface-variant font-bold shrink-0">4 RAILS ACTIVE</span>
+                <span className="px-2.5 py-1 bg-surface-container rounded-full font-label-caps text-[11px] text-on-surface-variant font-bold shrink-0">{rails.counts.all} ACTIVE</span>
               </div>
 
               {/* Filter pills */}
@@ -294,142 +410,152 @@ export default function PaymentMethods() {
                         active ? "bg-primary text-on-primary font-bold shadow-sm" : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-medium"
                       }`}
                     >
-                      {f.label}
+                      {f.label} ({rails.counts[f.id]})
                     </button>
                   );
                 })}
               </div>
 
-              {/* Default UPI rail */}
-              {filter !== "bank" && filter !== "backup" && (
-                <RailCard>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
-                    <div className="min-w-0 flex-1">
+              {loading ? (
+                <p className="text-sm text-on-surface-variant px-1 py-2">Loading your payment methods...</p>
+              ) : (
+                <>
+                  {/* Default UPI rail */}
+                  {rails.upi && filter !== "bank" && filter !== "backup" && (
+                    <RailCard>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
+                        <div className="min-w-0 flex-1">
+                          <RailHeader
+                            icon="payments"
+                            iconCls="bg-surface text-on-surface"
+                            title={rails.upi ? rails.upi.label : "UPI / GPay"}
+                            badge="DEFAULT 1-TAP"
+                            badgeCls="bg-primary text-on-primary"
+                            subtitle={rails.upi ? rails.upi.detail || "Fast splits via your UPI balance" : "Link a UPI account to send money"}
+                          />
+                        </div>
+                        <div className="text-left sm:text-right shrink-0">
+                          <div className="text-xl font-extrabold text-primary font-mono leading-tight">{inr(0)}</div>
+                          <div className="font-label-caps text-[11px] text-on-surface-variant">AVAILABLE BALANCE</div>
+                        </div>
+                      </div>
+                      <div className="bg-surface-container-low/60 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-on-primary-container">
+                            <span className="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+                            Instant 0% Fee
+                          </span>
+                          <span className="w-1 h-1 rounded-full bg-outline-variant" />
+                          <span className="text-xs text-on-surface-variant">Settles in &lt;1.2 seconds</span>
+                        </div>
+                        <div className="flex items-center gap-1 ml-auto">
+                          <button
+                            type="button"
+                            onClick={refreshBalance}
+                            className="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs text-on-surface font-semibold transition-colors flex items-center gap-1"
+                          >
+                            <span className={`material-symbols-outlined text-[16px] ${refreshing ? "animate-spin" : ""}`}>refresh</span>
+                            <span>Refresh</span>
+                          </button>
+                          <button type="button" className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors" title="Settings">
+                            <span className="material-symbols-outlined text-[18px]">more_vert</span>
+                          </button>
+                        </div>
+                      </div>
+                    </RailCard>
+                  )}
+
+                  {/* Bank rail */}
+                  {rails.bank && filter !== "instant" && filter !== "backup" && (
+                    <RailCard>
                       <RailHeader
-                        icon="payments"
-                        iconCls="bg-surface text-on-surface"
-                        title="UPI / GPay"
-                        badge="DEFAULT 1-TAP"
-                        badgeCls="bg-primary text-on-primary"
-                        subtitle="Fast splits via your UPI balance and linked bank"
+                        icon="account_balance"
+                        iconCls="bg-secondary-fixed text-on-secondary-fixed"
+                        title={rails.bank ? rails.bank.label : "Bank Account"}
+                        badge="PRIMARY RECEIVING"
+                        badgeCls="bg-secondary text-on-secondary"
+                        subtitle={rails.bank ? rails.bank.detail || "Linked bank account" : "Link a bank account to receive money"}
                       />
-                    </div>
-                    <div className="text-left sm:text-right shrink-0">
-                      <div className="text-xl font-extrabold text-primary font-mono leading-tight">{inr(28220)}</div>
-                      <div className="font-label-caps text-[11px] text-on-surface-variant">AVAILABLE BALANCE</div>
-                    </div>
-                  </div>
-                  <div className="bg-surface-container-low/60 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-on-primary-container">
-                        <span className="material-symbols-outlined text-primary text-[16px]">check_circle</span>
-                        Instant 0% Network Fee
-                      </span>
-                      <span className="w-1 h-1 rounded-full bg-outline-variant" />
-                      <span className="text-xs text-on-surface-variant">Settles in &lt;1.2 seconds</span>
-                    </div>
-                    <div className="flex items-center gap-1 ml-auto">
-                      <button
-                        type="button"
-                        onClick={refreshBalance}
-                        className="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs text-on-surface font-semibold transition-colors flex items-center gap-1"
-                      >
-                        <span className={`material-symbols-outlined text-[16px] ${refreshing ? "animate-spin" : ""}`}>refresh</span>
-                        <span>Refresh</span>
-                      </button>
-                      <button type="button" className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors" title="Settings">
-                        <span className="material-symbols-outlined text-[18px]">more_vert</span>
-                      </button>
-                    </div>
-                  </div>
-                </RailCard>
-              )}
+                      <div className="flex items-center gap-2 flex-wrap pb-3">
+                        <span className="inline-flex items-center gap-1 bg-surface-container-high px-2.5 py-1 rounded-full font-label-caps text-[11px] text-primary font-bold">
+                          <span className="material-symbols-outlined text-[16px]">verified</span> Verified
+                        </span>
+                        <span className="inline-flex items-center gap-1 bg-surface-container px-2.5 py-1 rounded-full font-label-caps text-[11px] text-on-surface-variant font-bold">
+                          <span className="material-symbols-outlined text-[16px]">account_balance</span> Account linked
+                        </span>
+                      </div>
+                      <div className="bg-surface-container-low rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="material-symbols-outlined text-secondary text-[18px]">home</span>
+                          <span className="text-xs text-on-surface font-medium break-words">Used for: Rent &amp; group outings above {inr0(8300)}</span>
+                        </div>
+                        <button type="button" className="text-xs text-primary font-bold hover:underline shrink-0">Change</button>
+                      </div>
+                    </RailCard>
+                  )}
 
-              {/* Bank rail */}
-              {filter !== "instant" && filter !== "backup" && (
-                <RailCard>
-                  <RailHeader
-                    icon="account_balance"
-                    iconCls="bg-secondary-fixed text-on-secondary-fixed"
-                    title="HDFC Savings"
-                    badge="PRIMARY RECEIVING"
-                    badgeCls="bg-secondary text-on-secondary"
-                    subtitle={`Account ••••4019  |  IFSC HDFC0000421`}
-                  />
-                  <div className="flex items-center gap-2 flex-wrap pb-3">
-                    <span className="inline-flex items-center gap-1 bg-surface-container-high px-2.5 py-1 rounded-full font-label-caps text-[11px] text-primary font-bold">
-                      <span className="material-symbols-outlined text-[16px]">verified</span> NPCI Verified
-                    </span>
-                    <span className="inline-flex items-center gap-1 bg-surface-container px-2.5 py-1 rounded-full font-label-caps text-[11px] text-on-surface-variant font-bold">
-                      <span className="material-symbols-outlined text-[16px]">account_balance</span> Account Aggregator linked
-                    </span>
-                  </div>
-                  <div className="bg-surface-container-low rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="material-symbols-outlined text-secondary text-[18px]">home</span>
-                      <span className="text-xs text-on-surface font-medium break-words">Assigned to: Monthly Rent &amp; Group Outings &gt;{inr0(8300)}</span>
-                    </div>
-                    <button type="button" className="text-xs text-primary font-bold hover:underline shrink-0">Change Routing</button>
-                  </div>
-                </RailCard>
-              )}
+                  {/* P2P deep-link rail */}
+                  {rails.wallet && filter !== "bank" && filter !== "backup" && (
+                    <RailCard>
+                      <div className="flex items-start justify-between gap-3">
+                        <RailHeader
+                          icon="qr_code_2"
+                          iconCls="bg-surface-container-high text-secondary"
+                          title={rails.wallet ? rails.wallet.label : "Peer Sync"}
+                          badge="LINKED"
+                          badgeCls="bg-surface-container text-on-surface-variant"
+                          subtitle={rails.wallet ? rails.wallet.detail || user?.handle || user?.email || "" : "Link a wallet for peer requests"}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setQrOpen(true)}
+                          className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs text-on-surface font-semibold flex items-center gap-1 transition-colors shrink-0"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">qr_code</span>
+                          <span>QR Code</span>
+                        </button>
+                      </div>
+                      <div className="mt-3 pt-3 flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Toggle on={deepLink} onChange={setDeepLink} label="Allow payments from non-Tabsy friends" />
+                          <span className="material-symbols-outlined text-primary-container text-[18px]">bolt</span>
+                          <span className="text-xs text-on-surface-variant break-words">Allow payments from non-Tabsy friends</span>
+                        </div>
+                        <button type="button" className="text-xs text-on-surface-variant hover:text-error transition-colors shrink-0">Unlink</button>
+                      </div>
+                    </RailCard>
+                  )}
 
-              {/* P2P deep-link rail */}
-              {filter !== "bank" && filter !== "backup" && (
-                <RailCard>
-                  <div className="flex items-start justify-between gap-3">
-                    <RailHeader
-                      icon="qr_code_2"
-                      iconCls="bg-surface-container-high text-secondary"
-                      title="PhonePe Peer Sync"
-                      badge="LINKED"
-                      badgeCls="bg-surface-container text-on-surface-variant"
-                      subtitle="@arjun-sharma-92"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setQrOpen(true)}
-                      className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs text-on-surface font-semibold flex items-center gap-1 transition-colors shrink-0"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">qr_code</span>
-                      <span>QR Pass</span>
-                    </button>
-                  </div>
-                  <div className="mt-3 pt-3 flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Toggle on={deepLink} onChange={setDeepLink} label="Deep-link enabled for non-Tabsy peer requests" />
-                      <span className="material-symbols-outlined text-primary-container text-[18px]">bolt</span>
-                      <span className="text-xs text-on-surface-variant break-words">Deep-link enabled for non-Tabsy peer requests</span>
-                    </div>
-                    <button type="button" className="text-xs text-on-surface-variant hover:text-error transition-colors shrink-0">Unlink</button>
-                  </div>
-                </RailCard>
-              )}
+                  {/* Backup card rail */}
+                  {rails.card && filter !== "instant" && filter !== "bank" && (
+                    <RailCard>
+                      <RailHeader
+                        icon="credit_card"
+                        iconCls="bg-tertiary-fixed text-on-tertiary-fixed"
+                        title={rails.card ? rails.card.label : "Backup Card"}
+                        badge="BACKUP"
+                        badgeCls="bg-surface-container text-on-surface-variant"
+                        subtitle={rails.card ? rails.card.detail || "Verified card" : "Link a card for when UPI is low"}
+                      />
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs text-on-surface-variant">Use this card when your UPI balance is low.</span>
+                        <button
+                          type="button"
+                          onClick={makeVisaDefault}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                            visaDefault ? "bg-primary-fixed text-on-primary-fixed" : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                          }`}
+                        >
+                          {visaDefault ? "Default Selected" : "Make Default"}
+                        </button>
+                      </div>
+                    </RailCard>
+                  )}
 
-              {/* Backup card rail */}
-              {filter !== "instant" && filter !== "bank" && (
-                <RailCard>
-                  <RailHeader
-                    icon="credit_card"
-                    iconCls="bg-tertiary-fixed text-on-tertiary-fixed"
-                    title="Visa Debit ••••8812"
-                    badge="BACKUP"
-                    badgeCls="bg-surface-container text-on-surface-variant"
-                    subtitle="Exp 09/27 • Verified by Visa 3D Secure"
-                  />
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="text-xs text-on-surface-variant">Card-to-card settlements when UPI is depleted.</span>
-                    <button
-                      type="button"
-                      onClick={makeVisaDefault}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
-                        visaDefault ? "bg-primary-fixed text-on-primary-fixed" : "bg-surface-container hover:bg-surface-container-high text-on-surface"
-                      }`}
-                    >
-                      {visaDefault ? "Default Selected" : "Make Default"}
-                    </button>
-                  </div>
-                </RailCard>
+                  {rails.counts.all === 0 && filter === "all" && (
+                    <p className="text-xs text-on-surface-variant px-1">No payment methods connected yet. Tap “Add Payment Method” below to add your first one.</p>
+                  )}
+                </>
               )}
 
               {/* Add rail CTA */}
@@ -438,15 +564,15 @@ export default function PaymentMethods() {
                   <span className="material-symbols-outlined text-[22px]">add</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-on-surface truncate">Link New Bank Account or Card</h4>
-                  <p className="text-xs text-on-surface-variant truncate">Account Aggregator, UPI, or RuPay / Visa Debit</p>
+                  <h4 className="text-sm font-bold text-on-surface truncate">Add New Bank Account or Card</h4>
+                  <p className="text-xs text-on-surface-variant truncate">Bank account, UPI, or debit card</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setLinkOpen(true)}
                   className="flex items-center gap-1.5 bg-primary text-on-primary hover:bg-primary-container px-3.5 py-2 rounded-xl font-bold text-xs shadow-sm transition-all shrink-0 whitespace-nowrap"
                 >
-                  <span>Connect Rail</span>
+                  <span>Add Payment Method</span>
                   <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </button>
               </div>
@@ -457,9 +583,9 @@ export default function PaymentMethods() {
                   <span className="material-symbols-outlined text-[20px]">shield</span>
                 </div>
                 <div className="min-w-0">
-                  <span className="text-sm text-on-surface font-bold block">End-to-End Vaulted Credentials</span>
+                  <span className="text-sm text-on-surface font-bold block">Your Credentials Are Vaulted</span>
                   <span className="text-xs text-on-surface-variant break-words">
-                    Tabsy never stores your raw card numbers or bank credentials. All rails execute via AES-256 tokens directly with regulated banks and NPCI.
+                    Tabsy never stores your raw card numbers or bank logins. All payments run through AES-256 tokens with regulated banks.
                   </span>
                 </div>
               </div>
@@ -472,20 +598,20 @@ export default function PaymentMethods() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="w-3 h-3 rounded-full bg-primary-container shrink-0" />
-                    <h2 className="text-base font-bold text-on-surface break-words">Auto-Settle Engine</h2>
+                    <h2 className="text-base font-bold text-on-surface break-words">Auto-Settle</h2>
                   </div>
                   <span className={`font-label-caps text-[11px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${autoSettle ? "bg-primary-fixed text-on-primary-fixed" : "bg-surface-container text-on-surface-variant"}`}>
                     {autoSettle ? "ACTIVE" : "PAUSED"}
                   </span>
                 </div>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
-                  Automate micro-settlements without manual approval so tabs never pile up or spark awkward reminders.
+                  Settle small tabs automatically so they don&apos;t pile up or need awkward reminders.
                 </p>
 
                 <div className="bg-surface-container-low rounded-2xl p-4 flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <span className="text-sm font-bold text-on-surface block">Auto-settle small tabs</span>
-                    <span className="text-xs text-on-surface-variant mt-0.5 block break-words">Chai, snacks, shared autos under threshold settle automatically.</span>
+                    <span className="text-xs text-on-surface-variant mt-0.5 block break-words">Chai, snacks, and shared autos under the limit settle automatically.</span>
                   </div>
                   <Toggle on={autoSettle} onChange={setAutoSettle} label="Auto-settle small tabs" />
                 </div>
@@ -518,16 +644,18 @@ export default function PaymentMethods() {
                       <span className="material-symbols-outlined text-primary text-[18px]">fingerprint</span>
                       <span className="text-sm font-bold text-on-surface">Biometric Step-Up</span>
                     </div>
-                    <span className="text-xs text-on-surface-variant mt-0.5 block break-words">Require FaceID or fingerprint for single payments exceeding {inr0(8300)}.</span>
+                    <span className="text-xs text-on-surface-variant mt-0.5 block break-words">
+                      Ask for Face ID, Touch ID, or Windows Hello PIN for payments above {inr0(8300)}. On devices without biometrics, a device PIN or password is used.
+                    </span>
                   </div>
-                  <Toggle on={biometric} onChange={setBiometric} label="Biometric step-up" />
+                  <Toggle on={biometric} onChange={toggleBiometric} label="Biometric step-up" />
                 </div>
               </div>
 
               {/* Smart Payout Rules */}
               <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-on-surface">Smart Payout Rules</h3>
+                  <h3 className="text-base font-bold text-on-surface">Automatic Payment Rules</h3>
                   <span className="material-symbols-outlined text-outline text-[20px]">tune</span>
                 </div>
                 <div className="flex flex-col gap-2">
@@ -553,40 +681,30 @@ export default function PaymentMethods() {
                     className="w-full py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-xs text-on-surface font-bold transition-colors flex items-center justify-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[18px]">add_circle</span>
-                    <span>+ Add Custom Payout Rule</span>
+                    <span>+ Add Custom Rule</span>
                   </button>
                 )}
               </div>
 
               {/* Privacy */}
               <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-2.5">
-                <h3 className="text-base font-bold text-on-surface">Privacy &amp; Social Discretion</h3>
+                <h3 className="text-base font-bold text-on-surface">Privacy</h3>
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <span className="text-sm font-bold text-on-surface block">Hide account specifics from peers</span>
-                    <span className="text-xs text-on-surface-variant mt-0.5 block break-words">Friends see only your verified green badge — never bank names, IFSCs, or account tails.</span>
+                    <span className="text-sm font-bold text-on-surface block">Hide account details from friends</span>
+                    <span className="text-xs text-on-surface-variant mt-0.5 block break-words">Friends see only your verified badge — never bank names or account numbers.</span>
                   </div>
-                  <Toggle on={privacy} onChange={setPrivacy} label="Hide account specifics from peers" />
+                  <Toggle on={privacy} onChange={setPrivacy} label="Hide account details from friends" />
                 </div>
                 <div className="pt-3 flex items-center gap-2 flex-wrap">
                   <span className="px-2.5 py-1 rounded-full bg-primary-fixed font-label-caps text-[11px] text-on-primary-fixed font-bold flex items-center gap-1">
                     <span className="material-symbols-outlined text-[14px]">verified</span>
-                    VERIFIED SETTLER
+                    VERIFIED USER
                   </span>
-                  <span className="text-xs text-on-surface-variant">Displayed on your public profile</span>
+                  <span className="text-xs text-on-surface-variant">Shown on your public profile</span>
                 </div>
               </div>
 
-              {/* DICGC badge */}
-              <div className="p-4 rounded-2xl bg-surface-container-low flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-surface-container-lowest flex items-center justify-center text-primary shrink-0 shadow-sm font-label-caps font-black text-[13px]">
-                  DICGC
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs font-bold text-on-surface block">Insured Partner Banks (DICGC)</span>
-                  <span className="text-xs text-on-surface-variant break-words">Balances held at partner banks are insured up to ₹5,00,000 per depositor per bank.</span>
-                </div>
-              </div>
             </aside>
           </div>
         </div>
@@ -597,15 +715,29 @@ export default function PaymentMethods() {
         <div className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setLinkOpen(false)}>
           <div className="bg-surface-container-lowest rounded-3xl max-w-md w-full p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between pb-4 border-b border-surface-container">
-              <h3 className="text-base font-bold text-on-surface">Connect Payment Rail</h3>
+              <h3 className="text-base font-bold text-on-surface">Connect Payment Method</h3>
               <button type="button" className="p-1 rounded-full hover:bg-surface-container text-on-surface-variant" onClick={() => setLinkOpen(false)} aria-label="Close">
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
-            <p className="text-xs text-on-surface-variant mt-3">Link securely with AES-256 encryption. Tabsy never sees your login credentials.</p>
+            <p className="text-xs text-on-surface-variant mt-3">Link securely with AES-256 encryption. Tabsy never sees your login details.</p>
             <div className="flex flex-col gap-2.5 mt-4">
               {LINK_OPTIONS.map((o) => (
-                <button key={o.title} type="button" className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-all text-left">
+                <button
+                  key={o.title}
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const type = o.icon === "account_balance" ? "bank" : o.icon === "contactless" ? "upi" : "card";
+                      const created = await paymentMethodService.create({ type, label: o.title, detail: o.meta, isDefault: methods.length === 0 });
+                      setMethods((prev) => [...prev, created]);
+                      setLinkOpen(false);
+                    } catch {
+                      setLinkOpen(false);
+                    }
+                  }}
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-all text-left"
+                >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center text-primary font-bold shrink-0">
                       <span className="material-symbols-outlined text-[20px]">{o.icon}</span>
@@ -638,8 +770,8 @@ export default function PaymentMethods() {
             <div className="w-16 h-16 rounded-2xl bg-secondary-fixed text-on-secondary-fixed mx-auto flex items-center justify-center mb-3">
               <span className="material-symbols-outlined text-[34px]">qr_code_2</span>
             </div>
-            <h3 className="text-base font-bold text-on-surface">Arjun Sharma&apos;s UPI QR</h3>
-            <p className="text-xs text-on-surface-variant mt-1">arjun@okhdfcbank • Ready to scan for settlement</p>
+            <h3 className="text-base font-bold text-on-surface">{user?.name || "Your"}&apos;s QR Code</h3>
+            <p className="text-xs text-on-surface-variant mt-1">{user?.handle || user?.email || "Ready to scan for payment"}</p>
             <div className="mt-4 p-4 bg-surface-container-low rounded-2xl inline-flex items-center justify-center mx-auto">
               <div className="w-44 h-44 bg-surface-container-lowest rounded-xl flex items-center justify-center border-2 border-dashed border-outline-variant">
                 <span className="material-symbols-outlined text-[96px] text-on-surface">qr_code</span>

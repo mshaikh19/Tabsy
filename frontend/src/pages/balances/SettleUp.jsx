@@ -105,6 +105,12 @@ export default function SettleUp() {
       showToast("The recorded payment cannot exceed the outstanding balance.");
       return;
     }
+    const { stepUpIfNeeded } = await import("../../utils/biometric");
+    const passed = await stepUpIfNeeded(amountMinor);
+    if (!passed) {
+      showToast("Biometric verification failed. Payment not recorded.");
+      return;
+    }
     setIsSaving(true);
     try {
       await groupService.settle(recipient.groupId, {

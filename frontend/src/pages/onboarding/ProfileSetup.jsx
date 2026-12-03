@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { setStoredUser } from "../../services/api";
 import { userService } from "../../services";
-import { avatarUrl } from "../../utils/avatar";
 
 const AVATARS = [
   "https://api.dicebear.com/11.x/glyphs/svg?seed=alpha&backgroundColor=b6e3f4,c0aede,d1d4f9",
@@ -51,16 +50,16 @@ export default function ProfileSetup() {
   };
 
   const handleNext = async () => {
+    const selectedAvatar = avatarImage || avatarEmoji || null;
     const draft = { avatarEmoji, avatarImage, displayName, handle, currency };
     const previousDraft = JSON.parse(localStorage.getItem("tabsyProfileDraft") || "{}");
     Object.assign(draft, previousDraft);
-    draft.avatarEmoji = avatarEmoji;
+    draft.avatarEmoji = avatarImage ? null : "dicebear";
     draft.avatarImage = avatarImage;
     draft.displayName = displayName;
     draft.handle = handle;
     draft.currency = currency;
-    draft.avatarUrl = avatarImage ? null : avatarEmoji;
-    draft.avatarEmoji = avatarImage ? "🥑" : "dicebear";
+    draft.avatarUrl = selectedAvatar;
     localStorage.setItem("tabsyProfileDraft", JSON.stringify(draft));
     const stored = JSON.parse(localStorage.getItem("tabsy_user") || "null");
     if (stored) {
@@ -69,14 +68,15 @@ export default function ProfileSetup() {
           name: displayName || stored.name,
           handle: handle || stored.handle,
           currency: currency || stored.currency,
-          avatarEmoji: avatarImage ? stored.avatarEmoji || "🥑" : "dicebear",
-          avatarUrl: avatarImage ? undefined : avatarEmoji,
+          avatarEmoji: null,
+          avatarUrl: selectedAvatar || stored.avatarUrl || null,
         });
         const merged = { ...stored, ...updated, name: updated.name || stored.name, handle: updated.handle || stored.handle, currency: updated.currency || stored.currency };
         setStoredUser(merged);
         setUser(merged);
       } catch {
-        stored.avatarEmoji = avatarEmoji;
+        stored.avatarUrl = selectedAvatar || stored.avatarUrl || null;
+        stored.avatarEmoji = null;
         if (displayName) stored.name = displayName;
         if (handle) stored.handle = handle;
         if (currency) stored.currency = currency;

@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema(
     },
     avatarEmoji: {
       type: String,
-      default: "🥑",
+      default: null,
       trim: true,
     },
     avatarUrl: {
@@ -93,6 +93,16 @@ const userSchema = new mongoose.Schema(
       analyticsSharing: { type: Boolean, default: false },
     },
     emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+      index: true,
+    },
+    frozen: {
       type: Boolean,
       default: false,
     },

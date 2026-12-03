@@ -63,6 +63,7 @@ const NAV_ROUTES = {
   ],
   categories: ["/categories"],
   quickActions: ["/quick-actions"],
+  report: ["/report-incident"],
 };
 
 const normalizePath = (path) => path.replace(/\/+$/, "") || "/";
@@ -276,6 +277,18 @@ export default function AppLayout({ children }) {
               </div>
             </Link>
             <Link
+              className={getNavItemClass(activeSection === "report")}
+              aria-current={activeSection === "report" ? "page" : undefined}
+              to="/report-incident"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[20px]">
+                  report
+                </span>
+                <span>Report Incident</span>
+              </div>
+            </Link>
+            <Link
               className={getNavItemClass(activeSection === "quickActions")}
               aria-current={activeSection === "quickActions" ? "page" : undefined}
               to="/quick-actions"
@@ -337,10 +350,10 @@ export default function AppLayout({ children }) {
           <div className="p-3 bg-zinc-900/90 rounded-2xl border border-zinc-800/90 flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white font-bold text-[13px] flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
-              {user?.avatarUrl && String(user.avatarUrl).startsWith("http") ? (
+              {user?.avatarUrl ? (
                 <img src={user.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
               ) : (
-                user?.avatarEmoji || getInitials(user?.name)
+                getInitials(user?.name)
               )}
             </div>
               <div className="min-w-0">

@@ -1,4 +1,5 @@
 const groupService = require("../services/group.service");
+const { recordUserAudit } = require("../services/audit.service");
 
 const listGroups = async (req, res, next) => {
   try {
@@ -21,6 +22,7 @@ const getGroup = async (req, res, next) => {
 const createGroup = async (req, res, next) => {
   try {
     const group = await groupService.createGroup(req.user._id, req.body);
+    await recordUserAudit(req, "GROUP_CREATED", { targetType: "Group", targetId: group?._id, targetName: group?.name || "", rationale: "User created a group." });
     res.status(201).json({ status: "success", data: { group } });
   } catch (error) {
     next(error);
@@ -39,6 +41,7 @@ const updateGroup = async (req, res, next) => {
 const deleteGroup = async (req, res, next) => {
   try {
     const result = await groupService.deleteGroup(req.user._id, req.params.id);
+    await recordUserAudit(req, "GROUP_DELETED", { targetType: "Group", targetId: req.params.id, rationale: "User deleted a group." });
     res.status(200).json({ status: "success", message: result.message });
   } catch (error) {
     next(error);
@@ -57,6 +60,7 @@ const listMembers = async (req, res, next) => {
 const addMembers = async (req, res, next) => {
   try {
     const result = await groupService.addMembers(req.user._id, req.params.id, req.body);
+    await recordUserAudit(req, "GROUP_MEMBERS_ADDED", { targetType: "Group", targetId: req.params.id, rationale: "User added members to a group." });
     res.status(200).json({ status: "success", data: result });
   } catch (error) {
     next(error);
@@ -93,6 +97,7 @@ const removeMember = async (req, res, next) => {
 const leaveGroup = async (req, res, next) => {
   try {
     const result = await groupService.leaveGroup(req.user._id, req.params.id);
+    await recordUserAudit(req, "GROUP_LEFT", { targetType: "Group", targetId: req.params.id, rationale: "User left a group." });
     res.status(200).json({ status: "success", message: result.message });
   } catch (error) {
     next(error);
@@ -102,6 +107,7 @@ const leaveGroup = async (req, res, next) => {
 const joinByInvite = async (req, res, next) => {
   try {
     const group = await groupService.joinByInvite(req.user._id, req.body.code);
+    await recordUserAudit(req, "GROUP_JOINED", { targetType: "Group", targetId: group?._id, targetName: group?.name || "", rationale: "User joined a group via invite." });
     res.status(200).json({ status: "success", data: { group } });
   } catch (error) {
     next(error);

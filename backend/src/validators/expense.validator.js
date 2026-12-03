@@ -46,6 +46,8 @@ const updateExpenseSchema = {
     notes: z.string().max(2000).optional(),
     expenseDate: z.string().optional(),
     receiptUrl: z.string().url().optional().nullable(),
+    receiptFilename: z.string().max(255).optional(),
+    receiptHash: z.string().max(128).optional(),
   }),
 };
 

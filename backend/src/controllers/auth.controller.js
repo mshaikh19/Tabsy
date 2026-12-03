@@ -1,5 +1,10 @@
 const authService = require("../services/auth.service");
-const { setRefreshTokenCookie, clearRefreshTokenCookie, generateAccessToken, generateRefreshToken } = require("../utils/token");
+const {
+  setRefreshTokenCookie,
+  clearRefreshTokenCookie,
+  generateAccessToken,
+  generateRefreshToken,
+} = require("../utils/token");
 const User = require("../models/User");
 
 const getFrontendUrl = () =>
@@ -41,9 +46,12 @@ const googleLogin = async (req, res, next) => {
   try {
     const { credential } = req.body;
     if (!credential) {
-      return res.status(400).json({ status: "error", message: "Google credential is required" });
+      return res
+        .status(400)
+        .json({ status: "error", message: "Google credential is required" });
     }
-    const { user, accessToken, refreshToken } = await authService.loginWithGoogle(credential);
+    const { user, accessToken, refreshToken } =
+      await authService.loginWithGoogle(credential);
     setRefreshTokenCookie(res, refreshToken);
 
     res.status(200).json({
@@ -57,7 +65,9 @@ const googleLogin = async (req, res, next) => {
 
 const register = async (req, res, next) => {
   try {
-    const { user, accessToken, refreshToken } = await authService.register(req.body);
+    const { user, accessToken, refreshToken } = await authService.register(
+      req.body,
+    );
     setRefreshTokenCookie(res, refreshToken);
 
     res.status(201).json({
@@ -74,7 +84,9 @@ const register = async (req, res, next) => {
 
 const login = async (req, res, next) => {
   try {
-    const { user, accessToken, refreshToken } = await authService.login(req.body);
+    const { user, accessToken, refreshToken } = await authService.login(
+      req.body,
+    );
     setRefreshTokenCookie(res, refreshToken);
 
     res.status(200).json({
@@ -167,7 +179,11 @@ const deleteMe = async (req, res, next) => {
 const forgotPassword = async (req, res, next) => {
   try {
     const result = await authService.forgotPassword(req.body);
-    res.status(200).json({ status: "success", message: result.message, data: { devToken: result.devToken } });
+    res.status(200).json({
+      status: "success",
+      message: result.message,
+      data: { devToken: result.devToken },
+    });
   } catch (error) {
     next(error);
   }
@@ -185,7 +201,11 @@ const resetPassword = async (req, res, next) => {
 const resendVerification = async (req, res, next) => {
   try {
     const result = await authService.sendEmailVerification(req.user._id);
-    res.status(200).json({ status: "success", message: result.message, data: { devOtp: result.devOtp } });
+    res.status(200).json({
+      status: "success",
+      message: result.message,
+      data: { devOtp: result.devOtp },
+    });
   } catch (error) {
     next(error);
   }
@@ -194,7 +214,11 @@ const resendVerification = async (req, res, next) => {
 const verifyEmail = async (req, res, next) => {
   try {
     const result = await authService.verifyEmail(req.body);
-    res.status(200).json({ status: "success", message: result.message, data: { user: result.user } });
+    res.status(200).json({
+      status: "success",
+      message: result.message,
+      data: { user: result.user },
+    });
   } catch (error) {
     next(error);
   }

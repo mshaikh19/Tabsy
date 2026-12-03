@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import { expenseService, groupService } from "../../services";
+import { fileToReceipt } from "../../utils/receipt";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -66,7 +67,8 @@ export default function EditExpense() {
   const [notify, setNotify] = useState(true);
   const [toast, setToast] = useState(null);
   const [saved, setSaved] = useState(false);
-  const [receiptName, setReceiptName] = useState("lodging-folio-TSW-49281.pdf");
+  const [receipt, setReceipt] = useState(null);
+  const receiptName = receipt?.filename || "";
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -87,6 +89,13 @@ export default function EditExpense() {
         setCategory(record.category || "Other");
         setDate(record.expenseDate ? new Date(record.expenseDate).toISOString().slice(0, 10) : "");
         setNotes(record.notes || "");
+        if (record.receipt?.url) {
+          setReceipt({
+            url: record.receipt.url,
+            filename: record.receipt.filename || "Receipt",
+            hash: record.receipt.hash || "",
+          });
+        }
         if (record.groupId) {
           const groupId = record.groupId._id || record.groupId;
           try {
@@ -179,10 +188,14 @@ export default function EditExpense() {
     setAmounts(amountsFromWeights(weightArr, safeTotal));
   }
 
-  function handleReceiptFile(file) {
+  async function handleReceiptFile(file) {
     if (!file) return;
-    setReceiptName(file.name);
-    showToast("Receipt attached — OCR will re-scan on save");
+    try {
+      setReceipt(await fileToReceipt(file));
+      showToast("Receipt attached — OCR will re-scan on save");
+    } catch (err) {
+      showToast(err?.message || "Could not attach the receipt");
+    }
   }
 
   async function save() {
@@ -202,6 +215,9 @@ export default function EditExpense() {
         ...(payer?.id ? { paidBy: payer.id } : {}),
         notes,
         expenseDate: date ? new Date(`${date}T12:00:00`).toISOString() : undefined,
+        ...(receipt
+          ? { receiptUrl: receipt.url, receiptFilename: receipt.filename, receiptHash: receipt.hash }
+          : {}),
       });
       showToast("Expense updated in group ledger");
       setTimeout(() => {
@@ -442,9 +458,13 @@ export default function EditExpense() {
                     }}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
-                        <span className="material-symbols-outlined text-[20px]">attach_file</span>
-                      </div>
+                      {receipt?.url?.startsWith("data:image") ? (
+                        <img src={receipt.url} alt="Receipt" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+                      ) : (
+                        <div className="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
+                          <span className="material-symbols-outlined text-[20px]">attach_file</span>
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-on-surface truncate">{receiptName || "Attach updated receipt"}</div>
                         <div className="text-[11px] text-outline">Drop or click to replace • JPG, PNG or PDF</div>

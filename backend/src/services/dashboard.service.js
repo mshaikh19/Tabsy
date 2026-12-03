@@ -114,9 +114,51 @@ const getGraphPlan = async (userId) => {
   });
 
   const transfers = [];
+  const groupPlans = [];
   for (const m of memberships) {
     const gid = m.groupId.toString();
     const plan = await balanceService.getSettlementPlan(gid);
+    const meta = groupMap[gid] || {};
+    const currency = meta.currency || "INR";
+
+    // Full simplified plan for the group (all members, not just the current user).
+    const groupTransfers = plan.map((t) => ({
+      fromId: t.from._id.toString(),
+      fromName: t.from.name,
+      toId: t.to._id.toString(),
+      toName: t.to.name,
+      amount: t.amount,
+    }));
+
+    // All active members with their current net balance (positive = owed, negative = owes).
+    const members = await GroupMember.find({ groupId: gid, status: "active" })
+      .populate("userId", "name avatarEmoji")
+      .lean();
+    const memberList = members.map((mm) => ({
+      id: mm.userId._id.toString(),
+      name: mm.userId.name,
+      avatarEmoji: mm.userId.avatarEmoji || "",
+      net: Number(mm.net) || 0,
+    }));
+
+    const volume = groupTransfers.reduce((sum, t) => sum + t.amount, 0);
+    const gross = memberList.reduce(
+      (sum, mm) => sum + Math.abs(mm.net || 0),
+      0,
+    );
+
+    groupPlans.push({
+      id: gid,
+      name: meta.name || "Group",
+      icon: meta.icon || "group",
+      currency,
+      memberCount: memberList.length,
+      volume,
+      gross,
+      members: memberList,
+      transfers: groupTransfers,
+    });
+
     plan.forEach((t) => {
       if (
         t.from._id.toString() === userId.toString() ||
@@ -124,8 +166,8 @@ const getGraphPlan = async (userId) => {
       ) {
         transfers.push({
           groupId: gid,
-          groupName: groupMap[gid] ? groupMap[gid].name : "Group",
-          currency: groupMap[gid] ? groupMap[gid].currency : "INR",
+          groupName: meta.name || "Group",
+          currency,
           from: { id: t.from._id.toString(), name: t.from.name, avatarEmoji: t.from.avatarEmoji },
           to: { id: t.to._id.toString(), name: t.to.name, avatarEmoji: t.to.avatarEmoji },
           amount: t.amount,
@@ -134,7 +176,7 @@ const getGraphPlan = async (userId) => {
     });
   }
 
-  return { transfers, totalTransfers: transfers.length };
+  return { transfers, totalTransfers: transfers.length, groups: groupPlans };
 };
 
 const getLiveFeed = async (userId) => {
