@@ -62,6 +62,11 @@ export const authService = {
     return data;
   },
 
+  async changePassword(payload) {
+    const { data } = await API.post("/auth/change-password", payload);
+    return data;
+  },
+
   async verifyEmail(email, otp) {
     const { data } = await API.post("/auth/verify-email", { email, otp });
     return data.data;

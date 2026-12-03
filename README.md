@@ -105,6 +105,7 @@ npm start
 - Group analysis and report previews use the authenticated `GET /api/v1/analytics/overview` endpoint.
 - Expense statements export the signed-in user's group expenses as CSV.
 - `GET /api/v1/expenses/:expenseId/history` returns creation, edit, split-change, and deletion activity for group members. New expense changes include before/after snapshots; older activity remains available without reconstructed snapshots.
+- `POST /api/v1/auth/change-password` changes an authenticated user's password after verifying the current password and revokes other refresh-token sessions.
 
 ## Notes
 

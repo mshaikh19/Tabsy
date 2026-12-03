@@ -40,6 +40,13 @@ const resetPasswordSchema = {
   }),
 };
 
+const changePasswordSchema = {
+  body: z.object({
+    currentPassword: z.string().optional().default(""),
+    newPassword: z.string().min(8, "Password must be at least 8 characters long"),
+  }),
+};
+
 const verifyEmailSchema = {
   body: z.object({
     email: z.string().email("Valid email required"),
@@ -53,5 +60,6 @@ module.exports = {
   updateProfileSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  changePasswordSchema,
   verifyEmailSchema,
 };

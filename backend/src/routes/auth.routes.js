@@ -11,6 +11,7 @@ const {
   updateProfileSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  changePasswordSchema,
   verifyEmailSchema,
 } = require("../validators/auth.validator");
 
@@ -41,6 +42,13 @@ router.post(
   authRateLimiter,
   validate(resetPasswordSchema),
   authController.resetPassword,
+);
+
+router.post(
+  "/change-password",
+  authenticate,
+  validate(changePasswordSchema),
+  authController.changePassword,
 );
 
 router.post(

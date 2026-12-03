@@ -11,16 +11,37 @@ export default function SecuritySettings() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
-  const startPasswordReset = async () => {
-    setBusy("password");
+  const submitPasswordChange = async (event) => {
+    event.preventDefault();
     setError("");
     setMessage("");
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setError("New password and confirmation do not match.");
+      return;
+    }
+    if (passwordForm.newPassword.length < 8) {
+      setError("New password must be at least 8 characters.");
+      return;
+    }
+    setBusy("password");
     try {
-      await authService.forgotPassword(user?.email);
-      navigate("/forgot-password");
+      await authService.changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      setShowPasswordForm(false);
+      setMessage("Your password has been changed.");
     } catch (err) {
-      setError(err?.response?.data?.message || "Could not start password recovery.");
+      setError(err?.response?.data?.message || "Could not change your password.");
+    } finally {
       setBusy("");
     }
   };
@@ -143,13 +164,69 @@ export default function SecuritySettings() {
                     </div>
                     <button
                       type="button"
-                      onClick={startPasswordReset}
+                      onClick={() => {
+                        setShowPasswordForm((open) => !open);
+                        setError("");
+                        setMessage("");
+                      }}
                       disabled={busy !== ""}
                       className="h-9 rounded-xl border border-surface-container bg-surface-container-lowest px-4 text-xs font-bold text-on-surface disabled:opacity-60"
                     >
-                      {busy === "password" ? "Starting..." : "Change password"}
+                      {showPasswordForm ? "Cancel" : "Change password"}
                     </button>
                   </div>
+
+                  {showPasswordForm && (
+                    <form
+                      onSubmit={submitPasswordChange}
+                      className="grid gap-3 rounded-2xl border border-surface-container bg-surface-container-low p-4 sm:grid-cols-2"
+                    >
+                      <label className="text-xs font-semibold text-on-surface sm:col-span-2">
+                        Current password (if already set)
+                        <input
+                          autoComplete="current-password"
+                          type="password"
+                          value={passwordForm.currentPassword}
+                          onChange={(event) => setPasswordForm((form) => ({ ...form, currentPassword: event.target.value }))}
+                          className="mt-1 h-10 w-full rounded-xl border border-outline-variant bg-white px-3 text-sm font-normal"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold text-on-surface">
+                        New password
+                        <input
+                          required
+                          minLength={8}
+                          autoComplete="new-password"
+                          type="password"
+                          value={passwordForm.newPassword}
+                          onChange={(event) => setPasswordForm((form) => ({ ...form, newPassword: event.target.value }))}
+                          className="mt-1 h-10 w-full rounded-xl border border-outline-variant bg-white px-3 text-sm font-normal"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold text-on-surface">
+                        Confirm new password
+                        <input
+                          required
+                          minLength={8}
+                          autoComplete="new-password"
+                          type="password"
+                          value={passwordForm.confirmPassword}
+                          onChange={(event) => setPasswordForm((form) => ({ ...form, confirmPassword: event.target.value }))}
+                          className="mt-1 h-10 w-full rounded-xl border border-outline-variant bg-white px-3 text-sm font-normal"
+                        />
+                      </label>
+                      <div className="flex items-center justify-between gap-3 sm:col-span-2">
+                        <p className="text-xs text-on-surface-variant">Use at least 8 characters. Leave current password blank if you sign in with Google.</p>
+                        <button
+                          type="submit"
+                          disabled={busy !== ""}
+                          className="h-9 rounded-xl bg-primary px-4 text-xs font-bold text-on-primary disabled:opacity-60"
+                        >
+                          {busy === "password" ? "Updating..." : "Update password"}
+                        </button>
+                      </div>
+                    </form>
+                  )}
 
                   <div className="flex flex-col gap-3 rounded-2xl border border-surface-container bg-surface-container-low p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">

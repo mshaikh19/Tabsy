@@ -269,6 +269,32 @@ const resetPassword = async ({ token, newPassword }) => {
   return { message: "Password has been reset. Please log in again." };
 };
 
+const changePassword = async (userId, { currentPassword, newPassword }, currentRefreshToken) => {
+  const user = await User.findById(userId);
+  if (!user) throw new AppError("User not found", 404, "USER_NOT_FOUND");
+  if (user.passwordHash) {
+    if (!currentPassword) {
+      throw new AppError("Current password is required", 400, "CURRENT_PASSWORD_REQUIRED");
+    }
+    if (!(await user.comparePassword(currentPassword))) {
+      throw new AppError("Current password is incorrect", 400, "INVALID_CURRENT_PASSWORD");
+    }
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  user.passwordHash = await bcrypt.hash(newPassword, salt);
+  if (currentRefreshToken) {
+    user.refreshTokens = user.refreshTokens.filter(
+      (session) => session.token === currentRefreshToken,
+    );
+  } else {
+    user.refreshTokens = [];
+  }
+  await user.save();
+
+  return { message: "Password changed successfully." };
+};
+
 /**
  * Email verification: generates a 6-digit OTP (returned in dev).
  */
@@ -312,6 +338,7 @@ module.exports = {
   deleteAccount,
   forgotPassword,
   resetPassword,
+  changePassword,
   sendEmailVerification,
   verifyEmail,
   loginWithGoogle,

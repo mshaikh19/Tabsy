@@ -198,6 +198,19 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
+const changePassword = async (req, res, next) => {
+  try {
+    const result = await authService.changePassword(
+      req.user._id,
+      req.body,
+      req.cookies?.refreshToken,
+    );
+    res.status(200).json({ status: "success", message: result.message });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const resendVerification = async (req, res, next) => {
   try {
     const result = await authService.sendEmailVerification(req.user._id);
@@ -234,6 +247,7 @@ module.exports = {
   deleteMe,
   forgotPassword,
   resetPassword,
+  changePassword,
   resendVerification,
   verifyEmail,
   googleCallback,

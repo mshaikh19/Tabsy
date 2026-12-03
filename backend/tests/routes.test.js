@@ -19,4 +19,11 @@ test("new API route groups are mounted", async (t) => {
     const response = await fetch(`${baseUrl}${path}`);
     assert.notEqual(response.status, 404, `${path} should be mounted`);
   }
+
+  const passwordResponse = await fetch(`${baseUrl}/api/v1/auth/change-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ currentPassword: "old-password", newPassword: "new-password" }),
+  });
+  assert.equal(passwordResponse.status, 401, "password change should require authentication");
 });

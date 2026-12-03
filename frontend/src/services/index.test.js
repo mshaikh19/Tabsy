@@ -1,17 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { API } = vi.hoisted(() => ({
+const { API, getStoredUser, setStoredUser, setToken } = vi.hoisted(() => ({
   API: {
     get: vi.fn(),
     post: vi.fn(),
     patch: vi.fn(),
     delete: vi.fn(),
   },
+  getStoredUser: vi.fn(),
+  setStoredUser: vi.fn(),
+  setToken: vi.fn(),
 }));
 
-vi.mock("./api", () => ({ default: API }));
+vi.mock("./api", () => ({
+  default: API,
+  API_BASE_URL: "http://localhost/api/v1",
+  getStoredUser,
+  setStoredUser,
+  setToken,
+}));
 
 import { expenseService, paymentMethodService, reportService } from "./index";
+import { authService } from "./auth.service";
 
 describe("critical service clients", () => {
   beforeEach(() => {
@@ -45,5 +55,13 @@ describe("critical service clients", () => {
 
     await expect(expenseService.history("expense1")).resolves.toEqual([{ _id: "event1" }]);
     expect(API.get).toHaveBeenCalledWith("/expenses/expense1/history");
+  });
+
+  it("submits a password change through the authenticated auth API", async () => {
+    API.post.mockResolvedValue({ data: { status: "success" } });
+    const payload = { currentPassword: "old-password", newPassword: "new-password" };
+
+    await expect(authService.changePassword(payload)).resolves.toEqual({ status: "success" });
+    expect(API.post).toHaveBeenCalledWith("/auth/change-password", payload);
   });
 });
