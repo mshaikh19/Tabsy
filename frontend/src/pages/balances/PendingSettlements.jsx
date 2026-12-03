@@ -5,7 +5,7 @@ import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 import { useAuth } from "../../context/AuthContext";
 import { groupService } from "../../services";
-import { loadBalanceSnapshot, getBalanceInitials } from "./balanceData";
+import { loadBalanceSnapshot } from "./balanceData";
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const inr0 = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
@@ -62,6 +62,66 @@ const FILTERS = [
 export default function PendingSettlements() {
   const { user } = useAuth();
   const userId = String(user?._id || user?.id || "");
+  const [lens, setLens] = useState("marcus");
+  const [settled, setSettled] = useState([]);
+  const [toast, setToast] = useState(null);
+  const [liveQueue, setLiveQueue] = useState([]);
+  const [loadingQueue, setLoadingQueue] = useState(true);
+  const [queueError, setQueueError] = useState("");
+
+  const getId = (value) =>
+    String(typeof value === "object" ? value?._id || value?.id || "" : value || "");
+
+  const loadQueue = async () => {
+    if (!userId) {
+      setLoadingQueue(false);
+      return;
+    }
+    setLoadingQueue(true);
+    setQueueError("");
+    try {
+      const snapshot = await loadBalanceSnapshot();
+      const groupNames = new Map(snapshot.groups.map((group) => [String(group.id), group]));
+      const open = [];
+      snapshot.settlements.forEach((entry) => {
+        (entry.records || []).forEach((record) => {
+          const fromId = getId(record.fromUser);
+          const toId = getId(record.toUser);
+          if (record.status === "paid" || (fromId !== userId && toId !== userId)) return;
+          const outgoing = fromId === userId;
+          const peer = outgoing ? record.toUser : record.fromUser;
+          open.push({
+            id: String(record._id),
+            groupId: String(entry.groupId),
+            groupName: groupNames.get(String(entry.groupId))?.name || "Group",
+            peerId: getId(peer),
+            peerName: peer?.name || "Group member",
+            amount: Number(record.amount) || 0,
+            currency: record.currency || "INR",
+            status: record.status || "pending",
+            method: record.method || "manual",
+            outgoing,
+            createdAt: record.createdAt,
+            note: record.note || "",
+          });
+        });
+      });
+      setLiveQueue(open.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+    } catch (err) {
+      setQueueError(err?.response?.data?.message || "Could not load pending settlements.");
+    } finally {
+      setLoadingQueue(false);
+    }
+  };
+
+  useEffect(() => {
+    loadQueue();
+  }, [userId]);
+
+  const liveIncoming = useMemo(
+    () => liveQueue.filter((item) => !item.outgoing),
+    [liveQueue],
+  );
 
   const [lens, setLens] = useState("");
   const [filter, setFilter] = useState("all");
@@ -135,62 +195,36 @@ export default function PendingSettlements() {
   const showToast = (message) => {
     setToast(message);
     setTimeout(() => setToast(null), 3200);
-  };
+  }
 
-  const metrics = useMemo(() => {
-    const open = liveQueue;
-    const outgoingItems = open.filter((i) => i.outgoing);
-    const incomingItems = open.filter((i) => !i.outgoing);
-    const sum = (list) => list.reduce((t, i) => t + i.amount, 0);
-    const outgoingTotal = sum(outgoingItems);
-    const incomingTotal = sum(incomingItems);
-    const denom = outgoingTotal + incomingTotal;
-    const outgoingPct = denom ? Math.round((outgoingTotal / denom) * 100) : 0;
-    const incomingPct = denom ? 100 - outgoingPct : 0;
-    const achCount = outgoingItems.filter((i) => ["bank", "zelle", "ach"].includes(i.method)).length;
-    const med = median(paidDurations);
-    const velocityDelta = med == null ? null : Math.round(med - 25);
-    const counts = { all: open.length, needs: incomingItems.length, ach: achCount, loops: 0 };
+  function selectLens(id) {
+    if (settled.includes(id)) return;
+    setLens(id);
+    showToast(`Lens synced — inspection focus shifted to ${LENS[id].payer}`);
+  }
 
-    const pingMap = new Map();
-    outgoingItems.forEach((i) => {
-      if (pingMap.has(i.peerId)) return;
-      pingMap.set(i.peerId, {
-        id: i.peerId,
-        name: i.peerName,
-        initials: getBalanceInitials(i.peerName),
-        sub: `${inr0(i.amount)} • ${methodOf(i.method).label}`,
+  function settle(id, name, amount) {
+    setSettled((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    showToast(`Ledger release authorized — ${amount} confirmed from ${name}`);
+  }
+
+  function confirmAllIncoming() {
+    if (liveIncoming.length) {
+      Promise.allSettled(
+        liveIncoming.map((item) =>
+          groupService.updateSettlement(item.groupId, item.id, { status: "paid" }),
+        ),
+      ).then((results) => {
+        const failed = results.filter((result) => result.status === "rejected").length;
+        if (failed) showToast(`${failed} live settlement confirmation${failed === 1 ? "" : "s"} failed`);
+        else showToast("Incoming settlements confirmed.");
+        loadQueue();
       });
-    });
-
-    return {
-      open,
-      outgoingItems,
-      incomingItems,
-      inFlight: sum(open),
-      outgoingTotal,
-      incomingTotal,
-      outgoingPct,
-      incomingPct,
-      counts,
-      medianMinutes: med,
-      velocityDelta,
-      paidCount: paidDurations.length,
-      pings: [...pingMap.values()],
-    };
-  }, [liveQueue, paidDurations]);
-
-  const visibleItems = useMemo(
-    () =>
-      metrics.open.filter((item) => {
-        if (hidden.includes(item.id)) return false;
-        if (filter === "needs") return !item.outgoing;
-        if (filter === "ach") return item.outgoing && ["bank", "zelle", "ach"].includes(item.method);
-        if (filter === "loops") return false;
-        return true;
-      }),
-    [metrics.open, hidden, filter],
-  );
+      return;
+    }
+    setSettled((prev) => [...new Set([...prev, "marcus", "chloe"])]);
+    showToast(`Batch released — confirmed both pending incoming items (${inr(INCOMING)} total)`);
+  }
 
   const selected = visibleItems.find((i) => i.id === lens) || visibleItems[0] || null;
 
@@ -332,9 +366,72 @@ export default function PendingSettlements() {
             </div>
           </div>
 
-          {queueError && (
-            <div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 text-red-700 text-sm px-4 py-3">
-              {queueError}
+          {(loadingQueue || queueError || liveQueue.length > 0) && (
+            <div className="mb-5 rounded-3xl border border-surface-container bg-surface-container-lowest p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 className="text-sm font-bold text-on-surface">Live settlement queue</h2>
+                  <p className="text-xs text-on-surface-variant">Records from the Tabsy ledger</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={loadQueue}
+                  className="w-9 h-9 rounded-xl border border-surface-container bg-surface-container-low flex items-center justify-center"
+                  aria-label="Refresh live settlement queue"
+                >
+                  <span className="material-symbols-outlined text-[18px]">refresh</span>
+                </button>
+              </div>
+
+              {loadingQueue ? (
+                <p className="text-sm text-on-surface-variant">Loading live records...</p>
+              ) : queueError ? (
+                <p role="alert" className="text-sm text-red-600">{queueError}</p>
+              ) : liveQueue.length === 0 ? (
+                <p className="text-sm text-on-surface-variant">No open settlement records.</p>
+              ) : (
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                  {liveQueue.map((item) => (
+                    <article key={item.id} className="rounded-2xl border border-surface-container bg-surface-container-low p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase text-on-surface-variant">{item.status}</span>
+                          <h3 className="mt-1 text-sm font-bold text-on-surface truncate">{item.peerName}</h3>
+                          <p className="text-xs text-on-surface-variant truncate">{item.groupName}</p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className={`text-lg font-extrabold font-mono ${item.outgoing ? "text-secondary" : "text-primary"}`}>
+                            {item.outgoing ? "−" : "+"}
+                            {inr0(item.amount)}
+                          </span>
+                        </div>
+                      </div>
+                      {item.note && <p className="mt-2 text-xs text-on-surface-variant">{item.note}</p>}
+                      <div className="mt-3 flex justify-end">
+                        {item.outgoing ? (
+                          <span className="text-xs text-on-surface-variant">Awaiting peer confirmation</span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await groupService.updateSettlement(item.groupId, item.id, { status: "paid" });
+                                showToast("Settlement confirmed.");
+                                loadQueue();
+                              } catch (err) {
+                                showToast(err?.response?.data?.message || "Could not confirm settlement.");
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-bold"
+                          >
+                            Confirm received
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

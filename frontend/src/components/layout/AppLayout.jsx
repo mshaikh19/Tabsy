@@ -350,10 +350,10 @@ export default function AppLayout({ children }) {
           <div className="p-3 bg-zinc-900/90 rounded-2xl border border-zinc-800/90 flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white font-bold text-[13px] flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
-              {user?.avatarUrl ? (
+              {user?.avatarUrl && String(user.avatarUrl).startsWith("http") ? (
                 <img src={user.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
               ) : (
-                getInitials(user?.name)
+                user?.avatarEmoji || getInitials(user?.name)
               )}
             </div>
               <div className="min-w-0">

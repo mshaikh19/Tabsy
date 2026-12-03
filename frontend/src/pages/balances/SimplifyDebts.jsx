@@ -5,7 +5,6 @@ import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
 import { useAuth } from "../../context/AuthContext";
 import { dashboardService, groupService } from "../../services";
-import { usePendingSettlementCount } from "../../hooks/usePendingSettlementCount";
 
 const RUPEE = "₹";
 const inr = (n) => RUPEE + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -106,14 +105,13 @@ function DebtWeb({ nodes, edges }) {
 
 export default function SimplifyDebts() {
   const { user } = useAuth();
-  const pendingCount = usePendingSettlementCount();
   const userId = String(user?._id || user?.id || "");
   const [auto, setAuto] = useState(true);
   const [scopes, setScopes] = useState({});
   const [compression, setCompression] = useState(5);
   const [phase, setPhase] = useState("idle");
   const [copied, setCopied] = useState(false);
-  const [plan, setPlan] = useState({ transfers: [], groups: [] });
+  const [liveTransfers, setLiveTransfers] = useState([]);
   const [loadingTransfers, setLoadingTransfers] = useState(true);
   const [error, setError] = useState("");
 
@@ -121,17 +119,9 @@ export default function SimplifyDebts() {
     let mounted = true;
     dashboardService
       .graphPlan()
-      .then((data) => {
+      .then((plan) => {
         if (!mounted) return;
-        const next = { transfers: data?.transfers || [], groups: data?.groups || [] };
-        setPlan(next);
-        setScopes((prev) => {
-          const merged = { ...prev };
-          next.groups.forEach((g) => {
-            if (merged[g.id] === undefined) merged[g.id] = true;
-          });
-          return merged;
-        });
+        setLiveTransfers(plan?.transfers || []);
       })
       .catch((err) => {
         if (mounted) setError(err?.response?.data?.message || "Could not load debt plan.");
@@ -144,106 +134,12 @@ export default function SimplifyDebts() {
     };
   }, []);
 
-  const groups = plan.groups;
-
-  const derived = useMemo(() => {
-    const allTransfers = groups.flatMap((g) =>
-      g.transfers.map((t) => ({ ...t, groupId: g.id, groupName: g.name, currency: g.currency })),
-    );
-    const netTotal = allTransfers.reduce((s, t) => s + Number(t.amount || 0), 0);
-    const grossTotal = groups.reduce((s, g) => s + Number(g.gross || 0), 0);
-    const churn = Math.max(grossTotal - netTotal, 0);
-    const payoutCount = groups.reduce(
-      (s, g) => s + g.members.filter((m) => m.net < 0).length,
-      0,
-    );
-    const transferCount = allTransfers.length;
-    const fewerPct = payoutCount ? Math.max(Math.round((1 - transferCount / payoutCount) * 100), 0) : 0;
-
-    const memberMap = new Map();
-    groups.forEach((g) =>
-      g.members.forEach((m) => {
-        const key = m.id;
-        const existing = memberMap.get(key);
-        memberMap.set(key, {
-          id: key,
-          name: m.name,
-          avatarEmoji: m.avatarEmoji,
-          net: (existing?.net || 0) + Number(m.net || 0),
-        });
-      }),
-    );
-    const members = [...memberMap.values()];
-
-    const ious = [];
-    groups.forEach((g) =>
-      g.members.forEach((m) => {
-        if (m.net < 0) {
-          ious.push({
-            from: `${m.name} owes`,
-            item: g.name,
-            group: g.name,
-            amount: Math.abs(m.net),
-          });
-        }
-      }),
-    );
-
-    const nodeMembers = members.slice(0, 4);
-    const nodes = nodeMembers.map((m, i) => ({
-      initials: initialsOf(m.name),
-      name: m.name.split(" ")[0] || m.name,
-      count: Math.max(1, Math.min(9, Math.round(Math.abs(m.net) / 1000) || 1)),
-      cls: NODE_PALETTE[i % NODE_PALETTE.length],
-    }));
-
-    return {
-      allTransfers,
-      netTotal,
-      grossTotal,
-      churn,
-      payoutCount,
-      transferCount,
-      fewerPct,
-      members,
-      ious,
-      nodes,
-    };
-  }, [groups]);
-
   const outgoingLiveTransfers = useMemo(
-    () => plan.transfers.filter((transfer) => String(transfer.from?.id) === userId),
-    [plan.transfers, userId],
+    () => liveTransfers.filter((transfer) => String(transfer.from?.id) === userId),
+    [liveTransfers, userId],
   );
-  const totalOptimized = outgoingLiveTransfers.reduce((sum, t) => sum + Number(t.amount || 0), 0);
 
-  const KPIS = [
-    { label: "Total Owed (Before)", value: inr0(derived.grossTotal), unit: "Gross", sub: `Payments split across ${groups.length} group${groups.length === 1 ? "" : "s"}`, pill: `${derived.payoutCount} Separate Payments`, icon: "alt_route", iconCls: "bg-peach-100 text-tertiary border border-peach-200", pillCls: "bg-peach-100 text-tertiary border border-peach-200", dot: true },
-    { label: "Total to Pay (After)", value: inr(derived.netTotal), unit: "Net", valueCls: "text-primary", sub: `Combined into ${derived.transferCount} payment${derived.transferCount === 1 ? "" : "s"} (${derived.fewerPct}% fewer)`, pill: "Simplest Path", icon: "bolt", iconCls: "bg-primary-fixed text-primary", pillCls: "bg-primary-fixed text-on-primary-fixed", highlight: true },
-    { label: "Debt Removed", value: inr0(derived.churn), unit: "Cut", unitCls: "text-secondary", sub: "Back-and-forth payments eliminated", pill: "Loops Removed", icon: "compress", iconCls: "bg-secondary-fixed text-secondary", pillCls: "bg-secondary-fixed text-on-secondary-fixed" },
-    { label: "Fees Saved", value: inr(0), unit: "Saved", unitCls: "text-primary", sub: "No extra transfer fees", pill: "Ready to Settle", icon: "account_balance", iconCls: "bg-surface-container-high text-primary", pillCls: "bg-surface-container-high text-on-surface" },
-  ];
-
-  const TRANSFERS = derived.allTransfers.map((t) => ({
-    from: t.fromName,
-    to: t.toName,
-    amount: t.amount,
-    resolves: 1,
-    tag: "Direct In-App Payment",
-    avatar: "bg-primary-fixed text-primary",
-    icon: "bolt",
-  }));
-
-  const MEMBERS = derived.members.map((m) => ({ name: m.name, net: m.net }));
-
-  const CIRCLES = groups.map((g) => ({
-    id: g.id,
-    name: g.name,
-    meta: `${g.memberCount} members • ${inr(g.volume)} volume`,
-    icon: g.icon || "group",
-  }));
-
-  const edgeLabels = derived.allTransfers.slice(0, 4).map((t) => `${t.fromName.split(" ")[0]} owes ${inr0(t.amount)}`);
+  const totalOptimized = outgoingLiveTransfers.reduce((sum, transfer) => sum + Number(transfer.amount || 0), 0);
 
   async function execute() {
     if (phase !== "idle") return;
@@ -599,10 +495,10 @@ export default function SimplifyDebts() {
                     </span>
                     <span className="break-words text-center">
                       {phase === "working"
-                        ? "Saving payments…"
+                        ? "Netting & recording transfers…"
                         : phase === "done"
-                          ? `${outgoingLiveTransfers.length} payment${outgoingLiveTransfers.length === 1 ? "" : "s"} recorded (${inr0(totalOptimized)})`
-                          : `Confirm ${outgoingLiveTransfers.length} payment${outgoingLiveTransfers.length === 1 ? "" : "s"} (${inr0(totalOptimized)})`}
+                          ? `${outgoingLiveTransfers.length} transfer${outgoingLiveTransfers.length === 1 ? "" : "s"} recorded (${inr0(totalOptimized)})`
+                          : `Execute 1-Tap Settlement (${outgoingLiveTransfers.length} transfer${outgoingLiveTransfers.length === 1 ? "" : "s"}, ${inr0(totalOptimized)})`}
                     </span>
                     {phase === "idle" && <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold ml-1 shrink-0">BIOMETRIC</span>}
                   </button>

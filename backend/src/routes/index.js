@@ -15,9 +15,6 @@ const friendRoutes = require("./friend.routes");
 const contactsRoutes = require("./contacts.routes");
 const analyticsRoutes = require("./analytics.routes");
 const recurringRoutes = require("./recurring.routes");
-const paymentMethodRoutes = require("./paymentMethod.routes");
-const adminRoutes = require("./admin.routes");
-const reportRoutes = require("./report.routes");
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
@@ -34,8 +31,5 @@ router.use("/friends", friendRoutes);
 router.use("/contacts", contactsRoutes);
 router.use("/analytics", analyticsRoutes);
 router.use("/recurring", recurringRoutes);
-router.use("/payment-methods", paymentMethodRoutes);
-router.use("/admin", adminRoutes);
-router.use("/reports", reportRoutes);
 
 module.exports = router;

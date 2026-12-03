@@ -54,12 +54,13 @@ export default function ProfileSetup() {
     const draft = { avatarEmoji, avatarImage, displayName, handle, currency };
     const previousDraft = JSON.parse(localStorage.getItem("tabsyProfileDraft") || "{}");
     Object.assign(draft, previousDraft);
-    draft.avatarEmoji = avatarImage ? null : "dicebear";
+    draft.avatarEmoji = avatarEmoji;
     draft.avatarImage = avatarImage;
     draft.displayName = displayName;
     draft.handle = handle;
     draft.currency = currency;
-    draft.avatarUrl = selectedAvatar;
+    draft.avatarUrl = avatarImage ? null : avatarEmoji;
+    draft.avatarEmoji = avatarImage ? "🥑" : "dicebear";
     localStorage.setItem("tabsyProfileDraft", JSON.stringify(draft));
     const stored = JSON.parse(localStorage.getItem("tabsy_user") || "null");
     if (stored) {
@@ -68,15 +69,14 @@ export default function ProfileSetup() {
           name: displayName || stored.name,
           handle: handle || stored.handle,
           currency: currency || stored.currency,
-          avatarEmoji: null,
-          avatarUrl: selectedAvatar || stored.avatarUrl || null,
+          avatarEmoji: avatarImage ? stored.avatarEmoji || "🥑" : "dicebear",
+          avatarUrl: avatarImage ? undefined : avatarEmoji,
         });
         const merged = { ...stored, ...updated, name: updated.name || stored.name, handle: updated.handle || stored.handle, currency: updated.currency || stored.currency };
         setStoredUser(merged);
         setUser(merged);
       } catch {
-        stored.avatarUrl = selectedAvatar || stored.avatarUrl || null;
-        stored.avatarEmoji = null;
+        stored.avatarEmoji = avatarEmoji;
         if (displayName) stored.name = displayName;
         if (handle) stored.handle = handle;
         if (currency) stored.currency = currency;

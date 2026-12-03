@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import { useAuth } from "../../context/AuthContext";
 import { setStoredUser } from "../../services/api";
 import { userService } from "../../services";
-import SettingsSidebar from "./SettingsSidebar";
-import AdminLayout from "../../admin/AdminLayout";
 
 const CURRENCIES = [
   { code: "INR", label: "Indian Rupee", symbol: "₹" },
@@ -25,8 +23,6 @@ const AVATARS = [
 
 export default function EditProfile() {
   const { user, setUser } = useAuth();
-  const navigate = useNavigate();
-  const isAdmin = user?.role === "admin";
   const fileInputRef = useRef(null);
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
@@ -36,10 +32,6 @@ export default function EditProfile() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (isAdmin) navigate("/account-settings", { replace: true });
-  }, [isAdmin, navigate]);
 
   useEffect(() => {
     if (!user) return;
@@ -116,7 +108,8 @@ export default function EditProfile() {
     .map((part) => part[0]?.toUpperCase())
     .join("") || "?";
 
-  const content = (
+  return (
+    <AppLayout>
       <main className="min-h-screen bg-[#FAF8F5] px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <nav className="mb-5 flex items-center gap-2 text-xs text-on-surface-variant">
@@ -135,7 +128,7 @@ export default function EditProfile() {
               <p className="mt-1 text-sm text-on-surface-variant">Manage how you appear across shared tabs and settlements.</p>
             </div>
             <Link
-              to="/account-settings"
+              to="/dashboard"
               className="hidden items-center gap-2 rounded-xl border border-surface-container bg-surface-container-lowest px-4 py-2.5 text-xs font-bold text-on-surface sm:flex"
             >
               <span className="material-symbols-outlined text-[17px]">arrow_back</span>
@@ -143,12 +136,7 @@ export default function EditProfile() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <aside className="lg:col-span-4 lg:sticky lg:top-6 lg:self-start">
-              <SettingsSidebar user={user} isAdmin={isAdmin} />
-            </aside>
-
-            <form onSubmit={saveProfile} className="grid grid-cols-1 gap-5 lg:col-span-8 lg:grid-cols-12">
+          <form onSubmit={saveProfile} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <section className="rounded-3xl border border-surface-container bg-surface-container-lowest p-5 shadow-sm lg:col-span-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold text-on-surface">Profile photo</h2>
@@ -262,14 +250,8 @@ export default function EditProfile() {
               </div>
             </section>
           </form>
-          </div>
         </div>
       </main>
-  );
-
-  return isAdmin ? (
-    <AdminLayout>{content}</AdminLayout>
-  ) : (
-    <AppLayout>{content}</AppLayout>
+    </AppLayout>
   );
 }

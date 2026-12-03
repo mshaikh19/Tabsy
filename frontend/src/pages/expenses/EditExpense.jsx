@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import { expenseService, groupService } from "../../services";
-import { fileToReceipt } from "../../utils/receipt";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -67,8 +66,7 @@ export default function EditExpense() {
   const [notify, setNotify] = useState(true);
   const [toast, setToast] = useState(null);
   const [saved, setSaved] = useState(false);
-  const [receipt, setReceipt] = useState(null);
-  const receiptName = receipt?.filename || "";
+  const [receiptName, setReceiptName] = useState("lodging-folio-TSW-49281.pdf");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -89,13 +87,6 @@ export default function EditExpense() {
         setCategory(record.category || "Other");
         setDate(record.expenseDate ? new Date(record.expenseDate).toISOString().slice(0, 10) : "");
         setNotes(record.notes || "");
-        if (record.receipt?.url) {
-          setReceipt({
-            url: record.receipt.url,
-            filename: record.receipt.filename || "Receipt",
-            hash: record.receipt.hash || "",
-          });
-        }
         if (record.groupId) {
           const groupId = record.groupId._id || record.groupId;
           try {
@@ -215,9 +206,6 @@ export default function EditExpense() {
         ...(payer?.id ? { paidBy: payer.id } : {}),
         notes,
         expenseDate: date ? new Date(`${date}T12:00:00`).toISOString() : undefined,
-        ...(receipt
-          ? { receiptUrl: receipt.url, receiptFilename: receipt.filename, receiptHash: receipt.hash }
-          : {}),
       });
       showToast("Expense updated in group ledger");
       setTimeout(() => {
