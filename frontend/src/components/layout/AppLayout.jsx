@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { groupService } from "../../services";
 
@@ -93,12 +93,28 @@ const getInitials = (name) => {
 export default function AppLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
   const [groups, setGroups] = useState([]);
   const [loadingGroups, setLoadingGroups] = useState(true);
   const activeSection = Object.entries(NAV_ROUTES).find(([, routes]) =>
     routes.some((route) => matchesRoute(pathname, route)),
   )?.[0];
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    setSignOutError("");
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      setSignOutError(error?.response?.data?.message || "Could not sign out.");
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -376,6 +392,16 @@ export default function AppLayout({ children }) {
               </span>
             </button>
           </div>
+          {signOutError && <p role="alert" className="px-3 pt-2 text-xs text-red-300">{signOutError}</p>}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="mt-2 flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-[13px] font-semibold text-zinc-300 transition-colors hover:bg-red-500/10 hover:text-red-200 disabled:cursor-wait disabled:opacity-60"
+          >
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+            <span>{signingOut ? "Signing out…" : "Sign out"}</span>
+          </button>
         </div>
       </aside>
 

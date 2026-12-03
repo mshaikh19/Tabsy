@@ -100,6 +100,12 @@ npm start
 | `npm run lint` | Run oxlint |
 | `npm run preview` | Preview production build |
 
+## Data-backed reports and expense history
+
+- Group analysis and report previews use the authenticated `GET /api/v1/analytics/overview` endpoint.
+- Expense statements export the signed-in user's group expenses as CSV.
+- `GET /api/v1/expenses/:expenseId/history` returns creation, edit, split-change, and deletion activity for group members. New expense changes include before/after snapshots; older activity remains available without reconstructed snapshots.
+
 ## Notes
 
 - All paths are case-sensitive; ensure import casing matches file names (important for Linux/Vercel builds).

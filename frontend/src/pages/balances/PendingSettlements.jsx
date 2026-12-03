@@ -62,67 +62,6 @@ const FILTERS = [
 export default function PendingSettlements() {
   const { user } = useAuth();
   const userId = String(user?._id || user?.id || "");
-  const [lens, setLens] = useState("marcus");
-  const [settled, setSettled] = useState([]);
-  const [toast, setToast] = useState(null);
-  const [liveQueue, setLiveQueue] = useState([]);
-  const [loadingQueue, setLoadingQueue] = useState(true);
-  const [queueError, setQueueError] = useState("");
-
-  const getId = (value) =>
-    String(typeof value === "object" ? value?._id || value?.id || "" : value || "");
-
-  const loadQueue = async () => {
-    if (!userId) {
-      setLoadingQueue(false);
-      return;
-    }
-    setLoadingQueue(true);
-    setQueueError("");
-    try {
-      const snapshot = await loadBalanceSnapshot();
-      const groupNames = new Map(snapshot.groups.map((group) => [String(group.id), group]));
-      const open = [];
-      snapshot.settlements.forEach((entry) => {
-        (entry.records || []).forEach((record) => {
-          const fromId = getId(record.fromUser);
-          const toId = getId(record.toUser);
-          if (record.status === "paid" || (fromId !== userId && toId !== userId)) return;
-          const outgoing = fromId === userId;
-          const peer = outgoing ? record.toUser : record.fromUser;
-          open.push({
-            id: String(record._id),
-            groupId: String(entry.groupId),
-            groupName: groupNames.get(String(entry.groupId))?.name || "Group",
-            peerId: getId(peer),
-            peerName: peer?.name || "Group member",
-            amount: Number(record.amount) || 0,
-            currency: record.currency || "INR",
-            status: record.status || "pending",
-            method: record.method || "manual",
-            outgoing,
-            createdAt: record.createdAt,
-            note: record.note || "",
-          });
-        });
-      });
-      setLiveQueue(open.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
-    } catch (err) {
-      setQueueError(err?.response?.data?.message || "Could not load pending settlements.");
-    } finally {
-      setLoadingQueue(false);
-    }
-  };
-
-  useEffect(() => {
-    loadQueue();
-  }, [userId]);
-
-  const liveIncoming = useMemo(
-    () => liveQueue.filter((item) => !item.outgoing),
-    [liveQueue],
-  );
-
   const [lens, setLens] = useState("");
   const [filter, setFilter] = useState("all");
   const [hidden, setHidden] = useState([]);
@@ -192,38 +131,57 @@ export default function PendingSettlements() {
     loadQueue();
   }, [userId]);
 
+  const liveIncoming = useMemo(
+    () => liveQueue.filter((item) => !item.outgoing),
+    [liveQueue],
+  );
+
+  const visibleItems = useMemo(() => {
+    let items = liveQueue.filter((item) => !hidden.includes(item.id));
+    if (filter === "needs") items = items.filter((item) => !item.outgoing);
+    if (filter === "ach") items = items.filter((item) => item.outgoing);
+    return items;
+  }, [liveQueue, hidden, filter]);
+
+  const metrics = useMemo(() => {
+    const outgoingItems = liveQueue.filter((item) => item.outgoing);
+    const incomingItems = liveQueue.filter((item) => !item.outgoing);
+    const outgoingTotal = outgoingItems.reduce((sum, item) => sum + item.amount, 0);
+    const incomingTotal = incomingItems.reduce((sum, item) => sum + item.amount, 0);
+    const inFlight = outgoingTotal + incomingTotal;
+    const medianMinutes = median(paidDurations);
+    const uniquePeers = new Set(liveQueue.map((item) => item.peerId).filter(Boolean));
+
+    return {
+      outgoingItems,
+      incomingItems,
+      outgoingTotal,
+      incomingTotal,
+      inFlight,
+      outgoingPct: inFlight ? Math.round((outgoingTotal / inFlight) * 100) : 0,
+      incomingPct: inFlight ? Math.round((incomingTotal / inFlight) * 100) : 0,
+      medianMinutes,
+      velocityDelta: medianMinutes == null ? 0 : Math.round(medianMinutes - 25),
+      paidCount: paidDurations.length,
+      pings: incomingItems,
+      loops: uniquePeers.size,
+      counts: {
+        all: liveQueue.length,
+        needs: incomingItems.length,
+        ach: outgoingItems.length,
+      },
+    };
+  }, [liveQueue, paidDurations]);
+
   const showToast = (message) => {
     setToast(message);
     setTimeout(() => setToast(null), 3200);
-  }
+  };
 
   function selectLens(id) {
-    if (settled.includes(id)) return;
     setLens(id);
-    showToast(`Lens synced — inspection focus shifted to ${LENS[id].payer}`);
-  }
-
-  function settle(id, name, amount) {
-    setSettled((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    showToast(`Ledger release authorized — ${amount} confirmed from ${name}`);
-  }
-
-  function confirmAllIncoming() {
-    if (liveIncoming.length) {
-      Promise.allSettled(
-        liveIncoming.map((item) =>
-          groupService.updateSettlement(item.groupId, item.id, { status: "paid" }),
-        ),
-      ).then((results) => {
-        const failed = results.filter((result) => result.status === "rejected").length;
-        if (failed) showToast(`${failed} live settlement confirmation${failed === 1 ? "" : "s"} failed`);
-        else showToast("Incoming settlements confirmed.");
-        loadQueue();
-      });
-      return;
-    }
-    setSettled((prev) => [...new Set([...prev, "marcus", "chloe"])]);
-    showToast(`Batch released — confirmed both pending incoming items (${inr(INCOMING)} total)`);
+    const item = visibleItems.find((entry) => entry.id === id);
+    showToast(`Lens synced${item ? ` — inspection focus shifted to ${item.peerName}` : ""}`);
   }
 
   const selected = visibleItems.find((i) => i.id === lens) || visibleItems[0] || null;

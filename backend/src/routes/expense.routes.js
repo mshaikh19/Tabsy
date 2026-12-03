@@ -12,6 +12,7 @@ const {
 router.use(authenticate);
 
 router.get("/", expenseController.listAllExpenses);
+router.get("/:expenseId/history", validate(expenseParamsSchema), expenseController.getExpenseHistory);
 router.get("/:expenseId", validate(expenseParamsSchema), expenseController.getExpense);
 router.patch("/:expenseId", validate(updateExpenseSchema), expenseController.updateExpense);
 router.delete("/:expenseId", validate(expenseParamsSchema), expenseController.deleteExpense);

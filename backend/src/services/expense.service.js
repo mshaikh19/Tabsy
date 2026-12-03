@@ -17,6 +17,25 @@ const assertMember = async (groupId, userId) => {
 
 const roundAmount = (value) => Math.max(0, Math.round(value));
 
+const expenseSnapshot = (expense) => ({
+  title: expense.title,
+  merchant: expense.merchant || "",
+  amount: expense.amount,
+  currency: expense.currency,
+  category: expense.category,
+  paidBy: String(expense.paidBy?._id || expense.paidBy),
+  splitMode: expense.splitMode,
+  participants: (expense.participants || []).map((participant) => ({
+    userId: String(participant.userId?._id || participant.userId),
+    amount: participant.amount,
+    weight: participant.weight,
+    percent: participant.percent,
+  })),
+  notes: expense.notes || "",
+  expenseDate: expense.expenseDate,
+  status: expense.status,
+});
+
 /**
  * Compute participant shares for an expense.
  * amount: total in minor units (integer)
@@ -216,6 +235,7 @@ const createExpense = async (userId, groupId, data) => {
       expenseId: expense._id.toString(),
       category: expense.category,
       notes: expense.notes,
+      after: expenseSnapshot(expense),
     },
   });
 
@@ -255,6 +275,7 @@ const updateExpense = async (userId, expenseId, data) => {
   if (!isPayer && !isManager) {
     throw new AppError("Only the payer or an admin can edit this expense", 403, "FORBIDDEN");
   }
+  const before = expenseSnapshot(expense);
 
   if (data.amount !== undefined) expense.amount = roundAmount(data.amount);
   if (data.currency !== undefined) expense.currency = String(data.currency).toUpperCase();
@@ -288,6 +309,8 @@ const updateExpense = async (userId, expenseId, data) => {
       expenseId: expense._id.toString(),
       category: expense.category,
       notes: expense.notes,
+      before,
+      after: expenseSnapshot(expense),
     },
   });
 
@@ -309,6 +332,7 @@ const deleteExpense = async (userId, expenseId) => {
     throw new AppError("Only the payer or an admin can delete this expense", 403, "FORBIDDEN");
   }
 
+  const before = expenseSnapshot(expense);
   expense.status = "deleted";
   await expense.save();
   await balanceService.recomputeGroupBalances(expense.groupId);
@@ -325,6 +349,8 @@ const deleteExpense = async (userId, expenseId) => {
       expenseId: expense._id.toString(),
       category: expense.category,
       notes: expense.notes,
+      before,
+      after: expenseSnapshot(expense),
     },
   });
 
@@ -356,11 +382,52 @@ const listAllUserExpenses = async (userId, query = {}) => {
 const updateExpenseParticipants = async (userId, expenseId, participants, splitMode) => {
   const expense = await Expense.findOne({ _id: expenseId, status: "active" });
   if (!expense) throw new AppError("Expense not found", 404, "EXPENSE_NOT_FOUND");
+  const membership = await GroupMember.findOne({
+    groupId: expense.groupId,
+    userId,
+    status: "active",
+  }).lean();
+  const isPayer = expense.paidBy.toString() === userId.toString();
+  const isManager = membership && ["organizer", "admin"].includes(membership.role);
+  if (!isPayer && !isManager) {
+    throw new AppError("Only the payer or an admin can edit this expense", 403, "FORBIDDEN");
+  }
+  const before = expenseSnapshot(expense);
   if (splitMode) expense.splitMode = splitMode;
   expense.participants = computeShares(expense.amount, expense.splitMode, participants);
   await expense.save();
   await balanceService.recomputeGroupBalances(expense.groupId);
+  await Activity.create({
+    groupId: expense.groupId,
+    userId,
+    type: "expense_updated",
+    title: `${expense.title} split updated`,
+    description: "Expense participants or split mode changed",
+    amount: expense.amount,
+    currency: expense.currency,
+    meta: {
+      expenseId: expense._id.toString(),
+      category: expense.category,
+      before,
+      after: expenseSnapshot(expense),
+    },
+  });
   return expense;
+};
+
+const listExpenseHistory = async (userId, expenseId) => {
+  const expense = await Expense.findById(expenseId).select("groupId").lean();
+  if (!expense) throw new AppError("Expense not found", 404, "EXPENSE_NOT_FOUND");
+  await assertMember(expense.groupId, userId);
+
+  return Activity.find({
+    groupId: expense.groupId,
+    "meta.expenseId": expenseId,
+    type: { $in: ["expense_added", "expense_updated", "expense_deleted"] },
+  })
+    .sort({ createdAt: -1 })
+    .populate("userId", "name avatarEmoji")
+    .lean();
 };
 
 module.exports = {
@@ -372,4 +439,5 @@ module.exports = {
   deleteExpense,
   listAllUserExpenses,
   updateExpenseParticipants,
+  listExpenseHistory,
 };

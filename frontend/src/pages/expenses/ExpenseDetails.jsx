@@ -193,7 +193,7 @@ export default function ExpenseDetails() {
                     <button
                       className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-primary-fixed hover:bg-primary-fixed-dim text-on-primary-fixed-variant font-title-md text-xs font-bold transition-all border border-primary-fixed-dim/60"
                       type="button"
-                      onClick={() => navigate("/expense-history")}
+                      onClick={() => navigate("/expense-history", { state: { expenseId } })}
                       title="View expense version history"
                     >
                       <span className="material-symbols-outlined text-[17px]">history</span>

@@ -193,6 +193,10 @@ export const expenseService = {
     const { data } = await API.get(`/expenses/${id}`);
     return data.data.expense;
   },
+  async history(id) {
+    const { data } = await API.get(`/expenses/${id}/history`);
+    return data.data.history;
+  },
   async create(groupId, payload) {
     const { data } = await API.post(`/groups/${groupId}/expenses`, payload);
     return data.data.expense;

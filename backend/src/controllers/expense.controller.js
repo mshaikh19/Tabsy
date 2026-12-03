@@ -28,6 +28,15 @@ const getExpense = async (req, res, next) => {
   }
 };
 
+const getExpenseHistory = async (req, res, next) => {
+  try {
+    const history = await expenseService.listExpenseHistory(req.user._id, req.params.expenseId);
+    res.status(200).json({ status: "success", data: { history } });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const createExpense = async (req, res, next) => {
   try {
     const expense = await expenseService.createExpense(req.user._id, req.params.id, req.body);
@@ -76,6 +85,7 @@ module.exports = {
   listGroupExpenses,
   listAllExpenses,
   getExpense,
+  getExpenseHistory,
   createExpense,
   updateExpense,
   deleteExpense,
