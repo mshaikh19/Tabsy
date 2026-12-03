@@ -62,6 +62,16 @@ const NAV_ROUTES = {
     "/download-statements",
   ],
   categories: ["/categories"],
+  settings: [
+    "/account-settings",
+    "/edit-profile",
+    "/security-settings",
+    "/privacy-settings",
+    "/notification-settings",
+    "/currency-settings",
+    "/language-settings",
+    "/theme-settings",
+  ],
   quickActions: ["/quick-actions"],
   report: ["/report-incident"],
 };
@@ -143,7 +153,7 @@ export default function AppLayout({ children }) {
         />
       )}
       <aside
-        className={`fixed top-0 left-0 lg:top-3 lg:left-3 h-full lg:h-[calc(100vh-1.5rem)] w-72 bg-[#18181B] text-zinc-300 rounded-r-3xl lg:rounded-3xl p-5 flex flex-col justify-between shrink-0 shadow-xl shadow-zinc-900/5 border border-zinc-800/80 z-50 transform transition-transform duration-300 ${
+        className={`fixed top-0 left-0 lg:top-3 lg:left-3 h-full lg:h-[calc(100vh-1.5rem)] w-72 overflow-y-auto bg-[#18181B] text-zinc-300 rounded-r-3xl lg:rounded-3xl p-5 flex flex-col justify-between shrink-0 shadow-xl shadow-zinc-900/5 border border-zinc-800/80 z-50 transform transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >
@@ -314,6 +324,18 @@ export default function AppLayout({ children }) {
                   receipt_long
                 </span>
                 <span>Quick Actions</span>
+              </div>
+            </Link>
+            <Link
+              className={getNavItemClass(activeSection === "settings")}
+              aria-current={activeSection === "settings" ? "page" : undefined}
+              to="/account-settings"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[20px]">
+                  settings
+                </span>
+                <span>Settings</span>
               </div>
             </Link>
           </div>
