@@ -179,10 +179,14 @@ export default function EditExpense() {
     setAmounts(amountsFromWeights(weightArr, safeTotal));
   }
 
-  function handleReceiptFile(file) {
+  async function handleReceiptFile(file) {
     if (!file) return;
-    setReceiptName(file.name);
-    showToast("Receipt attached — OCR will re-scan on save");
+    try {
+      setReceipt(await fileToReceipt(file));
+      showToast("Receipt attached — OCR will re-scan on save");
+    } catch (err) {
+      showToast(err?.message || "Could not attach the receipt");
+    }
   }
 
   async function save() {
@@ -442,9 +446,13 @@ export default function EditExpense() {
                     }}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
-                        <span className="material-symbols-outlined text-[20px]">attach_file</span>
-                      </div>
+                      {receipt?.url?.startsWith("data:image") ? (
+                        <img src={receipt.url} alt="Receipt" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+                      ) : (
+                        <div className="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
+                          <span className="material-symbols-outlined text-[20px]">attach_file</span>
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-on-surface truncate">{receiptName || "Attach updated receipt"}</div>
                         <div className="text-[11px] text-outline">Drop or click to replace • JPG, PNG or PDF</div>

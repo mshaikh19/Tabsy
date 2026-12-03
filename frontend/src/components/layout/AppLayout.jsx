@@ -63,6 +63,7 @@ const NAV_ROUTES = {
   ],
   categories: ["/categories"],
   quickActions: ["/quick-actions"],
+  report: ["/report-incident"],
 };
 
 const normalizePath = (path) => path.replace(/\/+$/, "") || "/";
@@ -273,6 +274,18 @@ export default function AppLayout({ children }) {
                   sell
                 </span>
                 <span>Categories</span>
+              </div>
+            </Link>
+            <Link
+              className={getNavItemClass(activeSection === "report")}
+              aria-current={activeSection === "report" ? "page" : undefined}
+              to="/report-incident"
+            >
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-[20px]">
+                  report
+                </span>
+                <span>Report Incident</span>
               </div>
             </Link>
             <Link

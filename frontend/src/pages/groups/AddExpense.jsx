@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import GroupHeader from "../../components/layout/GroupHeader";
 import { groupService, expenseService, categoryService } from "../../services";
 import { useAuth } from "../../context/AuthContext";
+import { fileToReceipt } from "../../utils/receipt";
 
 const STEPS = [
   { id: 1, icon: "receipt_long", title: "Core Outlay", desc: "Merchant, amount & category" },
@@ -54,6 +55,8 @@ export default function AddExpense() {
   const [splitModeTouched, setSplitModeTouched] = useState(false);
   // participants: { userId, name, included, weight, percent, amountMinor }
   const [participants, setParticipants] = useState([]);
+  const [receipt, setReceipt] = useState(null);
+  const receiptInputRef = useRef(null);
 
   // Load groups on mount
   useEffect(() => {
@@ -220,6 +223,16 @@ export default function AddExpense() {
     });
   }, [amountMinor, includedMembers, effectiveSplitMode]);
 
+  const handleReceiptFile = async (file) => {
+    if (!file) return;
+    try {
+      setReceipt(await fileToReceipt(file));
+      setError("");
+    } catch (err) {
+      setError(err?.message || "Could not attach the receipt.");
+    }
+  };
+
   const toggleParticipant = (userId) => {
     if (!allowOptOut && participants.find((p) => p.userId === userId)?.included) return;
     setParticipants((prev) => {
@@ -300,6 +313,9 @@ export default function AddExpense() {
             : {}),
           ...(effectiveSplitMode === "itemized" ? { amount: s.amount } : {}),
         })),
+        ...(receipt
+          ? { receiptUrl: receipt.url, receiptFilename: receipt.filename, receiptHash: receipt.hash }
+          : {}),
       };
       const expense = await expenseService.create(groupId, payload);
       navigate("/group-expenses", {
@@ -470,6 +486,42 @@ export default function AddExpense() {
                         {categoriesLoading ? "Loading categories…" : error || "No categories are available yet."}
                       </p>
                     )}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1.5">Receipt (optional)</label>
+                  <div
+                    className="border-2 border-dashed border-surface-container-highest rounded-2xl p-4 flex items-center justify-between gap-3 hover:bg-surface-container-low/60 transition-colors cursor-pointer"
+                    onClick={() => receiptInputRef.current?.click()}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      handleReceiptFile(e.dataTransfer.files?.[0]);
+                    }}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {receipt?.url?.startsWith("data:image") ? (
+                        <img src={receipt.url} alt="Receipt" className="w-9 h-9 rounded-xl object-cover" />
+                      ) : (
+                        <div className="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
+                          <span className="material-symbols-outlined text-[20px]">attach_file</span>
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-on-surface truncate">{receipt?.filename || "Attach a receipt"}</div>
+                        <div className="text-[11px] text-outline">Drop or click to upload • JPG, PNG or PDF</div>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-primary-fixed/40 text-on-primary-fixed-variant text-[10px] font-bold uppercase tracking-wider shrink-0">
+                      {receipt ? "Attached" : "Upload"}
+                    </span>
+                    <input
+                      className="hidden"
+                      ref={receiptInputRef}
+                      type="file"
+                      accept="image/*,.pdf"
+                      onChange={(e) => handleReceiptFile(e.target.files?.[0])}
+                    />
                   </div>
                 </div>
               </div>

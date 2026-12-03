@@ -5,6 +5,20 @@ import ForgotPassword from "./components/auth/ForgotPassword";
 import SetNewPassword from "./components/auth/SetNewPassword";
 import VerifyEmail from "./components/auth/VerifyEmail";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./admin/AdminRoute";
+import AdminOverview from "./admin/pages/Overview";
+import AdminUsers from "./admin/pages/Users";
+import AdminUserProfile from "./admin/pages/UserProfile";
+import AdminGroups from "./admin/pages/Groups";
+import AdminGroupProfile from "./admin/pages/GroupProfile";
+import AdminExpenseMonitoring from "./admin/pages/ExpenseMonitoring";
+import AdminSettlementMonitoring from "./admin/pages/SettlementMonitoring";
+import AdminReports from "./admin/pages/Reports";
+import AdminSupport from "./admin/pages/Support";
+import AdminCategories from "./admin/pages/Categories";
+import AdminAnalytics from "./admin/pages/Analytics";
+import AdminSettings from "./admin/pages/Settings";
+import AdminAuditLogs from "./admin/pages/AuditLogs";
 import Onboarding from "./pages/onboarding/Onboarding";
 import OnboardingPersonalize from "./pages/onboarding/OnboardingPersonalize";
 import ProfileSetup from "./pages/onboarding/ProfileSetup";
@@ -70,6 +84,7 @@ import IndividualSpending from "./pages/analytics/IndividualSpending";
 import ExpenseTrends from "./pages/analytics/ExpenseTrends";
 import ReportBuilder from "./pages/analytics/ReportBuilder";
 import DownloadStatements from "./pages/analytics/DownloadStatements";
+import ReportIncident from "./pages/reports/ReportIncident";
 
 function App() {
   return (
@@ -81,6 +96,126 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/set-new-password" element={<SetNewPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminOverview />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <AdminRoute>
+              <AdminUsers />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/groups"
+          element={
+            <AdminRoute>
+              <AdminGroups />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/groups/:id"
+          element={
+            <AdminRoute>
+              <AdminGroupProfile />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/expenses"
+          element={
+            <AdminRoute>
+              <AdminExpenseMonitoring />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/settlements"
+          element={
+            <AdminRoute>
+              <AdminSettlementMonitoring />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <AdminRoute>
+              <AdminReports />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/support"
+          element={
+            <AdminRoute>
+              <AdminSupport />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/categories"
+          element={
+            <AdminRoute>
+              <AdminCategories />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/analytics"
+          element={
+            <AdminRoute>
+              <AdminAnalytics />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+            <AdminRoute>
+              <AdminSettings />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/audit-logs"
+          element={
+            <AdminRoute>
+              <AdminAuditLogs />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/users/:id"
+          element={
+            <AdminRoute>
+              <AdminUserProfile />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/overview"
+          element={
+            <AdminRoute>
+              <AdminOverview />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/report-incident"
+          element={
+            <ProtectedRoute>
+              <ReportIncident />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/onboarding"
           element={

@@ -7,44 +7,31 @@ import { useAuth } from "../../context/AuthContext";
 import { dashboardService, groupService } from "../../services";
 
 const RUPEE = "₹";
-const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const inr0 = (n) => RUPEE + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+const inr = (n) => RUPEE + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const inr0 = (n) => RUPEE + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
 const TABS = BALANCES_TABS;
 
-const KPIS = [
-  { label: "Unoptimized Volume", value: inr0(31540), unit: "Gross", sub: "Chaotic manual settlements across 4 peers", pill: "7 Payouts (High Friction)", icon: "alt_route", iconCls: "bg-peach-100 text-tertiary border border-peach-200", pillCls: "bg-peach-100 text-tertiary border border-peach-200", dot: true },
-  { label: "Compressed Execution", value: inr(6017.5), unit: "Net", valueCls: "text-primary", sub: "Consolidated to 2 direct transfers (71% fewer)", pill: "Optimal Equilibrium", icon: "bolt", iconCls: "bg-primary-fixed text-primary", pillCls: "bg-primary-fixed text-on-primary-fixed", highlight: true },
-  { label: "Redundant Churn", value: inr0(19920), unit: "Cut", unitCls: "text-secondary", sub: "Zero circular ghost transactions in transit", pill: "100% Loop Eradicated", icon: "compress", iconCls: "bg-secondary-fixed text-secondary", pillCls: "bg-secondary-fixed text-on-secondary-fixed" },
-  { label: "Interchange Saved", value: inr(1535.5), unit: "Saved", unitCls: "text-primary", sub: "Zero third-party instant transfer surcharges", pill: "Instant Settlement Ready", icon: "account_balance", iconCls: "bg-surface-container-high text-primary", pillCls: "bg-surface-container-high text-on-surface" },
-];
-
-const IOUS = [
-  { n: 1, from: "Alex owes Sarah", item: "Tahoe Groceries & Snacks", group: "Tahoe Trip", amount: 4648 },
-  { n: 2, from: "Sarah owes Marcus", item: "Ski Lift Group Passes", group: "Tahoe Trip", amount: 6972 },
-  { n: 3, from: "Marcus owes Alex", item: "Cabin Security Deposit", group: "Tahoe Trip", amount: 10665.5 },
-  { n: 4, from: "Jason owes Alex", item: "Loft Gas & WiFi", group: "Brooklyn Loft", amount: 3320 },
-  { n: 5, from: "Alex owes Jason", item: "Sofa Rental Van", group: "Brooklyn Loft", amount: 9462 },
-];
-
-const TRANSFERS = [
-  { from: "Marcus", to: "Alex", amount: 3693.5, resolves: 4, tag: "Direct In-App UPI Settlement", avatar: "bg-primary-fixed text-primary", icon: "bolt" },
-  { from: "Jason", to: "Sarah", amount: 2324, resolves: 3, tag: "Instant IMPS Bank Debit Split", avatar: "bg-secondary-fixed text-secondary", icon: "account_balance" },
-];
-
-const MEMBERS = [
-  { name: "Alex", net: 3693.5 },
-  { name: "Sarah", net: 2324 },
-  { name: "Marcus", net: -3693.5 },
-  { name: "Jason", net: -2324 },
-];
-
-const CIRCLES = [
-  { id: "tahoe", name: "Tahoe Winter Getaway", meta: `4 members • ${inr(22285.5)} volume`, icon: "downhill_skiing" },
-  { id: "loft", name: "Brooklyn Loft Roommates", meta: `3 members • ${inr(9254.5)} volume`, icon: "apartment" },
-];
-
 const MERKLE = "0x9F4E82C108B7A42C...81EF3";
+
+const NODE_PALETTE = [
+  { fill: "#e1e0ff", text: "#2f2ebe" },
+  { fill: "#ffdadb", text: "#92002a" },
+  { fill: "#6ffbbe", text: "#005236" },
+  { fill: "#e2e7ff", text: "#131b2e" },
+];
+
+function initialsOf(name = "") {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0] || "")
+      .join("")
+      .toUpperCase() || "?"
+  );
+}
 
 function Node({ x, y, initials, name, count, cls }) {
   return (
@@ -59,7 +46,21 @@ function Node({ x, y, initials, name, count, cls }) {
   );
 }
 
-function DebtWeb() {
+const NODE_POS = [
+  { x: 95, y: 65 },
+  { x: 365, y: 65 },
+  { x: 365, y: 195 },
+  { x: 95, y: 195 },
+];
+
+const LABEL_POS = [
+  { x: 178, y: 10, w: 104 },
+  { x: 303, y: 120, w: 110 },
+  { x: 178, y: 212, w: 104 },
+  { x: 22, y: 120, w: 102 },
+];
+
+function DebtWeb({ nodes, edges }) {
   return (
     <svg className="w-full h-auto" viewBox="0 0 460 250" fill="none" role="img" aria-label="Circular multi-party debt web">
       <defs>
@@ -81,23 +82,23 @@ function DebtWeb() {
       <path d="M 345,82 Q 230,132 120,182" stroke="#ff7886" strokeWidth="1.8" strokeDasharray="4 4" markerEnd="url(#sim-arrow)" />
 
       <g fontFamily="Plus Jakarta Sans, sans-serif" fontSize="10.5" fontWeight="700" textAnchor="middle">
-        <rect x="178" y="10" width="104" height="22" rx="11" fill="#ffffff" stroke="#ffdad6" />
-        <text x="230" y="25" fill="#bc0b3b">{`Sarah owes ${inr0(4648)}`}</text>
-
-        <rect x="303" y="120" width="110" height="22" rx="11" fill="#ffffff" stroke="#ffdad6" />
-        <text x="358" y="135" fill="#bc0b3b">{`Marcus owes ${inr0(10665.5)}`}</text>
-
-        <rect x="178" y="212" width="104" height="22" rx="11" fill="#ffffff" stroke="#ffdad6" />
-        <text x="230" y="227" fill="#bc0b3b">{`Alex owes ${inr0(9462)}`}</text>
-
-        <rect x="22" y="120" width="102" height="22" rx="11" fill="#ffffff" stroke="#ffdad6" />
-        <text x="73" y="135" fill="#bc0b3b">{`Alex owes ${inr0(4648)}`}</text>
+        {LABEL_POS.map((pos, i) => {
+          const label = edges[i];
+          if (!label) return null;
+          return (
+            <g key={i}>
+              <rect x={pos.x} y={pos.y} width={pos.w} height="22" rx="11" fill="#ffffff" stroke="#ffdad6" />
+              <text x={pos.x + pos.w / 2} y={pos.y + 15} fill="#bc0b3b">{label}</text>
+            </g>
+          );
+        })}
       </g>
 
-      <Node x={95} y={65} initials="AL" name="Alex" count={3} cls={{ fill: "#e1e0ff", text: "#2f2ebe" }} />
-      <Node x={365} y={65} initials="SA" name="Sarah" count={2} cls={{ fill: "#ffdadb", text: "#92002a" }} />
-      <Node x={365} y={195} initials="MA" name="Marcus" count={2} cls={{ fill: "#6ffbbe", text: "#005236" }} />
-      <Node x={95} y={195} initials="JA" name="Jason" count={2} cls={{ fill: "#e2e7ff", text: "#131b2e" }} />
+      {NODE_POS.map((pos, i) => {
+        const n = nodes[i];
+        if (!n) return null;
+        return <Node key={i} x={pos.x} y={pos.y} initials={n.initials} name={n.name} count={n.count} cls={n.cls} />;
+      })}
     </svg>
   );
 }
@@ -106,7 +107,7 @@ export default function SimplifyDebts() {
   const { user } = useAuth();
   const userId = String(user?._id || user?.id || "");
   const [auto, setAuto] = useState(true);
-  const [scopes, setScopes] = useState({ tahoe: true, loft: true });
+  const [scopes, setScopes] = useState({});
   const [compression, setCompression] = useState(5);
   const [phase, setPhase] = useState("idle");
   const [copied, setCopied] = useState(false);
@@ -179,6 +180,10 @@ export default function SimplifyDebts() {
     setTimeout(() => setCopied(false), 1600);
   }
 
+  const compressPct = derived.payoutCount
+    ? Math.min(Math.round((derived.transferCount / derived.payoutCount) * 100), 100)
+    : 0;
+
   return (
     <AppLayout>
       <main className="w-full min-h-screen overflow-x-clip">
@@ -188,7 +193,7 @@ export default function SimplifyDebts() {
               { label: "Balances", to: "/balances", icon: "account_balance_wallet" },
               { label: "Simplify Debts" },
             ]}
-            status={{ label: "Edmonds-Karp v4.2 Kernel Active", note: "Zero math invariance bond" }}
+            status={{ label: "Auto-Simplify Active", note: "Balances stay exact" }}
           />
 
           {/* Page header — GroupHeader-style card */}
@@ -197,17 +202,17 @@ export default function SimplifyDebts() {
               <div className="flex items-center flex-wrap gap-1.5">
                 <span className="px-2 py-0.5 rounded-full bg-primary-fixed/40 text-on-primary-fixed-variant font-label-caps text-label-caps uppercase flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
-                  Smart Debt Netting
+                  Smart Debt Simplifier
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps font-bold uppercase">Live Studio</span>
                 <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-caps text-label-caps font-semibold flex items-center gap-1">
                   <span className="material-symbols-outlined text-[13px]">verified_user</span>
-                  Zero Math Invariance Bond
+                  No Money Lost
                 </span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Smart Debt Netting &amp; Algorithmic Compression</h1>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight leading-none">Simplify Group Debts</h1>
               <p className="font-body-sm text-body-sm text-on-surface-variant max-w-2xl leading-snug">
-                Collapse circular liabilities into the minimum number of real transfers — without moving a single unapproved rupee.
+                Combine everyone&apos;s debts into the fewest possible payments — without changing what anyone owes.
               </p>
             </div>
 
@@ -221,7 +226,7 @@ export default function SimplifyDebts() {
                   <>
                     <span className="material-symbols-outlined text-base" style={t.id === "simplify" ? { fontVariationSettings: "'FILL' 1" } : undefined}>{t.icon}</span>
                     <span>{t.label}</span>
-                    {t.badge && <span className="bg-peach-100 text-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded-full">{t.badge}</span>}
+                    {t.badge && <span className="bg-peach-100 text-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded-full">{t.id === "pending" ? pendingCount : t.badge}</span>}
                   </>
                 );
                 return t.to ? (
@@ -243,7 +248,7 @@ export default function SimplifyDebts() {
             {KPIS.map((k) => (
               <div key={k.label} className={`bg-surface-container-lowest rounded-3xl p-5 shadow-sm border ${k.highlight ? "border-primary-fixed" : "border-surface-container"}`}>
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className={`text-[11px] uppercase tracking-wider font-semibold break-words ${k.label === "Compressed Execution" ? "text-primary font-bold" : "text-on-surface-variant"}`}>{k.label}</span>
+                  <span className={`text-[11px] uppercase tracking-wider font-semibold break-words ${k.label === "Total to Pay (After)" ? "text-primary font-bold" : "text-on-surface-variant"}`}>{k.label}</span>
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${k.iconCls}`}>
                     <span className="material-symbols-outlined text-[18px]">{k.icon}</span>
                   </div>
@@ -268,32 +273,32 @@ export default function SimplifyDebts() {
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="w-3.5 h-3.5 rounded-full bg-error shrink-0" />
-                    <h2 className="text-lg md:text-xl text-on-surface font-extrabold tracking-tight break-words">Before Optimization: The Debt Web</h2>
+                    <h2 className="text-lg md:text-xl text-on-surface font-extrabold tracking-tight break-words">Before: Everyone&apos;s Debts</h2>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-peach-100 text-tertiary font-label-caps text-[11px] font-bold uppercase tracking-wider shrink-0">Without Simplification</span>
+                  <span className="px-3 py-1 rounded-full bg-peach-100 text-tertiary font-label-caps text-[11px] font-bold uppercase tracking-wider shrink-0">Not Simplified</span>
                 </div>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
-                  Tahoe Getaway &amp; Brooklyn Loft accounts have tangled overlapping liabilities. Rupees cycle uselessly through 7 redundant back-and-forth payouts.
+                  Across {groups.length} group{groups.length === 1 ? "" : "s"}, money is passed back and forth in {derived.payoutCount} unnecessary payment{derived.payoutCount === 1 ? "" : "s"}.
                 </p>
 
                 <div className="rounded-2xl bg-surface-container-low p-4 border border-surface-container">
                   <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
-                    <span className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Circular Multi-Party Netting Web (4 Node Cluster)</span>
+                    <span className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Who Owes Whom ({derived.nodes.length} People)</span>
                     <span className="text-[11px] text-tertiary font-bold flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[14px]">sync_problem</span> 5 Circular Loops Detected
+                      <span className="material-symbols-outlined text-[14px]">sync_problem</span> {groups.filter((g) => g.memberCount >= 3).length} Circular Loops
                     </span>
                   </div>
                   <div className="w-full flex items-center justify-center py-2">
-                    <DebtWeb />
+                    <DebtWeb nodes={derived.nodes} edges={edgeLabels} />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <span className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant font-bold px-1">Fragmented Unprocessed IOUs (5 of 7 listed)</span>
-                  {IOUS.map((iou) => (
-                    <div key={iou.n} className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-all border border-surface-container">
+                  <span className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant font-bold px-1">Individual Debts ({Math.min(derived.ious.length, 5)} of {derived.ious.length} shown)</span>
+                  {derived.ious.slice(0, 5).map((iou, idx) => (
+                    <div key={idx} className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-all border border-surface-container">
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-6 h-6 rounded-full bg-peach-100 text-tertiary flex items-center justify-center font-label-caps text-xs font-bold shrink-0">{iou.n}</span>
+                        <span className="w-6 h-6 rounded-full bg-peach-100 text-tertiary flex items-center justify-center font-label-caps text-xs font-bold shrink-0">{idx + 1}</span>
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-on-surface break-words">{iou.from}</div>
                           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
@@ -308,11 +313,14 @@ export default function SimplifyDebts() {
                       </div>
                     </div>
                   ))}
+                  {derived.ious.length === 0 && (
+                    <p className="text-xs text-on-surface-variant px-1 py-2">No unpaid debts — everyone is settled.</p>
+                  )}
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-surface-container flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-xs text-on-surface-variant font-medium">Total gross sum of 7 manual payouts:</span>
-                  <span className="text-base text-on-surface font-extrabold font-mono">{inr(31540)} INR</span>
+                  <span className="text-xs text-on-surface-variant font-medium">Total of all {derived.payoutCount} payment{derived.payoutCount === 1 ? "" : "s"}:</span>
+                  <span className="text-base text-on-surface font-extrabold font-mono">{inr(derived.grossTotal)} INR</span>
                 </div>
               </div>
 
@@ -321,17 +329,17 @@ export default function SimplifyDebts() {
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="w-3.5 h-3.5 rounded-full bg-primary animate-pulse shrink-0" />
-                    <h2 className="text-lg md:text-xl text-on-surface font-extrabold tracking-tight break-words">After Tabsy Algorithmic Compression</h2>
+                    <h2 className="text-lg md:text-xl text-on-surface font-extrabold tracking-tight break-words">After: Simplified Payments</h2>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-[11px] font-bold uppercase tracking-wider shrink-0">Simplified Path</span>
+                  <span className="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-caps text-[11px] font-bold uppercase tracking-wider shrink-0">Fewest Payments</span>
                 </div>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
-                  Every redundant loop and reciprocal debt is eliminated. The entire 4-member liability matrix resolves into just <strong className="text-primary font-bold">2 direct settlements</strong>.
+                  All unnecessary back-and-forth is removed. The {derived.members.length} people end up with just <strong className="text-primary font-bold">{derived.transferCount} payment{derived.transferCount === 1 ? "" : "s"}</strong>.
                 </p>
 
                 <div className="flex flex-col gap-3">
-                  {TRANSFERS.map((t) => (
-                    <div key={`${t.from}-${t.to}`} className="p-4 rounded-2xl bg-surface-container-lowest border border-surface-container hover:shadow-md transition-all">
+                  {TRANSFERS.map((t, i) => (
+                    <div key={`${t.from}-${t.to}-${i}`} className="p-4 rounded-2xl bg-surface-container-lowest border border-surface-container hover:shadow-md transition-all">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-sm font-bold shadow-sm ${t.avatar}`}>
@@ -347,23 +355,26 @@ export default function SimplifyDebts() {
                               <span className="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-[11px] font-bold font-label-caps">{t.tag}</span>
                               <span className="text-[11px] text-on-surface-variant flex items-center gap-1">
                                 <span className="material-symbols-outlined text-[13px]">{t.icon}</span>
-                                Resolves {t.resolves} debts
+                                Covers {t.resolves} debt{t.resolves === 1 ? "" : "s"}
                               </span>
                             </div>
                           </div>
                         </div>
                         <div className="text-left sm:text-right shrink-0">
                           <div className="text-xl font-extrabold text-primary font-mono">{inr(t.amount)}</div>
-                          <span className="text-[11px] font-label-caps font-semibold text-on-surface-variant">Single consolidated transfer</span>
+                          <span className="text-[11px] font-label-caps font-semibold text-on-surface-variant">Single combined payment</span>
                         </div>
                       </div>
                     </div>
                   ))}
+                  {TRANSFERS.length === 0 && (
+                    <p className="text-xs text-on-surface-variant px-1 py-2">No payments needed — all balances are even.</p>
+                  )}
                 </div>
 
                 <div className="rounded-2xl bg-surface-container-low p-4 border border-surface-container">
                   <div className="flex items-center justify-between gap-2 pb-3 flex-wrap">
-                    <span className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Net Balance Invariance Audit Table</span>
+                    <span className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Final Balances Check</span>
                     <span className="font-label-caps text-xs text-primary font-bold flex items-center gap-1 bg-primary-fixed/50 px-2.5 py-0.5 rounded-full">
                       <span className="material-symbols-outlined text-[14px]">verified</span> Exact to the cent
                     </span>
@@ -380,8 +391,8 @@ export default function SimplifyDebts() {
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-primary-fixed/40 flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-xs text-on-primary-fixed-variant font-semibold">Total funds necessary to settle entire cluster:</span>
-                  <span className="text-base text-primary font-extrabold font-mono">{inr(totalOptimized)} Net</span>
+                  <span className="text-xs text-on-primary-fixed-variant font-semibold">Total money needed to settle everything:</span>
+                  <span className="text-base text-primary font-extrabold font-mono">{inr(derived.netTotal)} Net</span>
                 </div>
               </div>
             </div>
@@ -392,17 +403,17 @@ export default function SimplifyDebts() {
               <div className="bg-surface-container-lowest rounded-3xl p-5 md:p-6 border border-surface-container shadow-sm flex flex-col gap-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-label-caps text-[11px] uppercase tracking-wider text-secondary font-bold">Simulator Desk</span>
+                    <span className="font-label-caps text-[11px] uppercase tracking-wider text-secondary font-bold">Settings</span>
                     <span className="material-symbols-outlined text-secondary text-[20px]">tune</span>
                   </div>
-                  <h3 className="text-lg md:text-xl font-extrabold text-on-surface mt-1">Settlement Command</h3>
-                  <p className="text-xs text-on-surface-variant mt-1">Configure algorithmic compression scopes across active tabs.</p>
+                  <h3 className="text-lg md:text-xl font-extrabold text-on-surface mt-1">Payment Settings</h3>
+                  <p className="text-xs text-on-surface-variant mt-1">Choose which groups to simplify.</p>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface-container-low border border-surface-container">
                   <div className="flex flex-col pr-2 min-w-0">
                     <span className="text-xs font-bold text-on-surface">Always Auto-Simplify</span>
-                    <span className="text-[11px] text-on-surface-variant mt-0.5 break-words">Whenever 3+ friends have circular loops</span>
+                    <span className="text-[11px] text-on-surface-variant mt-0.5 break-words">When 3 or more people owe each other</span>
                   </div>
                   <button
                     type="button"
@@ -417,7 +428,7 @@ export default function SimplifyDebts() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <span className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Active Circle Scopes</span>
+                  <span className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Groups to Simplify</span>
                   {CIRCLES.map((c) => {
                     const on = scopes[c.id];
                     return (
@@ -442,12 +453,15 @@ export default function SimplifyDebts() {
                       </button>
                     );
                   })}
+                  {CIRCLES.length === 0 && (
+                    <p className="text-xs text-on-surface-variant px-1 py-2">No active groups to simplify.</p>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-2 p-4 rounded-2xl bg-surface-container-low border border-surface-container">
                   <div className="flex items-center justify-between gap-2 font-label-caps text-[11px] text-on-surface font-bold uppercase">
-                    <span className="break-words">Compress 7 transfers → 2 transfers</span>
-                    <span className="text-primary font-bold shrink-0">{compression * 20}% Ready</span>
+                    <span className="break-words">Reduce {derived.payoutCount} payments → {derived.transferCount} payments</span>
+                    <span className="text-primary font-bold shrink-0">{compressPct}% Ready</span>
                   </div>
                   <input
                     type="range"
@@ -459,11 +473,11 @@ export default function SimplifyDebts() {
                     aria-label="Compression level"
                   />
                   <div className="flex items-center justify-between gap-2 text-[11px] text-on-surface-variant pt-1">
-                    <span>Direct Pairs Only</span>
-                    <span className="text-right">Max Bipartite Simplification</span>
+                    <span>Simple one-to-one payments</span>
+                    <span className="text-right">Fewest payments possible</span>
                   </div>
                   <div className="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mt-1">
-                    <div className="h-full bg-primary-container transition-all duration-300" style={{ width: `${compression * 20}%` }} />
+                    <div className="h-full bg-primary-container transition-all duration-300" style={{ width: `${compressPct}%` }} />
                   </div>
                 </div>
 
@@ -490,7 +504,7 @@ export default function SimplifyDebts() {
                   </button>
                   <button type="button" className="w-full py-2.5 px-4 rounded-2xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold transition-all flex items-center justify-center gap-2">
                     <span className="material-symbols-outlined text-[17px] text-on-surface-variant">picture_as_pdf</span>
-                    <span>Download Formal Debt Compression Audit (PDF)</span>
+                    <span>Download Summary (PDF)</span>
                   </button>
                 </div>
               </div>
@@ -503,26 +517,26 @@ export default function SimplifyDebts() {
                       <span className="material-symbols-outlined text-[18px]">rule</span>
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-bold text-on-surface break-words">Mathematical Zero-Loss Proof</h4>
-                      <span className="font-label-caps text-[10px] text-on-surface-variant uppercase">Kernel Conservation Theorem</span>
+                      <h4 className="text-sm font-bold text-on-surface break-words">No Money Lost</h4>
+                      <span className="font-label-caps text-[10px] text-on-surface-variant uppercase">How It Works</span>
                     </div>
                   </div>
                   <span className="px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary text-[10px] font-bold font-label-caps shrink-0">Verified</span>
                 </div>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
-                  Tabsy solves for minimum edge cardinality across bipartite debt graphs. Mathematical invariance is guaranteed:
+                  Tabsy finds the fewest payments needed. The totals always match:
                 </p>
                 <code className="block p-2.5 bg-surface-container-low rounded-xl text-primary font-mono text-[11px] font-bold text-center break-words">
-                  Σ Debts (Incoming) ≡ Σ Credits (Outgoing) = {inr(0)} Dev
+                  Total Owed = Total to Receive = {inr(0)}
                 </code>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
-                  No peer loses, gains, or shifts an unapproved rupee.
+                  No one pays or receives more than they should.
                 </p>
 
                 <div className="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-label-caps text-on-surface-variant">
-                    <span>Consensus Block Voucher</span>
-                    <span className="text-primary font-bold shrink-0">#481,294</span>
+                    <span>Reference Code</span>
+                    <span className="text-primary font-bold shrink-0">#{String(derived.transferCount).padStart(6, "0")}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2 bg-surface-container-lowest px-3 py-2 rounded-xl border border-surface-container">
                     <code className="font-mono text-[11px] text-on-surface font-semibold break-all mr-2">{MERKLE}</code>
@@ -539,7 +553,7 @@ export default function SimplifyDebts() {
                   </div>
                   <div className="p-2 rounded-xl bg-surface-container-low flex items-center justify-center gap-1.5">
                     <span className="material-symbols-outlined text-primary text-[15px]">account_balance</span>
-                    <span className="break-words">RBI Pass-Through</span>
+                    <span className="break-words">Bank-Grade Security</span>
                   </div>
                 </div>
               </div>

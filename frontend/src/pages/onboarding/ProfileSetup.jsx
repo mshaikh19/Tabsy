@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { setStoredUser } from "../../services/api";
 import { userService } from "../../services";
-import { avatarUrl } from "../../utils/avatar";
 
 const AVATARS = [
   "https://api.dicebear.com/11.x/glyphs/svg?seed=alpha&backgroundColor=b6e3f4,c0aede,d1d4f9",
@@ -51,6 +50,7 @@ export default function ProfileSetup() {
   };
 
   const handleNext = async () => {
+    const selectedAvatar = avatarImage || avatarEmoji || null;
     const draft = { avatarEmoji, avatarImage, displayName, handle, currency };
     const previousDraft = JSON.parse(localStorage.getItem("tabsyProfileDraft") || "{}");
     Object.assign(draft, previousDraft);

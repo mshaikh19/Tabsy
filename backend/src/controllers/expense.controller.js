@@ -1,4 +1,5 @@
 const expenseService = require("../services/expense.service");
+const { recordUserAudit } = require("../services/audit.service");
 
 const listGroupExpenses = async (req, res, next) => {
   try {
@@ -30,6 +31,7 @@ const getExpense = async (req, res, next) => {
 const createExpense = async (req, res, next) => {
   try {
     const expense = await expenseService.createExpense(req.user._id, req.params.id, req.body);
+    await recordUserAudit(req, "EXPENSE_CREATED", { targetType: "Group", targetId: req.params.id, targetName: expense?.description || "", rationale: `User added an expense${expense?.description ? `: ${expense.description}` : ""}.` });
     res.status(201).json({ status: "success", data: { expense } });
   } catch (error) {
     next(error);
@@ -39,6 +41,7 @@ const createExpense = async (req, res, next) => {
 const updateExpense = async (req, res, next) => {
   try {
     const expense = await expenseService.updateExpense(req.user._id, req.params.expenseId, req.body);
+    await recordUserAudit(req, "EXPENSE_UPDATED", { targetType: "Expense", targetId: req.params.expenseId, rationale: "User updated an expense." });
     res.status(200).json({ status: "success", data: { expense } });
   } catch (error) {
     next(error);
@@ -48,6 +51,7 @@ const updateExpense = async (req, res, next) => {
 const deleteExpense = async (req, res, next) => {
   try {
     const result = await expenseService.deleteExpense(req.user._id, req.params.expenseId);
+    await recordUserAudit(req, "EXPENSE_DELETED", { targetType: "Expense", targetId: req.params.expenseId, rationale: "User deleted an expense." });
     res.status(200).json({ status: "success", message: result.message });
   } catch (error) {
     next(error);

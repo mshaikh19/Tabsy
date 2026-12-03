@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import { dashboardService } from "../../services";
 import { useAuth } from "../../context/AuthContext";
@@ -44,6 +44,10 @@ const getFeedErrorMessage = (error) =>
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (user?.role === "admin") navigate("/admin", { replace: true });
+  }, [user, navigate]);
   const [overview, setOverview] = useState(null);
   const [tabs, setTabs] = useState([]);
   const [plan, setPlan] = useState({ transfers: [] });

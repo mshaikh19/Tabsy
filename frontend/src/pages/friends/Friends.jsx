@@ -441,7 +441,7 @@ export default function Friends() {
                       </p>
                       <button
                         type="button"
-                        className="mt-6 px-6 py-2.5 rounded-2xl bg-primary text-on-primary font-bold text-sm shadow-sm hover:bg-primary-container transition-colors"
+                        className="mt-6 min-w-[240px] px-8 py-3 rounded-2xl bg-primary text-on-primary font-bold text-sm shadow-sm hover:bg-primary-container transition-colors inline-flex items-center justify-center"
                         onClick={() => navigate("/add-friend")}
                       >
                         <Icon name="person_add" className="text-[18px] mr-2" />

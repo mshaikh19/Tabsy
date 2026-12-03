@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import AppLayout from "../../components/layout/AppLayout";
 import Breadcrumbs from "../../components/layout/Breadcrumbs";
 import { BALANCES_TABS } from "../../constants/balancesNav";
+import { usePendingSettlementCount } from "../../hooks/usePendingSettlementCount";
 
 const RUPEE = "₹";
 const inr = (n) => RUPEE + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -42,6 +43,7 @@ const UNWIND = [
 ];
 
 export default function PaymentConfirmation() {
+  const pendingCount = usePendingSettlementCount();
   const [checks, setChecks] = useState({ bank: true, split: true, zero: true });
   const [phase, setPhase] = useState("idle");
   const [reaction, setReaction] = useState("");
@@ -125,7 +127,8 @@ export default function PaymentConfirmation() {
                   <>
                     <span className="material-symbols-outlined text-base" style={t.id === "settle" ? { fontVariationSettings: "'FILL' 1" } : undefined}>{t.icon}</span>
                     <span>{t.label}</span>
-                    {t.badge && <span className="bg-peach-100 text-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded-full">{t.badge}</span>}
+                    {t.badge && <span className="bg-peach-100 text-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded-full">{t.id === "pending" ? pendingCount : t.badge}</span>}
+                    {t.id === "pending" && !t.badge && pendingCount > 0 && <span className="bg-peach-100 text-tertiary text-[10px] font-bold px-1.5 py-0.5 rounded-full">{pendingCount}</span>}
                   </>
                 );
                 return t.to ? (
