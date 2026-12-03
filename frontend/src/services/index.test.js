@@ -64,4 +64,29 @@ describe("critical service clients", () => {
     await expect(authService.changePassword(payload)).resolves.toEqual({ status: "success" });
     expect(API.post).toHaveBeenCalledWith("/auth/change-password", payload);
   });
+
+  it("requests and submits an email password reset through the auth API", async () => {
+    API.post
+      .mockResolvedValueOnce({
+        data: {
+          data: { message: "If an account exists, a password reset link has been sent." },
+        },
+      })
+      .mockResolvedValueOnce({ data: { status: "success" } });
+
+    await expect(authService.forgotPassword("person@example.com")).resolves.toEqual({
+      message: "If an account exists, a password reset link has been sent.",
+    });
+    expect(API.post).toHaveBeenNthCalledWith(1, "/auth/forgot-password", {
+      destination: "person@example.com",
+    });
+
+    await expect(authService.resetPassword("reset-token", "new-password")).resolves.toEqual({
+      status: "success",
+    });
+    expect(API.post).toHaveBeenNthCalledWith(2, "/auth/reset-password", {
+      token: "reset-token",
+      newPassword: "new-password",
+    });
+  });
 });

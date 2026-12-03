@@ -106,6 +106,7 @@ npm start
 - Expense statements export the signed-in user's group expenses as CSV.
 - `GET /api/v1/expenses/:expenseId/history` returns creation, edit, split-change, and deletion activity for group members. New expense changes include before/after snapshots; older activity remains available without reconstructed snapshots.
 - `POST /api/v1/auth/change-password` changes an authenticated user's password after verifying the current password and revokes other refresh-token sessions.
+- Password recovery sends a single-use reset link by SMTP. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASS` in the backend environment; `SMTP_FROM` is optional and defaults to `SMTP_USER`. `FRONTEND_URL` (or `CLIENT_URL`) determines the link destination. SMTP credentials must be configured in the deployment host before email recovery can send messages.
 
 ## Notes
 

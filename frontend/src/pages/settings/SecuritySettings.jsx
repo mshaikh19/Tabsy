@@ -158,8 +158,8 @@ export default function SecuritySettings() {
                         <span className="material-symbols-outlined text-[20px]">lock_reset</span>
                       </div>
                       <div>
-                        <h3 className="text-xs font-bold text-on-surface">Password recovery</h3>
-                        <p className="mt-0.5 text-[11px] text-on-surface-variant">Send a reset link to {user?.email || "your email"}</p>
+                        <h3 className="text-xs font-bold text-on-surface">Change password</h3>
+                        <p className="mt-0.5 text-[11px] text-on-surface-variant">Update it here or reset it by email</p>
                       </div>
                     </div>
                     <button
@@ -227,6 +227,13 @@ export default function SecuritySettings() {
                       </div>
                     </form>
                   )}
+
+                  <p className="px-1 text-xs text-on-surface-variant">
+                    Forgot your current password?{" "}
+                    <Link to="/forgot-password" className="font-semibold text-primary hover:underline">
+                      Send a reset link to your email
+                    </Link>
+                  </p>
 
                   <div className="flex flex-col gap-3 rounded-2xl border border-surface-container bg-surface-container-low p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">

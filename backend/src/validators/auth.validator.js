@@ -28,8 +28,7 @@ const updateProfileSchema = {
 
 const forgotPasswordSchema = {
   body: z.object({
-    channel: z.enum(["email", "sms", "passkey"]).optional().default("email"),
-    destination: z.string().min(1, "Email or destination is required"),
+    destination: z.string().email("Please provide a valid email address").toLowerCase(),
   }),
 };
 

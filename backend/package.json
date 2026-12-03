@@ -26,6 +26,7 @@
     "jsonwebtoken": "^9.0.3",
     "libphonenumber-js": "^1.13.17",
     "mongoose": "^9.11.4",
+    "nodemailer": "^10.6.3",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "zod": "^4.6.7"

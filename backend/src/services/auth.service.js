@@ -12,6 +12,7 @@ const {
 } = require("../utils/token");
 const { OAuth2Client } = require("google-auth-library");
 const { generateDiceBearAvatar } = require("../utils/avatar");
+const emailService = require("./email.service");
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -225,36 +226,47 @@ const deleteAccount = async (userId) => {
 
 const crypto = require("crypto");
 
-/**
- * Initiate password reset. In a real deployment this would email a reset link.
- * For this project we return the token in the response (dev-friendly).
- */
 const forgotPassword = async ({ destination }) => {
+  emailService.assertEmailConfigured();
   const email = String(destination || "").toLowerCase().trim();
   const user = await User.findOne({ email });
   if (!user) {
     // Do not reveal whether the email exists
-    return { message: "If an account exists, a reset link has been sent", devToken: null };
+    return { message: "If an account exists, a password reset link has been sent." };
   }
 
   const token = crypto.randomBytes(24).toString("hex");
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
   user.passwordReset = {
-    token,
+    token: tokenHash,
     expiresAt: new Date(Date.now() + 1000 * 60 * 30), // 30 minutes
   };
   await user.save();
 
-  return {
-    message: "Password reset initiated",
-    devToken: process.env.NODE_ENV !== "production" ? token : undefined,
-  };
+  const frontendUrl = process.env.FRONTEND_URL || process.env.CLIENT_URL || "http://localhost:5173";
+  const resetUrl = `${frontendUrl.replace(/\/+$/, "")}/set-new-password?token=${encodeURIComponent(token)}`;
+  try {
+    await emailService.sendPasswordResetEmail(email, resetUrl);
+  } catch (error) {
+    user.passwordReset = { token: null, expiresAt: null };
+    await user.save();
+    console.error("[email] Password reset email delivery failed:", error.code || "SMTP_ERROR");
+    throw new AppError(
+      "We could not send the password reset email. Please try again later.",
+      502,
+      "PASSWORD_RESET_EMAIL_FAILED",
+    );
+  }
+
+  return { message: "If an account exists, a password reset link has been sent." };
 };
 
 const resetPassword = async ({ token, newPassword }) => {
   if (!token) {
     throw new AppError("Reset token is required", 400, "TOKEN_REQUIRED");
   }
-  const user = await User.findOne({ "passwordReset.token": token });
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const user = await User.findOne({ "passwordReset.token": tokenHash });
   if (!user || !user.passwordReset || user.passwordReset.expiresAt < new Date()) {
     throw new AppError("Invalid or expired reset token", 400, "INVALID_RESET_TOKEN");
   }
