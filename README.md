@@ -1,8 +1,7 @@
 # Tabsy
-
 **Live app:** [Open Tabsy](https://tabsy-coral.vercel.app)
 
-Tabsy is a full-stack collaborative expense tracking and settlement app. It helps people record shared expenses, organize them into groups, understand balances, and keep track of repayments.
+Tabsy is a full-stack collaborative expense tracking app. It helps people record shared expenses, organize them into groups, understand balances, and keep track of repayments.
 
 ## Features
 
@@ -19,7 +18,7 @@ Tabsy is a full-stack collaborative expense tracking and settlement app. It help
 
 - **Frontend:** React 19, Vite 8, Tailwind CSS 4, React Router 7, Axios
 - **Backend:** Node.js, Express 5, Mongoose, MongoDB
-- **Authentication:** JWT access tokens, httpOnly refresh-token cookies, optional Google OAuth
+- **Authentication:** JWT access tokens, httpOnly refresh-token cookies, Google OAuth
 - **Email:** Nodemailer over SMTP for password-reset links
 - **Deployment:** Vercel (frontend) and Render (backend)
 
@@ -253,8 +252,4 @@ Operations: `POST /admin/expenses/:id/action`, `/admin/settlements/retry-all`, `
 - `GET /api/v1/expenses/:expenseId/history` returns creation, edit, split-change, and deletion activity for group members. New expense changes include before/after snapshots; older activity remains available without reconstructed snapshots.
 - Password recovery sends a single-use SMTP reset link. Reset tokens are hashed at rest and expire after 30 minutes.
 
-## Notes
-
-- API paths and imports are case-sensitive; this matters for Linux deployments.
-- Frontend styles and design tokens are defined in `frontend/src/index.css`.
-- Keep all production secrets in the hosting provider's environment settings, not in source control or frontend variables.
+## Thank You
