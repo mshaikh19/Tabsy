@@ -104,8 +104,11 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    await authService.logout();
-    setUser(null);
+    try {
+      await authService.logout();
+    } finally {
+      setUser(null);
+    }
   };
 
   const value = { user, loading, login, register, logout, setUser, sessionNotice, setSessionNotice };

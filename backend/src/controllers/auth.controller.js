@@ -125,9 +125,7 @@ const logout = async (req, res, next) => {
   try {
     const cookies = req.cookies || {};
     const token = cookies.refreshToken || req.body.refreshToken;
-    if (req.user) {
-      await authService.logout(req.user._id, token);
-    }
+    if (token) await authService.logout(req.user?._id, token);
     clearRefreshTokenCookie(res);
 
     res.status(200).json({

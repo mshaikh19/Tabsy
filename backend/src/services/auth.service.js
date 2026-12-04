@@ -171,12 +171,22 @@ const refresh = async (refreshToken) => {
 };
 
 const logout = async (userId, refreshToken) => {
-  if (!userId) return;
-  const user = await User.findById(userId);
-  if (user && refreshToken) {
-    user.refreshTokens = user.refreshTokens.filter((t) => t.token !== refreshToken);
-    await user.save();
+  if (!refreshToken) return;
+
+  let tokenUserId = userId;
+  if (!tokenUserId) {
+    try {
+      tokenUserId = verifyRefreshToken(refreshToken).id;
+    } catch {
+      return;
+    }
   }
+
+  const user = await User.findById(tokenUserId);
+  if (!user) return;
+
+  user.refreshTokens = user.refreshTokens.filter((session) => session.token !== refreshToken);
+  await user.save();
 };
 
 const getProfile = async (userId) => {

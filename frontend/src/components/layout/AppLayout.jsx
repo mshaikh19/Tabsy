@@ -120,7 +120,11 @@ export default function AppLayout({ children }) {
       await logout();
       navigate("/login", { replace: true });
     } catch (error) {
-      setSignOutError(error?.response?.data?.message || "Could not sign out.");
+      setSignOutError(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.message ||
+          "Could not contact the server. You have been signed out on this device.",
+      );
     } finally {
       setSigningOut(false);
     }
